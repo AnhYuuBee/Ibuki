@@ -1,0 +1,1074 @@
+{
+	"gifts": {
+		"5000": {
+			"name": "Gối Wave Cat",
+			"desc": "Món đồ hợp tác Momo Friends đang gây sốt, phần 7!\nChiếc gối hình Wave Cat xếp hạng ba trong bảng xếp hạng đồ ngủ năm nay."
+		},
+		"5001": {
+			"name": "Con lăn tập bụng Peroro",
+			"desc": "Món đồ hợp tác Momo Friends đang gây sốt, phần 9! Con lăn tập bụng thiết kế Peroro, quán quân bảng xếp hạng dụng cụ thể hình năm nay!?"
+		},
+		"5002": {
+			"name": "A-Pod Pro",
+			"desc": "Tai nghe không dây đang được học sinh Kivotos ưa chuộng. Mua bằng tiền tiêu vặt thì khá đắt: tính trung bình mất khoảng ba tháng lương làm thêm."
+		},
+		"5003": {
+			"name": "Tình yêu cấm đoán ~Đẹp vì không được phép~",
+			"desc": "Tác phẩm mới nhất của tác giả tiểu thuyết tình cảm ăn khách \"Koiyo Koi\"! Cuốn sách gây tranh cãi kể về một mối tình cấm đoán không thể nên duyên!"
+		},
+		"5004": {
+			"name": "Tạp chí game \"Hit Girls\"",
+			"desc": "Mọi thứ đều có ở đây. Từ tin game mới nhất của Kivotos, bài hướng dẫn game cổ điển cho tới lịch bán đồ lưu niệm, cứ là chuyện game thì tạp chí này có tất."
+		},
+		"5005": {
+			"name": "Son bóng màu Cherry Rose",
+			"desc": "Thỏi son bóng hòa hợp giữa nét dễ thương và vẻ tươi tắn. Món đồ hot nhất hiện nay, đang gây sốt trong giới nữ sinh mê làm đẹp."
+		},
+		"5006": {
+			"name": "Kem nền BB cho làn da trong suốt",
+			"desc": "Sản phẩm bán chạy của hãng mỹ phẩm cao cấp Samuela. Loại kem BB làm da sáng tới mức trong suốt. Tệp vào da tự nhiên, tạo nên sắc da khỏe mạnh (?)."
+		},
+		"5007": {
+			"name": "Bộ 3 kem ngụy trang quân đội",
+			"desc": "Sản phẩm bán chạy của hãng mỹ phẩm cao cấp Samuela. Cảm giác dễ chịu thấm vào da! Trang điểm ngụy trang được mọi lúc mọi nơi khi cần! Lớp ngụy trang của riêng bạn, ở bất cứ đâu!"
+		},
+		"5008": {
+			"name": "Bộ bánh quy cao cấp",
+			"desc": "Bộ bánh quy cao cấp của Schrödinger với vị ngọt dịu tuyệt hảo. Xác suất bên trong là thứ khác chứ không phải bánh quy cũng không nhỏ. Chưa mở ra thì chưa thể biết chắc."
+		},
+		"5009": {
+			"name": "\"Súng, Dễ thương, Thanh xuân\"",
+			"desc": "Súng, sự dễ thương, và tuổi thanh xuân. Cuốn sách bán chạy nhất năm, đưa người đọc trở về cội nguồn của văn hóa đại chúng Kivotos."
+		},
+		"5010": {
+			"name": "Kính thiên văn",
+			"desc": "Kính thiên văn được Hiệp hội Thiên văn Kivotos chọn làm thiết bị tiêu chuẩn."
+		},
+		"5011": {
+			"name": "Game Girl Color bản phục khắc",
+			"desc": "\"Thêm lần nữa, một cuộc sống có sắc màu.\" Bản phục khắc của chiếc máy chơi game từng làm mưa làm gió, Game Girl Color!"
+		},
+		"5012": {
+			"name": "Khẩu phần MX loại C vị tráng miệng",
+			"desc": "Calo chính là sức chiến đấu!"
+		},
+		"5013": {
+			"name": "Soda chai vị trà xanh",
+			"desc": "Đồ uống có ga vị trà xanh với hương vị độc đáo khó cưỡng. Vừa như sảng khoái, vừa như trầm lắng."
+		},
+		"5014": {
+			"name": "Gối Jellies",
+			"desc": "Nhân vật chính của loạt game \"Full Jelly\" cuối cùng cũng có đồ lưu niệm! Tái hiện trung thực cả chuyển động khi các khối thạch cùng màu gom lại!"
+		},
+		"5015": {
+			"name": "Thỏ thám tử nhảy vọt ~Cú trượt ngã ở suối nước nóng mù sương~",
+			"desc": "Đôi tai trắng muốt dựng đứng ấy không bỏ sót âm thanh nào của vụ án! Tập 3 của loạt truyện Thỏ thám tử nhảy vọt! Bối cảnh lần này là suối nước nóng!"
+		},
+		"5016": {
+			"name": "O-Fit",
+			"desc": "\"Vừa chơi game vừa vận động nào!\" Trò chơi dùng O-Ring để tập thể dục nhẹ nhàng tại nhà. Tăng cơ hay giảm cân đều cân được hết!"
+		},
+		"5017": {
+			"name": "Bản đồ kho báu",
+			"desc": "Đi tìm đi! Mọi thứ trên đời đều ở đó! Tấm bản đồ được đồn là chỉ nơi cất ba kho báu lớn của Kivotos. Bán đầy ngoài kia."
+		},
+		"5018": {
+			"name": "Kính xoáy hóa trang",
+			"desc": "Chỉ cần đeo vào, bạn cũng trở thành tiến sĩ thiên tài! ...có thể thôi. ※Lưu ý: đeo vào không làm tăng IQ."
+		},
+		"5019": {
+			"name": "Chiếc hộp máy móc vô dụng nhất thế giới",
+			"desc": "Chẳng có ích gì... nhưng dễ thương! Chẳng có ích gì! Nhưng dễ thương nên không sao! Đang được bàn tán là lọt top 5 món đồ chơi nên tặng vào dịp đặc biệt."
+		},
+		"5020": {
+			"name": "Gấu bông đeo nơ",
+			"desc": "Chú gấu bông bình dị mà đáng yêu. Sản phẩm của một hãng khá có tiếng trong giới học sinh mê đồ dễ thương."
+		},
+		"5021": {
+			"name": "Cặp vé xem phim mua trước",
+			"desc": "\"Tình cờ mình dư vé, đi xem chung không?\" Cặp vé dùng được ở mọi rạp chiếu phim. Người đi cùng không cần phải là người yêu."
+		},
+		"5022": {
+			"name": "Bộ màu vẽ 30 màu",
+			"desc": "Bộ màu vẽ có tới 30 màu mà dân chuyên cũng tin dùng. Mua bộ màu này và vẽ nên một thế giới mới nào!"
+		},
+		"5023": {
+			"name": "Tập thơ cổ",
+			"desc": "Tập thơ cổ với nét xưa khó cưỡng. Gửi đến bạn nỗi xao xuyến của người xưa."
+		},
+		"5024": {
+			"name": "Bộ chén dĩa dễ thương",
+			"desc": "Bộ chén dĩa in hình linh vật dễ thương. Chiến binh kỳ cựu năm nào cũng nằm trong top 10 bảng xếp hạng chén dĩa Kivotos."
+		},
+		"5025": {
+			"name": "Khối xếp hình phát triển trí não",
+			"desc": "\"Giải được thứ này thì bạn đúng là người Millennium!\" Khối xếp hình dành cho người chơi trình độ cao, được Trường Khoa học Millennium chứng nhận."
+		},
+		"5026": {
+			"name": "Bánh kem nguyên ổ cỡ lớn",
+			"desc": "Chiếc bánh kem to đến mức mới nhìn thôi đã thấy no. Lượng calo thì có ghi ở mặt sau đấy, nhưng mà..."
+		},
+		"5027": {
+			"name": "Vé mời tiệc buffet hạng sang",
+			"desc": "Vé mời thưởng thức buffet cao cấp tại nhà hàng quy tụ những đầu bếp hàng đầu Kivotos. Tự mua thì khá là đắt."
+		},
+		"5028": {
+			"name": "Chậu cây ăn thịt",
+			"desc": "Chậu cây ăn thịt được những người có sở thích đặc biệt tranh nhau mua. Nghe đồn dáng vẻ lúc bắt côn trùng dễ thương bất ngờ, mà cũng có khi không."
+		},
+		"5029": {
+			"name": "Chiếc hũ tham vọng sang trọng",
+			"desc": "Chiếc hũ dát vàng nhìn là biết ngay hàng cao cấp. Xin lưu ý: không rút được thẻ bài từ đây đâu."
+		},
+		"5030": {
+			"name": "Hộp nhạc dây cót",
+			"desc": "Hộp nhạc dây cót cao cấp mang nét cổ điển khó cưỡng. Món đồ nổi tiếng trong giới sưu tầm."
+		},
+		"5031": {
+			"name": "Khăn tay thêu",
+			"desc": "Chiếc khăn tay có thêu hoa văn. Đường thêu mộc mạc toát lên vẻ đẹp tinh tế."
+		},
+		"5032": {
+			"name": "Bách khoa toàn thư",
+			"desc": "Từ \"cái đó\" dùng để kẹp miệng túi bánh mì cho tới \"cái đó\" hình cọng cỏ trong hộp cơm. Mọi điều bạn muốn biết đều nằm trong này."
+		},
+		"5033": {
+			"name": "The Supplement",
+			"desc": "Chỉ một viên là sức mạnh tuôn trào! Thực phẩm bổ sung rất hợp để tặng người quan trọng."
+		},
+		"5034": {
+			"name": "Phao bơi họa tiết mùa hè",
+			"desc": "Hè rồi! Biển rồi! Vậy thì phải có phao! Bơi dở thì khỏi nói, mà bơi giỏi thì cũng cần. An toàn thì chuẩn bị bao nhiêu cũng không thừa, và hơn hết, thiết kế xinh xắn này chắc chắn sẽ làm cô gái mặc đồ bơi trông càng dễ thương hơn!"
+		},
+		"5100": {
+			"name": "Gối ren",
+			"desc": "Chiếc gối ren may từ chất liệu xa hoa. Thiết kế thoạt nhìn đơn giản, nhưng đúng nghĩa đen là chứa đựng giấc mơ của các cô gái."
+		},
+		"5101": {
+			"name": "Street of Yankee tập 1",
+			"desc": "Tập 1 của loạt truyện đình đám Street of Yankee, nổi tiếng với câu \"Bọn này chỉ có nghĩa khí và gan dạ thôi!\". Bạn đọc nhận xét nhân vật chính dễ thương bất ngờ, trái hẳn vẻ ngoài."
+		},
+		"5102": {
+			"name": "Samuela \"The Beyond\"",
+			"desc": "Dòng nước hoa cao cấp nhất của hãng mỹ phẩm Samuela. Siêu phẩm nổi tiếng với câu \"Hãy thử một lần, khoác lên mình nét đáng yêu\", một trong 12 kiệt tác Samuela do nhà pha chế thiên tài hiếm có \"The Beyond\" tạo ra."
+		},
+		"5103": {
+			"name": "Quả trứng thủ công cổ điển",
+			"desc": "Món đồ thủ công hình quả trứng, chạm đá quý đẹp mắt và hoa văn hình học. Dĩ nhiên có ấp cũng không nở ra gà con."
+		},
+		"5104": {
+			"name": "Parfait chính thống Mille-Feuille",
+			"desc": "Ly parfait của Café Mille-Feuille, tiệm bánh nổi tiếng ở Trinity. Bánh, siro, kem tươi và trái cây xếp trên lớp kem mềm mịn tạo nên sự hòa quyện đúng chuẩn chính thống!"
+		},
+		"5105": {
+			"name": "A-Book Air",
+			"desc": "Chiếc laptop nổi tiếng lọt \"top 3 thiết bị điện tử học sinh Kivotos muốn có nhất\". Khá là cao cấp. Muốn quá! Nhưng mà đắt quá!"
+		},
+		"5106": {
+			"name": "Chiếc lược thời trang",
+			"desc": "Lược bỏ túi thiết kế thời trang, sang trọng. Rất được ưa chuộng làm quà tặng."
+		},
+		"5107": {
+			"name": "Thạch vitamin tổng hợp",
+			"desc": "Thạch dinh dưỡng chứa đủ loại vitamin. Có nhiều vị trái cây nên ăn rất vui miệng. Coi chừng ăn hoài ăn mãi rồi hết lúc nào không hay!"
+		},
+		"5108": {
+			"name": "Bonsai cây phong thượng hạng",
+			"desc": "Chậu bonsai cây phong thượng hạng, chỉ ngắm thôi cũng thấy lòng bình yên. Tán lá biến hóa theo bốn mùa như thay áo mới, mang lại cảm giác thanh tao."
+		},
+		"5109": {
+			"name": "Bộ kim chỉ",
+			"desc": "Bộ dụng cụ may vá cho người sành sỏi, chọn sẵn đồ nghề cần thiết để ứng phó mọi tình huống. Có nó rồi thì áo rách hay vớ thủng cũng không thành vấn đề!"
+		},
+		"5110": {
+			"name": "Vé xem hòa nhạc",
+			"desc": "Vé vào cửa buổi hòa nhạc tổ chức định kỳ ở Kivotos. Từ nhạc cổ điển tới những bài đang thịnh hành. Món quà lý tưởng cho người yêu nhạc đủ mọi thể loại."
+		},
+		"5111": {
+			"name": "Bộ tạ tay ngày 3 lần",
+			"desc": "Bộ sản phẩm gồm nhiều quả tạ tay đủ mức cân nặng. Ngày ba lần sáng, trưa, chiều, tập đều đặn để có cơ bắp tuyệt đẹp!"
+		},
+		"5112": {
+			"name": "Board game \"The Life\"",
+			"desc": "Trò chơi cờ bàn thú vị, nơi bạn có thể đi làm, trúng số, hay cả du hành vũ trụ. Mỗi ván, vòng quay và xúc xắc lại cho ra kết quả không ai đoán trước, y như cuộc đời."
+		},
+		"5996": {
+			"name": "Bó hoa tươi mát",
+			"desc": "Bó hoa thạch anh tím tặng người quan trọng làm kỷ niệm. Những cánh hoa sang trọng tỏa sáng thanh nhã."
+		},
+		"5997": {
+			"name": "Bó hoa tuyệt đẹp",
+			"desc": "Bó hoa làm từ hồng ngọc dành tặng người quan trọng. Những cánh hoa đỏ rực chiếm trọn trái tim người nhận."
+		},
+		"5998": {
+			"name": "Thẻ ảnh Hatsune Miku",
+			"desc": "Tấm thẻ ảnh đặc biệt phát tại buổi diễn của Hatsune Miku ở Kivotos. Buổi diễn thành công rực rỡ, và tấm thẻ trở thành món đồ hiếm mà người hâm mộ Miku nào cũng ao ước."
+		},
+		"5999": {
+			"name": "Bó hoa lấp lánh",
+			"desc": "Bó hoa làm từ pha lê, tặng người đặc biệt làm kỷ niệm. Chiếu sáng vào thì lấp lánh như kính vạn hoa."
+		}
+	},
+	"furniture": {
+		"5": {
+			"name": "Tủ đồ gỗ nguyên khối",
+			"desc": "Tủ đồ gỗ nguyên khối với không gian chứa rộng rãi. Thứ muốn khoe thì bày ra, còn những món bí mật nọ kia thì giấu đi được."
+		},
+		"10": {
+			"name": "Bàn lớn gỗ nguyên khối",
+			"desc": "Chiếc bàn thiết kế cổ điển. Chất gỗ nguyên khối tôn lên vẻ đẹp tự nhiên được gìn giữ qua thời gian dài."
+		},
+		"1100": {
+			"name": "Bàn cà phê trắng",
+			"desc": "Chiếc bàn để đặt cà phê. Tận hưởng giờ trà chiều thong thả."
+		},
+		"1101": {
+			"name": "Ghế đơn màu",
+			"desc": "Ghế đơn nổi bật nhờ gu phối màu. Chắc chắn mà vẫn êm, ngồi rất thích."
+		},
+		"1104": {
+			"name": "Ghế dài màu",
+			"desc": "Ghế dài cho hai người. Ưu điểm lớn là ngồi lâu cũng không đau người."
+		},
+		"1105": {
+			"name": "Chậu cây hai tầng màu",
+			"desc": "Chậu cây chia hai tầng. Chỉ cần đặt nó là bạn có khu vườn của riêng mình."
+		},
+		"1108": {
+			"name": "Cửa sổ kính",
+			"desc": "Cửa sổ kính mang lại cảm giác thoáng đãng. Vừa uống cà phê vừa thong thả ngắm cảnh ngoài quán nào!"
+		},
+		"2103": {
+			"name": "Sofa trắng đơn giản",
+			"desc": "Chiếc sofa đơn giản có đặt gối tựa. Chất liệu đàn hồi cao ôm lấy cơ thể thật dễ chịu."
+		},
+		"2202": {
+			"name": "Máy bán hàng sặc sỡ",
+			"desc": "Máy bán hàng tự động đủ loại đồ ăn vặt. Lơ là một chút là thấy mình đang nhét xu vào lúc nào không hay."
+		},
+		"2203": {
+			"name": "Tivi đa năng màu",
+			"desc": "Chiếc tivi đa năng phong cách cổ điển. Xem tivi hay chơi game đều vui!"
+		},
+		"2204": {
+			"name": "Máy gắp thú Jellies",
+			"desc": "Máy gắp thú có thể gắp được búp bê Jellies. Khét tiếng vì độ khó quá cao."
+		},
+		"2301": {
+			"name": "Máy khúc côn cầu trên không",
+			"desc": "Máy chơi khúc côn cầu trên không. Hiệu quả vận động nhiều hơn bạn tưởng."
+		},
+		"2302": {
+			"name": "Máy đua xe",
+			"desc": "Máy đua xe tốc độ cao bằng hình ảnh ba chiều. Cho bạn tận hưởng cuộc đua chân thực."
+		},
+		"3103": {
+			"name": "Bộ tủ Valentine",
+			"desc": "Nội thất dịp Valentine chứa được nhiều đồ. Lý tưởng để tận dụng không gian."
+		},
+		"3105": {
+			"name": "Ghế đơn Valentine",
+			"desc": "Ghế đơn thanh lịch dịp Valentine. Thiết kế độc đáo làm nổi bật cá tính."
+		},
+		"3108": {
+			"name": "Sofa bánh quy Valentine",
+			"desc": "Sofa dịp Valentine điểm xuyết gối hình bánh quy. Thiết kế ấy tỏa ra bầu không khí ngọt ngào~."
+		},
+		"3301": {
+			"name": "Bàn trà Valentine",
+			"desc": "Bàn trà sang trọng dịp Valentine. Tận hưởng buổi trà chiều đẳng cấp nào!"
+		},
+		"4103": {
+			"name": "Bộ đồ đi biển",
+			"desc": "Bộ sưu tập những món không thể thiếu khi ra biển. Ôm đầy tay rồi tiến ra biển thôi!"
+		},
+		"4106": {
+			"name": "Chậu trắng trồng monstera",
+			"desc": "Chậu trắng trồng cây monstera. Không khí miền nhiệt đới giúp bạn thư giãn."
+		},
+		"4108": {
+			"name": "Bàn xếp nghỉ dưỡng",
+			"desc": "Bàn xếp phong cách nhiệt đới. Tặng kèm nước chanh mát lạnh, rất hợp để trò chuyện cùng bạn bè."
+		},
+		"4200": {
+			"name": "Bộ dù che mùa hè",
+			"desc": "Chiếc dù để tận hưởng mùa hè mát mẻ. Cùng thư thả dưới bóng dù nào."
+		},
+		"4201": {
+			"name": "Dàn loa ba tầng cổ điển",
+			"desc": "Dàn loa với vẻ ngoài hoài niệm. Có nó thì bữa tiệc nào cũng chắc chắn bùng nổ."
+		},
+		"4301": {
+			"name": "Hồ bơi nhỏ kèm phao",
+			"desc": "Hồ bơi cỡ nhỏ kèm phao Momo Friends. Cùng vui chơi với Momo Friends nào!"
+		},
+		"4302": {
+			"name": "Hồ bơi lớn sặc sỡ",
+			"desc": "Hồ bơi cỡ lớn kèm bộ đồ chơi nước Momo Friends. Mùa hè này không trở lại lần hai, chơi hết mình đi!"
+		},
+		"4303": {
+			"name": "Sofa nghỉ dưỡng có màn che",
+			"desc": "Sofa có màn che màu sắc tươi mát. Vừa ngắm đồ trang trí đung đưa trong gió mát, vừa thong thả tận hưởng khoảnh khắc này."
+		},
+		"5203": {
+			"name": "Bàn tráng miệng bí ngô Halloween",
+			"desc": "Chiếc bàn đầy món tráng miệng bí ngô. Trông đáng sợ vậy chứ ngọt và ngon cực kỳ!"
+		},
+		"5205": {
+			"name": "Quầy bar bí ngô Halloween",
+			"desc": "Quầy bar bày đồ ngọt Halloween. Những món chỉ mùa này mới có trông thật ngon."
+		},
+		"6100": {
+			"name": "Ghế bệt họa tiết sóng",
+			"desc": "Ghế bệt êm ái họa tiết sóng. Ngồi lâu cũng không tê chân mấy."
+		},
+		"6102": {
+			"name": "Máy gacha Capybara suối nước nóng",
+			"desc": "Máy gacha có đủ loại đồ chơi capybara tắm suối. Đã quay là không dừng được cho tới khi ra món hiếm."
+		},
+		"6105": {
+			"name": "Kệ tạp chí bằng thép",
+			"desc": "Kệ thép đặt tạp chí đủ thể loại. Rảnh rỗi ghé xem một chút là thời gian trôi vèo."
+		},
+		"6200": {
+			"name": "Ghế mát-xa",
+			"desc": "Ghế mát-xa xua tan mệt mỏi toàn thân. Món đồ khá cao cấp, nghe nói ngồi xuống rồi thì khó mà đứng dậy."
+		},
+		"6201": {
+			"name": "Bàn thấp kèm bộ trà xanh",
+			"desc": "Bàn thấp để thưởng thức trà xanh và bánh ngọt. Phút lặng lẽ uống trà rất hợp để sắp xếp lại lòng mình."
+		},
+		"6203": {
+			"name": "Tủ giữ ấm",
+			"desc": "Tủ giữ cho đồ uống luôn ấm. Có nó rồi thì mùa đông lạnh cỡ nào cũng không sợ!"
+		},
+		"6301": {
+			"name": "Bồn tắm gỗ bách",
+			"desc": "Bồn tắm làm từ gỗ bách Nhật. Ngâm mình vào thì ai cũng phải thở phào."
+		},
+		"7100": {
+			"name": "Đệm ngồi năm mới",
+			"desc": "Đệm ngồi màu sắc trầm lắng. Chất vải sang trọng tôn thêm vẻ thanh nhã."
+		},
+		"7101": {
+			"name": "Dù giấy năm mới",
+			"desc": "Chiếc dù kiểu Nhật họa tiết lộng lẫy, màu sắc tươi tắn. Khi thử múa dù nhớ để ý xung quanh!"
+		},
+		"7102": {
+			"name": "Đèn lồng năm mới",
+			"desc": "Đèn lồng làm theo kỹ thuật truyền thống. Soi đêm tối ấm áp hơn cả ánh trăng."
+		},
+		"7106": {
+			"name": "Bếp dầu và bánh mochi cắt",
+			"desc": "Bộ bếp dầu sưởi ấm không gian cùng bánh mochi. Bánh phồng lên rồi thì chia nhau ăn nào!"
+		},
+		"7107": {
+			"name": "Bàn đồ chơi kendama năm mới",
+			"desc": "Chiếc bàn có bộ kendama. Năm mới là phải chơi kendama!"
+		},
+		"7200": {
+			"name": "Giá treo kimono năm mới",
+			"desc": "Giá treo làm từ gỗ nguyên khối cao cấp. Trên giá là bộ kimono họa tiết hoa tuyệt đẹp."
+		},
+		"7201": {
+			"name": "Bàn cỗ osechi",
+			"desc": "Chiếc bàn đầy ắp món ngon ngày Tết. Đón năm mới cùng đồ ăn ngon nào!"
+		},
+		"7203": {
+			"name": "Bàn khai bút",
+			"desc": "Chiếc bàn bày dụng cụ khai bút đầu năm. Viết ra mục tiêu năm nay nào!"
+		},
+		"7301": {
+			"name": "Bàn sưởi kotatsu năm mới",
+			"desc": "Chiếc kotatsu ấm áp để thư giãn. Lơ là trong kotatsu một chút là đã sang sáng hôm sau...!?"
+		},
+		"8103": {
+			"name": "Ghế dã chiến xanh lá",
+			"desc": "Ghế dã chiến phối màu xanh lá. Độ bền cao, dùng lâu ngoài trời cũng không sao."
+		},
+		"8104": {
+			"name": "Ghế dã chiến vàng",
+			"desc": "Ghế dã chiến phối màu vàng. Làm từ nhôm cường độ cao, nhẹ hơn vẻ ngoài nhiều."
+		},
+		"8105": {
+			"name": "Ghế dã chiến hồng",
+			"desc": "Ghế dã chiến phối màu hồng. Gấp gọn dễ dàng, tiện mang theo và cất giữ."
+		},
+		"8106": {
+			"name": "Ghế dã chiến xanh dương",
+			"desc": "Ghế dã chiến phối màu xanh dương. Vải chống bẩn tốt nên dùng ở đâu cũng yên tâm."
+		},
+		"9106": {
+			"name": "Bàn hiên gỗ nguyên khối",
+			"desc": "Bàn hiên bằng gỗ nguyên khối. Rất hữu dụng cho không gian rộng."
+		},
+		"9107": {
+			"name": "Quầy trái cây tươi mát",
+			"desc": "Chiếc bàn gỗ nguyên khối bày trái cây mát lành. Giải nhiệt mùa hè bằng đủ loại trái cây nào."
+		},
+		"9201": {
+			"name": "Quạt làm mát bãi biển",
+			"desc": "Quạt làm mát đặt ở bãi biển. Ở đâu cũng có gió mát."
+		},
+		"9203": {
+			"name": "Bàn trắng dù màu chanh",
+			"desc": "Bàn trắng nổi bật với chiếc dù màu chanh. Biến cái nắng hè gay gắt thành ánh sáng dịu êm."
+		},
+		"9300": {
+			"name": "Tủ kem Chill & Cool",
+			"desc": "Tủ kem đầy ắp kem mát lạnh. Ăn nhiều một lúc coi chừng đau bụng đó...?"
+		},
+		"9302": {
+			"name": "Quầy đá bào ngọt mát",
+			"desc": "Quầy làm đá bào ngon bất cứ lúc nào. Một muỗng đá bào là cái nóng mùa hè tan biến."
+		},
+		"9304": {
+			"name": "Phao bồng bềnh bãi biển",
+			"desc": "Chiếc phao bồng bềnh dễ thương. Giúp bạn không ngần ngại lao xuống biển."
+		},
+		"10108": {
+			"name": "Thảm hội thao xanh da trời",
+			"desc": "Tấm thảm thể dục êm vừa phải, không lo bị thương."
+		},
+		"10109": {
+			"name": "Thảm hội thao xanh dương",
+			"desc": "Tấm thảm thể dục êm vừa phải, không lo bị thương."
+		},
+		"10206": {
+			"name": "Ghế trọng tài hội thao",
+			"desc": "Ghế trọng tài theo dõi trận đấu. Nắm bắt tình hình nhanh hơn bất cứ ai."
+		},
+		"10300": {
+			"name": "Giá treo thi ăn bánh hội thao",
+			"desc": "Giá treo cho cuộc thi chạy ăn bánh, xếp đầy bánh donut ngon lành. Học sinh sành ăn chắc cũng muốn tham gia?"
+		},
+		"10301": {
+			"name": "Lều nghỉ hội thao",
+			"desc": "Chiếc lều mang đến phút nghỉ ngơi dễ chịu. Lý tưởng để thư giãn sau trận đấu mệt nhoài."
+		},
+		"10302": {
+			"name": "Khán đài cổ vũ hội thao",
+			"desc": "Khán đài rất hợp để cổ vũ. Tràn ngập nhiệt huyết ủng hộ các bạn đang thi đấu."
+		},
+		"10303": {
+			"name": "Hộp dụng cụ hội thao",
+			"desc": "Hộp cất đồ dùng cho các môn thi. Môn nào được ưa chuộng thì phải nhanh chân!"
+		},
+		"11204": {
+			"name": "Bàn học Abydos có áo cardigan",
+			"desc": "Chiếc bàn có vắt áo cardigan vàng. Hiền hòa mà lại toát lên vẻ sang quý."
+		},
+		"11205": {
+			"name": "Bàn học Abydos có búp bê cá voi",
+			"desc": "Chiếc bàn có búp bê cá voi dễ thương. Tự nhiên thấy lòng thư thả."
+		},
+		"11206": {
+			"name": "Bàn học Abydos có cặp kính",
+			"desc": "Chiếc bàn có cặp kính gọng đỏ. Bàn của một người chỉn chu, đáng tin cậy."
+		},
+		"11207": {
+			"name": "Bàn học Abydos có mặt nạ trùm",
+			"desc": "Chiếc bàn có mặt nạ trùm đầu. Tỏa ra khí chất không tầm thường."
+		},
+		"11208": {
+			"name": "Bàn học Abydos có ruy băng và găng tay",
+			"desc": "Chiếc bàn có ruy băng và găng tay. Chủ nhân chiếc bàn này chắc giao việc quan trọng cũng được."
+		},
+		"11301": {
+			"name": "Xe đạp lớp học Abydos",
+			"desc": "Chiếc xe của một người năng động. Vừa tràn sức sống vừa điềm tĩnh."
+		},
+		"12207": {
+			"name": "Sofa Câu lạc bộ Làm game",
+			"desc": "Chiếc sofa đỏ. Nơi thích hợp để cả câu lạc bộ tụ họp."
+		},
+		"12301": {
+			"name": "Màn hình gỗ chơi game",
+			"desc": "Màn hình vỏ gỗ để chơi game. Đủ điều kiện để tập trung hết mình."
+		},
+		"13204": {
+			"name": "Đài phun nước hoa Sunshine",
+			"desc": "Đài phun nước nở đầy hoa hồng phấn. Vừa mát lành vừa thơm ngọt."
+		},
+		"13302": {
+			"name": "Hồ bơi hoa Sunshine",
+			"desc": "Hồ bơi trang trí hoa lộng lẫy. Gió thổi qua, cánh hoa rơi giữa làn sóng thật đẹp."
+		},
+		"14102": {
+			"name": "Sofa thiết kế cửa hàng bách hóa",
+			"desc": "Sofa thiết kế vừa đẹp vừa tiện. Không thể thiếu khi muốn nghỉ một chút."
+		},
+		"15205": {
+			"name": "Sofa cổ điển",
+			"desc": "Sofa vừa uy nghi vừa thanh nhã. Ngả mình lên đệm mềm là mệt mỏi sau bữa tiệc tan biến."
+		},
+		"15300": {
+			"name": "Ban công lớn",
+			"desc": "Ban công lý tưởng cho bữa tiệc yên tĩnh. Vừa ngắm cảnh vừa nhấp một ly thì còn gì bằng."
+		},
+		"15303": {
+			"name": "Bộ bàn tiệc tím",
+			"desc": "Bộ bàn tiệc với món ngọt xứng với vẻ lộng lẫy của ánh nến."
+		},
+		"15305": {
+			"name": "Đại dương cầm",
+			"desc": "Cây đại dương cầm sang trọng. Ngân lên giai điệu đẹp khép lại bữa tiệc lộng lẫy."
+		},
+		"15306": {
+			"name": "Bộ bàn sofa cổ điển",
+			"desc": "Bộ bàn sofa để thong thả trò chuyện. Câu chuyện thêm rôm rả trong bầu không khí thanh lịch."
+		},
+		"17105": {
+			"name": "Ghế tắm nắng và bàn nhỏ",
+			"desc": "Ghế nằm lý tưởng để tắm nắng. Thư thả cùng ly nước trên chiếc bàn nhỏ nào."
+		},
+		"17304": {
+			"name": "Sân khấu DJ",
+			"desc": "Sân khấu chính nơi DJ, linh hồn của lễ hội, biểu diễn. Khán giả sôi sục hết cỡ."
+		},
+		"18109": {
+			"name": "Giá súng Bách Hoa Liêu Loạn",
+			"desc": "Súng để ở đây. Giá súng dành riêng cho thành viên Bách Hoa Liêu Loạn."
+		},
+		"19302": {
+			"name": "Thang cuốn sảnh tháp Millennium",
+			"desc": "Thang cuốn để sang tầng khác. Nguy hiểm lắm, tuyệt đối không đi hay chạy trên thang."
+		},
+		"19307": {
+			"name": "Bàn đôi Millennium",
+			"desc": "Bàn học cho hai người. Khả năng tập trung cũng gấp đôi! ...thì không hẳn."
+		},
+		"20307": {
+			"name": "Tu tu xình xịch! Bộ tàu hỏa mini",
+			"desc": "Đường ray và đoàn tàu tái hiện trung thực tới từng chi tiết. Có đủ chỗ thì biết đâu chơi được như công viên trong nhà."
+		},
+		"20308": {
+			"name": "Cổng soát vé tự động Highlander",
+			"desc": "Vì có người nhảy qua cổng đi tàu lậu nên vẫn phải soát vé trên tàu. Nghe nói thỉnh thoảng còn bị côn đồ đá nên hay hỏng."
+		},
+		"22305": {
+			"name": "Trong đầu một nghệ sĩ",
+			"desc": "Chiếc bàn bày đồ lung tung. Hỗn độn vậy mà có người vẫn tìm thấy nghệ thuật ở đây."
+		},
+		"23112": {
+			"name": "Cửa tự động kiểu 1",
+			"desc": "Cánh cửa tự đóng mở. Có vẻ trốn trong đó cũng được."
+		},
+		"203302": {
+			"name": "Xe hàng lưu động Bách Dạ Đường",
+			"desc": "Cửa hàng di động của Bách Dạ Đường trang trí hoa anh đào. Thưởng thức món nổi tiếng của quán ở bất cứ đâu!"
+		},
+		"203303": {
+			"name": "Cửa lưới gỗ truyền thống",
+			"desc": "Cửa lưới gỗ lớn làm theo cách truyền thống. Giúp việc quét nhà nhẹ nhàng hẳn."
+		},
+		"204301": {
+			"name": "Bàn gỗ cổ nhiều ngăn",
+			"desc": "Bàn gỗ cổ điển có nhiều ngăn chứa. Rất hợp để giải mã sách cổ!"
+		},
+		"205301": {
+			"name": "Ghế hoa văn thoi hoàng gia",
+			"desc": "Ghế họa tiết thoi kiểu xưa. Đường cong tiết chế càng thêm phần thời trang."
+		},
+		"207302": {
+			"name": "Ghế quầy vàng đen",
+			"desc": "Ghế quầy nổi bật nhờ viền vàng. Đặt ở đâu cũng thấy sang."
+		},
+		"207303": {
+			"name": "Ghế quầy vàng đỏ vang",
+			"desc": "Ghế quầy toát lên khí chất. Vải nhung đỏ rất mềm."
+		},
+		"207304": {
+			"name": "Ghế quầy bạc xanh neon",
+			"desc": "Ghế quầy ánh bạc nhè nhẹ. Dành cho người thích bầu không khí tươi mát."
+		},
+		"207305": {
+			"name": "Ghế quầy tím đậm",
+			"desc": "Ghế quầy đầy sức hút. Rải mê hoặc ra khắp xung quanh."
+		},
+		"207307": {
+			"name": "Máy game đối kháng",
+			"desc": "Máy chơi game đối kháng nảy lửa cho hai người. Muốn chơi ngay lập tức."
+		},
+		"207308": {
+			"name": "Lò sưởi Giáng sinh ấm áp",
+			"desc": "Lò sưởi Giáng sinh sưởi ấm cơ thể cùng đủ loại quà. Chỉ ngắm thôi lòng cũng thấy ấm."
+		},
+		"207309": {
+			"name": "Giá nhạc vui nhộn",
+			"desc": "Giá nhạc khiến ta muốn chơi ngay một giai điệu rộn ràng. Nghe đâu đây tiếng nhạc vui."
+		},
+		"207310": {
+			"name": "Bàn trà chạm hoa xa hoa",
+			"desc": "Bàn trà ấn tượng với họa tiết hoa lộng lẫy. Hương trà thơm giúp lòng bình yên."
+		},
+		"207312": {
+			"name": "Bàn Tea Party",
+			"desc": "Chiếc bàn thiết kế lộng lẫy của Tea Party. Khác với vẻ ngoài đẹp đẽ, đôi khi có những câu chuyện nghiêm trọng diễn ra ở đây."
+		},
+		"207313": {
+			"name": "Bàn phòng thẩm vấn",
+			"desc": "Chiếc bàn thông thường trong phòng thẩm vấn Trường Cảnh sát Valkyrie. Thẩm vấn có lúc nghiêm khắc, có lúc dịu dàng."
+		},
+		"207314": {
+			"name": "Ghế dài đại thánh đường",
+			"desc": "Chiếc ghế khiến người ngồi trở nên thành kính. Hợp để cầu nguyện sáng tối."
+		},
+		"209301": {
+			"name": "Kệ cây",
+			"desc": "Kệ cây được chăm sóc cẩn thận. Toàn cỏ dại nhưng vẫn được trông nom đều đặn."
+		},
+		"209302": {
+			"name": "Kệ trưng bày đồ Hyakkiyako",
+			"desc": "Kệ trưng bày đồ lưu niệm nổi tiếng của Hyakkiyako. Toàn món quý khiến dân sưu tầm thèm thuồng."
+		},
+		"210301": {
+			"name": "Tủ đồ Câu lạc bộ Làm game",
+			"desc": "Chiếc tủ canh giữ phòng Câu lạc bộ Làm game. Nghe nói bên trong rất dễ chịu."
+		},
+		"210302": {
+			"name": "Ghế quầy xanh thẫm",
+			"desc": "Ghế quầy nổi bật với gam màu lạnh. Mang không khí thành thị."
+		},
+		"210303": {
+			"name": "Sofa đơn xanh nhạt",
+			"desc": "Sofa xanh nhạt cho một người. Cảm giác mềm mại đầy cuốn hút."
+		},
+		"210304": {
+			"name": "Tủ sắt cửa trượt",
+			"desc": "Tủ lớn chứa được nhiều đồ. Nghe đồn còn là căn cứ bí mật của mèo."
+		},
+		"210305": {
+			"name": "Tủ hấp nóng kiểu Trung Hoa",
+			"desc": "Tủ nóng kiểu Trung Hoa bày nguyên liệu ngon mắt và xì dầu ngọt. Ai nhìn cũng thèm."
+		},
+		"210306": {
+			"name": "Ghế kiểu Trung Hoa",
+			"desc": "Ghế kiểu Trung Hoa mang nét cổ kính. Gỗ nguyên khối sang trọng hòa hợp tuyệt vời với đệm màu sắc phong phú."
+		},
+		"210307": {
+			"name": "Bàn thợ mộc",
+			"desc": "Bàn thợ mộc làm gì cũng nhanh. Bắt tay vào việc mới là thời gian trôi vèo."
+		},
+		"210308": {
+			"name": "Tươi rói! Thùng cá",
+			"desc": "Thùng đầy cá. Lỡ nhấc lên là cá chạy mất đó!?"
+		},
+		"210309": {
+			"name": "Giá đồ lặn",
+			"desc": "Giá cất đồ nghề để lặn biển. Sẵn sàng nhảy xuống bất cứ lúc nào!"
+		},
+		"210310": {
+			"name": "Buồng tắm vòi sen",
+			"desc": "Buồng tắm có cả nước nóng và lạnh. Tinh thần cũng sảng khoái!"
+		},
+		"210311": {
+			"name": "Bệ trưng bày cá cờ quẫy đuôi",
+			"desc": "Bệ trưng bày cá cờ quẫy đuôi thoảng mùi biển. Trông như sắp nhảy ra tới nơi!"
+		},
+		"210313": {
+			"name": "Vali họa tiết cổ điển",
+			"desc": "Túi du lịch vừa thanh nhã họa tiết cổ điển vừa tiện dụng. Rất hợp cho chuyến đi sang trọng."
+		},
+		"210314": {
+			"name": "Ghế đẩu nhỏ và ghế tắm nắng",
+			"desc": "Ghế đẩu nhỏ có ly nước mát và ghế tắm nắng. Thêm phần thoải mái nhờ gối họa tiết ca-rô."
+		},
+		"210315": {
+			"name": "Bàn kem",
+			"desc": "Chiếc bàn có đặt kem ngọt lịm. Một miếng là mùa hè tan chảy."
+		},
+		"210316": {
+			"name": "Cây chanh Sunshine",
+			"desc": "Cây chanh Sunshine trĩu quả chanh tươi mát. Vặn vòi là bật ngay cảm giác sảng khoái!"
+		},
+		"210318": {
+			"name": "Ghế thư viện cổ điển",
+			"desc": "Ghế thư viện cân bằng tuyệt vời giữa sự êm ái và nét hoài cổ. Chiếc ghế trong mơ của mọi người mê đọc sách."
+		},
+		"210319": {
+			"name": "Bàn viết bản thảo",
+			"desc": "Người bạn tốt nhất giúp một tác giả tuyệt vời như bạn kịp hạn chót! Hãy cháy hết mình!"
+		},
+		"210320": {
+			"name": "Bàn ghế nghỉ chân",
+			"desc": "Bộ bàn ghế nhẹ và bền, đặt ở đâu cũng hòa hợp."
+		},
+		"210321": {
+			"name": "Bàn gấp giấy origami",
+			"desc": "Chiếc bàn gấp giấy kiểu xưa mang lại sự chữa lành. Nơi cho thú vui thầm kín của tiểu thư."
+		},
+		"210322": {
+			"name": "Kệ đồ Momo Friends",
+			"desc": "Kệ bày đầy đồ Momo Friends. Ai cũng bị vẻ dễ thương ấy cuốn hút."
+		},
+		"210323": {
+			"name": "Bàn quầy hàng tươi",
+			"desc": "Sạch sẽ hòa cùng thiên nhiên! Bàn quầy hàng tươi mới. Nghỉ chút với trái cây tươi nhé?"
+		},
+		"210324": {
+			"name": "Bàn bói tarot",
+			"desc": "Rút lá bài định mệnh nào! Chiếc bàn tarot ai cũng muốn thử một lần."
+		},
+		"210325": {
+			"name": "Bếp nấu kiểu xưa",
+			"desc": "Từ canh nóng tới đồ nướng! Chiếc bếp kiểu xưa nấu món gì cũng được!"
+		},
+		"210326": {
+			"name": "Ghế thư giãn",
+			"desc": "Chiếc ghế nghỉ tạo không gian cho riêng mình. Hợp nhất với người thích ở nhà."
+		},
+		"210327": {
+			"name": "Hồ nước đá",
+			"desc": "Hồ nước đá để thư thả trong làn nước mát."
+		},
+		"210328": {
+			"name": "Vách ngăn ngoài trời",
+			"desc": "Vách ngăn ngoài trời ấn tượng với thiết kế gọn gàng và ghế xếp họa tiết dễ thương!"
+		},
+		"210329": {
+			"name": "Bàn cà phê ngoài trời",
+			"desc": "Chiếc bàn cho bạn thưởng thức cà phê thơm lừng giữa thiên nhiên!"
+		},
+		"210330": {
+			"name": "Bộ học tập của Ibuki",
+			"desc": "Bộ học tập để Ibuki học thật kỹ cùng những người bạn dễ thương! Từ từ học từng chút một nha!"
+		},
+		"210331": {
+			"name": "Bàn lãnh đạo uy nghiêm",
+			"desc": "Bàn lãnh đạo toát lên uy nghiêm. Dành cho người lúc nào cũng giữ được sức lôi cuốn!"
+		},
+		"210333": {
+			"name": "Bàn lãnh đạo hạng nhất",
+			"desc": "Bàn lãnh đạo thiết kế hiện đại đầy áp lực. Cảm nhận rõ sức mạnh và quyền uy!"
+		},
+		"210334": {
+			"name": "Cối và chày",
+			"desc": "Cối chày để giã bánh mochi ngon. Một cách tuyệt vời để đón năm mới!"
+		},
+		"210335": {
+			"name": "Sạp mặt nạ lễ hội",
+			"desc": "Sạp mặt nạ làm lễ hội thêm rộn ràng. Có thể đeo thử đủ loại."
+		},
+		"210336": {
+			"name": "Đàn bass xanh thẫm",
+			"desc": "Cây bass màu xanh đậm. Chỗ dựa vững chắc của ban nhạc, nhưng đôi khi cũng bước ra làm nhân vật chính."
+		},
+		"210337": {
+			"name": "Guitar điện màu hồng",
+			"desc": "Cây guitar điện hồng dễ thương. Trái với vẻ ngoài, âm thanh cực kỳ mạnh mẽ."
+		},
+		"210338": {
+			"name": "Đàn phím điện tử cơ bản",
+			"desc": "Cây đàn phím trung thành với căn bản. Khi cất tiếng, nó không chỉ vững nền tảng mà còn rất lộng lẫy."
+		},
+		"210339": {
+			"name": "Buồng chụp ảnh tự sướng",
+			"desc": "Buồng chụp ảnh thu hút học sinh mê chụp hình. Có sẵn thật nhiều đồ trang trí."
+		},
+		"210341": {
+			"name": "Giường cho quán cà phê",
+			"desc": "Với hầu gái hay với game thủ, chiếc giường đều quan trọng. Không, phải nói là bắt buộc... Món nội thất được khuân vào cùng lập luận ấy. Còn có hợp hoàn cảnh hay không thì để sau hẵng tính."
+		},
+		"210342": {
+			"name": "Bếp nướng BBQ",
+			"desc": "Bộ bếp nướng để nướng đồ BBQ. Có dùng lửa nên hãy thật cẩn thận."
+		},
+		"210343": {
+			"name": "Hộp cứu hộ dưới nước",
+			"desc": "Hộp cứu hộ phòng khi bất trắc. Được bảo trì định kỳ để luôn sẵn sàng."
+		},
+		"210344": {
+			"name": "Phao bơi khổng lồ",
+			"desc": "Chiếc phao to đến mức nằm lên được. Chỗ đông người thì nên hạn chế dùng."
+		},
+		"210345": {
+			"name": "Ghế nhân viên cứu hộ",
+			"desc": "Chiếc ghế nhìn được thật xa. Có dù che nên nắng cũng không sao."
+		},
+		"210346": {
+			"name": "Võng lưới",
+			"desc": "Chiếc võng đơn sơ làm từ lưới và khung sắt, những thứ dễ kiếm ở làng chài. Trông không đẹp lắm nhưng nằm êm ngang giường hạng nhất."
+		},
+		"210347": {
+			"name": "Bia di động cho chuyên gia",
+			"desc": "Tấm bia dùng để tập bắn. Bắn càng trúng thì nó càng di chuyển khó chịu."
+		},
+		"210348": {
+			"name": "Giá sửa xe đạp Abydos",
+			"desc": "Bộ giá đỡ và dụng cụ để sửa, kiểm tra xe đạp. Có khác nhau đôi chút, nhưng lòng muốn giữ gìn món đồ quý thì ai cũng như ai."
+		},
+		"210349": {
+			"name": "Ghế lễ hội bãi biển",
+			"desc": "Ghế đơn giản cho lễ hội bên bờ biển. Nhớ ngồi đúng tư thế để giữ sức khỏe."
+		},
+		"210351": {
+			"name": "Mộc nhân",
+			"desc": "Dụng cụ luyện quyền pháp. Lơ là là bị phản đòn, phải cẩn thận."
+		},
+		"210352": {
+			"name": "Bàn diễn thuyết",
+			"desc": "Chiếc bàn nhỏ đặt quạt, micro và những thứ cần cho bài diễn thuyết. Thiết kế cao cấp nên cũng được ưa chuộng làm đồ trang trí."
+		},
+		"210353": {
+			"name": "Ngai Huyền Long Môn",
+			"desc": "Chiếc ngai truyền đời dành riêng cho môn chủ Huyền Long Môn. Bề ngoài hoành tráng, nhưng ngồi thì không thể gọi là êm."
+		},
+		"210354": {
+			"name": "Sân khấu biểu diễn",
+			"desc": "Sân khấu đặc biệt dựng cho nhóm thần tượng \"Antique Seraphim\" của Trinity. Dịp hiếm hoi để thấy cả ba người."
+		},
+		"210355": {
+			"name": "Bàn làm việc Vạn Ma Điện",
+			"desc": "Bàn riêng của Satsuki, nghị viên Vạn Ma Điện. \"Kế hoạch NK Ultra\" vĩ đại bắt đầu từ đây."
+		},
+		"210356": {
+			"name": "Bảng tin Vạn Ma Điện",
+			"desc": "Bảng tin ghi lại hoạt động của Vạn Ma Điện. Do thư ký Chiaki phụ trách."
+		},
+		"210357": {
+			"name": "Ghế lười trắng",
+			"desc": "Chiếc ghế nổi tiếng là đã nằm xuống thì khó mà dậy nổi.\nBọc vỏ vải cotton trắng."
+		},
+		"210358": {
+			"name": "Ghế lười xanh dương",
+			"desc": "Chiếc ghế nổi tiếng là đã nằm xuống thì khó mà dậy nổi.\nBọc vỏ vải cotton xanh dương."
+		},
+		"210359": {
+			"name": "Bảng trại dã chiến",
+			"desc": "Tấm bảng khổng lồ. Hiện đang vẽ graffiti rất phong cách."
+		},
+		"210360": {
+			"name": "Avant-garde đời đầu",
+			"desc": "Mô hình đầu tiên Rio làm ra. Thiết kế chứa đựng triết lý của riêng Rio."
+		},
+		"210361": {
+			"name": "Bàn cỗ osechi trọn bộ",
+			"desc": "Chiếc bàn đặc biệt bày cỗ osechi thịnh soạn mừng năm mới. Chứa đựng tấm lòng của một người khám phá ẩm thực nọ."
+		},
+		"210362": {
+			"name": "Bàn trà bánh pancake",
+			"desc": "Bàn trà chiều của Juri. Rất xinh, nhưng có khi xảy ra sự kiện đáng sợ cũng nên...?"
+		},
+		"210363": {
+			"name": "Bàn trắng kèm hộp sơ cứu",
+			"desc": "Chiếc bàn của Sena, bày ra ở đâu cũng được. Cẩn thận đừng bị thương để khỏi phải nhờ tới nó."
+		},
+		"210364": {
+			"name": "Máy ném bóng Millennium",
+			"desc": "Dòng máy mới nhất ném hoàn hảo bóng thẳng và hơn 8 kiểu bóng xoáy. Có điều tính năng của máy và thực lực câu lạc bộ bóng chày Millennium xem ra không tỉ lệ thuận lắm..."
+		},
+		"210365": {
+			"name": "Máy hỗ trợ hít xà",
+			"desc": "Dụng cụ tập giúp bạn hít xà. Tập không cần hỗ trợ cũng là một cách."
+		},
+		"210366": {
+			"name": "Gương toàn thân sang trọng",
+			"desc": "Tấm gương lớn soi được cả người. Bình thường được phủ rèm trắng để khỏi bám bụi."
+		},
+		"210368": {
+			"name": "Tivi đầu băng",
+			"desc": "Chiếc tivi cổ hợp để xem phim kinh điển. Không bắt được chuẩn phát sóng bây giờ, nhưng băng video thì đọc ngon lành."
+		},
+		"210369": {
+			"name": "Bàn thấp phòng Câu lạc bộ Âm dương",
+			"desc": "Công việc lúc nào cũng chất như núi. Nghe đồn giấy tờ bỏ lâu quá sẽ có người vừa thở dài vừa ôm về..."
+		},
+		"210370": {
+			"name": "Người dẫn nhịp",
+			"desc": "Vô số vết hằn trên mặt trống kể lại một tay trống đã tập nhiều cỡ nào. Nhanh lên! Nhanh nữa!"
+		},
+		"210371": {
+			"name": "Giá súng nước sắc hè",
+			"desc": "Giá súng nước đậm chất mùa hè. Ai bị nhắm là ướt sũng!"
+		},
+		"210372": {
+			"name": "Hồ bơi bơm hơi ở đâu cũng nghịch",
+			"desc": "Hồ bơi bơm hơi để tận hưởng mùa hè không cần ra biển. Trên nhãn có ghi \"Dành cho trẻ em\"."
+		},
+		"210373": {
+			"name": "Xe mui trần của Seia",
+			"desc": "Chiếc xe mui trần của Seia. Nhìn thôi đã biết không phải ai cũng lái được."
+		},
+		"210374": {
+			"name": "Ghế xích đu",
+			"desc": "Chiếc ghế xích đu Nagisa yêu thích. Nhịp đung đưa tự nhiên mang lại sự dễ chịu rất riêng."
+		},
+		"210375": {
+			"name": "Xích đu bãi biển",
+			"desc": "Chiếc xích đu đặt ở bãi biển. Khi muốn sắp xếp lại lòng mình, ngồi đung đưa một chút cũng không tệ."
+		},
+		"210376": {
+			"name": "Bộ chơi đập dưa hấu",
+			"desc": "Trò chơi đơn giản với quả dưa hấu bình thường. Nhưng những thứ như vậy mới vui."
+		},
+		"210377": {
+			"name": "Giường bãi biển sang trọng",
+			"desc": "Chiếc giường sang trọng đặt ở bãi biển. Vừa mềm vừa êm, đúng là tột đỉnh xa xỉ."
+		},
+		"210379": {
+			"name": "Chiếc vạc đáng ngờ",
+			"desc": "Chiếc vạc sôi sùng sục thứ nước đáng ngờ. Ăn thử... biết đâu lại ngon?"
+		},
+		"210380": {
+			"name": "Thảm bay & quạt đối lưu",
+			"desc": "Bộ thảm phép thuật tuyệt đẹp cùng quạt đối lưu. Chỉ đứng yên cũng cảm nhận được phép màu."
+		},
+		"210381": {
+			"name": "Bàn máy đánh chữ",
+			"desc": "Chiếc bàn làm riêng cho việc viết lách bằng máy đánh chữ. Khó dùng vào việc khác, nhưng hình như điều đó chẳng quan trọng."
+		},
+		"210382": {
+			"name": "Tác phẩm đầu tay của nghệ sĩ",
+			"desc": "Tác phẩm đầu tay của một nghệ sĩ truyền thông. Chính chủ thì ngượng, nhưng nhiệt huyết gửi vào đó thật đáng nể."
+		},
+		"210383": {
+			"name": "Bàn điêu khắc",
+			"desc": "Bàn đặt tác phẩm điêu khắc. Bề ngoài thô ráp nhưng thừa sức tạo ra nghệ thuật tinh tế."
+		},
+		"210384": {
+			"name": "Máy hát tự động",
+			"desc": "Vốn là chiếc máy bỏ xu vào thì phát nhạc. Tức là máy bán nhạc tự động... còn giờ thì hình như được dùng làm chiếc loa lớn để tạo không khí."
+		},
+		"210385": {
+			"name": "Hộp đồ dùng chung",
+			"desc": "Chiếc hộp để những món không cần nữa. Học sinh nào ghé Schale cũng dùng được. Đừng tham, hãy dùng với lòng biết ơn."
+		},
+		"210386": {
+			"name": "Bộ vệ sinh mũ bảo hiểm",
+			"desc": "Chiếc mũ bảo hiểm sạch sẽ là phép lịch sự của thục nữ. Có đủ mọi thứ cần để chăm sóc mũ."
+		},
+		"210387": {
+			"name": "Bàn bán hàng",
+			"desc": "Chiếc bàn để bán và trao đổi đủ loại... \"sách\". Thoạt nhìn bình thường nhưng thực ra thì không. Gặp người bán hóa trang thì nhớ cư xử lịch sự với nhau."
+		},
+		"210388": {
+			"name": "Bàn mì ramen",
+			"desc": "Chiếc bàn thoang thoảng mùi nước lèo. Cứ tự do đổi vị bằng tiêu và tỏi băm trên bàn."
+		},
+		"210389": {
+			"name": "Phòng thay đồ tạm",
+			"desc": "Phòng thay đồ tạm dựng sau hậu trường buổi trình diễn thời trang. Một khu vườn bí mật."
+		},
+		"210390": {
+			"name": "Trạm bảo trì",
+			"desc": "Từ sửa máy, bảo dưỡng vũ khí tới tiếp đạn. Trạm vạn năng ứng phó mọi tình huống."
+		},
+		"210391": {
+			"name": "Góc Câu lạc bộ Làm game",
+			"desc": "Không gian do Câu lạc bộ Làm game dựng nên để mọi người tụ tập thoải mái. Nghe nói thỉnh thoảng thấy họ chơi ở đây."
+		},
+		"210392": {
+			"name": "Căn bếp nhỏ",
+			"desc": "Căn bếp để đun nước và nấu món đơn giản."
+		},
+		"210393": {
+			"name": "Kỷ niệm đã qua",
+			"desc": "Hẳn là kỷ niệm của ai đó còn lưu lại. Cứ nhẹ nhàng để yên như vậy nhé."
+		},
+		"210394": {
+			"name": "Cửa sổ tàu vận tải",
+			"desc": "Cửa sổ của con tàu vận tải.\nCả một mặt là kính, ngước lên thấy bầu trời đêm tuyệt đẹp."
+		},
+		"210397": {
+			"name": "Bàn vạn năng",
+			"desc": "Chiếc bàn vạn năng, làm bàn ăn hay chỗ họp đều được."
+		},
+		"210398": {
+			"name": "Khu vui chơi nửa đêm",
+			"desc": "Tấm thảm bày đồ chơi và bánh kẹo. Đêm dài cách mấy thì chỗ này cũng hóa công viên giải trí."
+		},
+		"211301": {
+			"name": "Bàn làm việc bừa bộn",
+			"desc": "Bàn làm việc được cấp ở Trường Cảnh sát Valkyrie.\nKhông hiểu sao đồ đạc vương vãi trên bàn ghế đều đầy vết xước."
+		},
+		"211302": {
+			"name": "Cổng điện tử Millennium",
+			"desc": "Cánh cổng chào đón khách ghé thăm... Có điều lúc nó không chịu hoạt động thì có lẽ phải dùng tới \"biện pháp đặc biệt\"."
+		},
+		"211303": {
+			"name": "Bàn tác chiến",
+			"desc": "Bàn tác chiến của Tiểu đội FOX ghép từ chiếc bàn cũ và ghế xếp. Khi không có nhiệm vụ thì dùng để bảo dưỡng trang bị, viết nhật ký và nhiều việc khác."
+		},
+		"211304": {
+			"name": "Trường bắn Valkyrie",
+			"desc": "Cơ sở tập bắn của Trường Cảnh sát Valkyrie.\nĐể giữ an toàn cho người dân, Valkyrie ngày đêm đổ mồ hôi luyện tập."
+		},
+		"211305": {
+			"name": "Tủ trưng bày phụ kiện",
+			"desc": "Tủ trưng bày phụ kiện dễ thương hút mắt học sinh. Chắc chắn bạn sẽ tìm được ít nhất một món ưng ý."
+		},
+		"211306": {
+			"name": "Tủ lạnh ẩn chứa băng hà",
+			"desc": "Chiếc tủ lạnh đầy ắp đồ uống mát. Mở ra rồi nhớ đóng cửa lại."
+		},
+		"211307": {
+			"name": "Hồ bơi mô hình",
+			"desc": "Hồ bơi tái hiện khung cảnh thấy một lần là nhớ mãi. Lúc nào cũng tận hưởng được kỳ nghỉ."
+		},
+		"211308": {
+			"name": "Cây cầu và ao nên thơ",
+			"desc": "Chiếc ao nhân tạo điểm nhấn là cây cầu kiểu xưa. Thỉnh thoảng bạn sẽ gặp được một người bạn nhỏ."
+		},
+		"211309": {
+			"name": "Giá kiếm",
+			"desc": "Giá đặt mô hình thanh kiếm.\nLà mô hình mà trông như thật. Yo ho!"
+		},
+		"211310": {
+			"name": "Chỗ trú tia cực tím",
+			"desc": "Để chống tia cực tím nguy hiểm ở bãi biển, dù che và kem chống nắng là bắt buộc!"
+		},
+		"211311": {
+			"name": "Bồn tắm cát nóng",
+			"desc": "Bồn chứa cát được làm ấm bằng nhiệt suối khoáng. Thổi bay mệt mỏi tích tụ bằng cát nóng hổi nào."
+		},
+		"211312": {
+			"name": "Bộ tiệc bãi biển",
+			"desc": "Bộ đồ tiệc bãi biển. Hứa hẹn một bữa tiệc rực rỡ và vui vẻ."
+		},
+		"211313": {
+			"name": "Cây anh đào và băng ghế",
+			"desc": "Anh đào và băng ghế. Đóa hoa nở trong thoáng chốc thật đẹp."
+		},
+		"211314": {
+			"name": "Hồ lặn",
+			"desc": "Hồ lặn nhân tạo tái hiện môi trường nước sâu. Nhìn mãi vào màu xanh thẳm phẳng lặng ấy có khi thấy sợ. Nhưng với thợ lặn lão luyện thì đó là nơi thư giãn như trên giường."
+		},
+		"211315": {
+			"name": "Núi sách",
+			"desc": "Chồng sách ai đó chất lộn xộn. Hình như có quy luật gì đó, nhưng ngoài người xếp ra thì không ai biết được."
+		},
+		"211316": {
+			"name": "Bàn cơ khí",
+			"desc": "Bàn làm việc của một kỹ sư coi trọng nguyên tắc.\nCó vẻ rất say mê cơ khí."
+		},
+		"211317": {
+			"name": "Bàn hóa học",
+			"desc": "Bàn hóa học của một kỹ sư thích nghịch ngợm.\nKhông hiểu sao cứ thoang thoảng mùi ngọt ngon lành."
+		},
+		"211318": {
+			"name": "Sân khấu death metal",
+			"desc": "Sân khấu đặc biệt Tsumugi làm cho death metal. Cảm giác rất chi là rock."
+		},
+		"211320": {
+			"name": "Bàn máy tính",
+			"desc": "Bàn làm việc của một kỹ sư thích gì làm nấy.\nCó vẻ rất mê máy tính."
+		},
+		"211321": {
+			"name": "Máy game đua xe",
+			"desc": "Máy game thùng để đua xe ngay trong nhà.\nTái hiện tuyệt vời cảm giác và độ giật của đua xe tăng thật. Người hâm mộ lẫn người bị thương đều không dứt."
+		},
+		"211323": {
+			"name": "Ghế hội trưởng nghị viện",
+			"desc": "Chiếc ghế cao cấp dành riêng cho hội trưởng Nghị viện Nghệ thuật. Không hiểu sao lại có con thú bông Big Brother đặt bên cạnh."
+		},
+		"211324": {
+			"name": "Kệ hoa gỗ nguyên tấm",
+			"desc": "Kệ hoa gỗ nguyên tấm lý tưởng để chăm hoa. Cắm hoa xong đem trưng cũng đẹp."
+		},
+		"211326": {
+			"name": "Phòng Câu lạc bộ Làm vườn mini",
+			"desc": "Phòng Câu lạc bộ Làm vườn thu nhỏ. Dụng cụ làm vườn bày kín chỗ. Tùy ai đang ở đó mà không khí căn phòng thay đổi hẳn."
+		}
+	}
+}

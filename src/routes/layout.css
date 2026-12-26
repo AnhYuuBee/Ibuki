@@ -1,0 +1,524 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Khai báo kiểu để màu tinh vân chuyển mượt khi đổi trường */
+@property --sky-color {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: #d94f9b;
+}
+
+/* Chuyển trang: nền hòa tan nhanh, còn ảnh học sinh phóng từ thẻ thành trang hồ sơ (xem +layout.svelte) */
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: 260ms;
+}
+::view-transition-group(student-art) {
+	overflow: clip;
+	border-radius: 28px;
+	animation-duration: var(--lg-smooth-ms);
+	animation-timing-function: var(--lg-spring-smooth);
+}
+::view-transition-old(student-art),
+::view-transition-new(student-art) {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: top;
+	animation-duration: 340ms;
+}
+
+/* ============================================================================
+ * BẦU TRỜI ĐÊM — bảng màu của bản đồ chòm sao dùng cho toàn trang (khối .dark bên dưới)
+ * ============================================================================ */
+
+:root {
+	--lg-bg: #fcf3f7;
+	--lg-bg-elevated: #fef9fb;
+	--lg-solid: #fdf6fa;
+	--lg-ink: #22101c;
+	--lg-ink-2: rgba(34, 16, 28, 0.72);
+	--lg-ink-3: rgba(34, 16, 28, 0.48);
+
+	--lg-sakura-100: #ffe3f0;
+	--lg-sakura-200: #ffc0dd;
+	--lg-sakura-300: #f98cbe;
+	--lg-sakura-400: #ec4f92;
+	--lg-sakura-500: #d92f76;
+	--lg-sakura-600: #b91d5f;
+	--lg-sakura-ink: #fdf7fa;
+
+	--lg-blur: 24px;
+	--lg-blur-scale: 1;
+	--lg-saturate: 205%;
+	--lg-tint-top: rgba(254, 249, 252, 0.8);
+	--lg-tint: rgba(252, 236, 245, 0.54);
+	--lg-tint-clear-top: rgba(254, 249, 252, 0.62);
+	--lg-tint-clear: rgba(252, 236, 245, 0.3);
+	--lg-tint-thick-top: rgba(254, 250, 252, 0.9);
+	--lg-tint-thick: rgba(253, 240, 247, 0.74);
+	--lg-tint-dim-top: rgba(32, 15, 27, 0.72);
+	--lg-tint-dim: rgba(22, 10, 19, 0.58);
+	--lg-inset-bg: rgba(253, 244, 249, 0.72);
+	--lg-inset-border: rgba(217, 47, 118, 0.14);
+
+	--lg-rim-hi: rgba(255, 253, 254, 0.98);
+	--lg-rim-mid: rgba(244, 155, 198, 0.46);
+	--lg-rim-lo: rgba(217, 47, 118, 0.16);
+	--lg-specular-color: rgba(255, 252, 254, 0.84);
+	--lg-inner-glow:
+		inset 0 1px 0 rgba(255, 254, 255, 0.95), inset 0 -1px 0 rgba(217, 47, 118, 0.08);
+	--lg-shadow:
+		0 1px 2px rgba(145, 28, 80, 0.06),
+		0 18px 42px -16px rgba(185, 38, 102, 0.22),
+		0 4px 14px -4px rgba(145, 28, 80, 0.08);
+	--lg-shadow-float:
+		0 2px 6px rgba(145, 28, 80, 0.07),
+		0 28px 60px -18px rgba(185, 38, 102, 0.28),
+		0 8px 20px -6px rgba(145, 28, 80, 0.11);
+
+	--lg-radius-sm: 12px;
+	--lg-radius-md: 16px;
+	--lg-radius: 24px;
+	--lg-radius-2xl: 32px;
+
+	--lg-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+	--lg-spring-snappy: cubic-bezier(0.22, 1.18, 0.36, 1);
+	--lg-spring-smooth: cubic-bezier(0.18, 1.08, 0.32, 1);
+	--lg-spring-bouncy: cubic-bezier(0.24, 1.28, 0.38, 1);
+	--lg-smooth-ms: 732ms;
+	--lg-snappy-ms: 517ms;
+	--lg-bouncy-ms: 784ms;
+
+	--combat-explosive: #dc2626;
+	--combat-piercing: #d97706;
+	--combat-mystic: #2563eb;
+	--combat-sonic: #9333ea;
+
+	--background: var(--lg-bg);
+	--background-subtle: #f9e6f0;
+	--foreground: var(--lg-ink);
+	--card: var(--lg-solid);
+	--card-foreground: var(--lg-ink);
+	--primary: var(--lg-sakura-500);
+	--primary-hover: var(--lg-sakura-600);
+	--primary-foreground: var(--lg-sakura-ink);
+	--primary-soft: var(--lg-sakura-100);
+	--secondary: #fbe7f1;
+	--secondary-foreground: #7a1c48;
+	--muted: rgba(236, 79, 146, 0.085);
+	--muted-foreground: var(--lg-ink-2);
+	--accent: rgba(236, 79, 146, 0.15);
+	--accent-foreground: #9f1c57;
+	--border: rgba(217, 47, 118, 0.16);
+	--input: rgba(217, 47, 118, 0.22);
+	--ring: var(--lg-sakura-400);
+}
+
+/* Lấy mẫu từ các lò xo trong src/lib/motion.ts */
+@supports (animation-timing-function: linear(0, 1)) {
+	:root {
+		--lg-spring-smooth: linear(0, 0.0041 1.0%, 0.0242 2.6%, 0.0645 4.5%, 0.1239 6.6%, 0.1981 8.9%, 0.2817 11.4%, 0.3696 14.0%, 0.457 16.8%, 0.5404 19.7%, 0.6172 22.7%, 0.6859 25.8%, 0.7459 29.0%, 0.7971 32.3%, 0.8399 35.7%, 0.8752 39.2%, 0.9037 42.8%, 0.9265 46.5%, 0.9445 50.2%, 0.9584 54.0%, 0.9691 57.8%, 0.9773 61.8%, 0.9834 65.8%, 0.988 69.9%, 0.9914 74.0%, 0.9938 78.2%, 0.9956 82.4%, 0.9969 86.7%, 0.9979 91.1%, 0.9985 95.5%, 1);
+		--lg-spring-snappy: linear(0, 0.0032 1.0%, 0.0195 2.6%, 0.0535 4.5%, 0.1055 6.6%, 0.1733 8.9%, 0.253 11.4%, 0.3402 14.0%, 0.4303 16.8%, 0.5193 19.7%, 0.6038 22.7%, 0.6814 25.8%, 0.7503 29.0%, 0.8097 32.3%, 0.8595 35.7%, 0.9 39.2%, 0.932 42.8%, 0.9565 46.5%, 0.9746 50.2%, 0.9874 54.0%, 0.996 57.8%, 1.0015 61.8%, 1.0046 65.8%, 1.006 69.9%, 1.0063 74.0%, 1.0059 78.2%, 1.0052 82.4%, 1.0043 86.7%, 1.0034 91.1%, 1.0026 95.5%, 1);
+		--lg-spring-bouncy: linear(0, 0.0048 1.0%, 0.0287 2.6%, 0.0785 4.5%, 0.154 6.6%, 0.2507 8.9%, 0.3619 11.4%, 0.4797 14.0%, 0.5962 16.8%, 0.7049 19.7%, 0.8009 22.7%, 0.8808 25.8%, 0.9436 29.0%, 0.9895 32.3%, 1.0201 35.7%, 1.0377 39.2%, 1.0452 42.8%, 1.0453 46.5%, 1.0407 50.2%, 1.0336 54.0%, 1.0256 57.8%, 1.0179 61.8%, 1.0113 65.8%, 1.0061 69.9%, 1.0023 74.0%, 0.9999 78.2%, 0.9985 82.4%, 0.998 86.7%, 0.9979 91.1%, 0.9982 95.5%, 1);
+	}
+}
+
+.dark {
+	color-scheme: dark;
+	--lg-blur: 20px;
+	--lg-bg: #120720;
+	--lg-bg-elevated: #1a0c2b;
+	--lg-solid: #211036;
+	--lg-ink: #fff3f9;
+	--lg-ink-2: rgba(255, 235, 246, 0.78);
+	--lg-ink-3: rgba(255, 235, 246, 0.56);
+
+	--lg-sakura-100: rgba(244, 114, 182, 0.18);
+	--lg-sakura-200: rgba(244, 114, 182, 0.3);
+	--lg-sakura-300: #f9a8d4;
+	--lg-sakura-400: #f98cbe;
+	--lg-sakura-500: #f98cbe;
+	--lg-sakura-600: #ffabd1;
+	--lg-sakura-ink: #1a0914;
+
+	--lg-tint-top: rgba(96, 62, 128, 0.4);
+	--lg-tint: rgba(36, 18, 58, 0.46);
+	--lg-tint-clear-top: rgba(110, 74, 142, 0.3);
+	--lg-tint-clear: rgba(44, 24, 68, 0.3);
+	--lg-tint-thick-top: rgba(82, 50, 112, 0.5);
+	--lg-tint-thick: rgba(30, 14, 50, 0.6);
+	--lg-tint-dim-top: rgba(40, 22, 60, 0.62);
+	--lg-tint-dim: rgba(18, 9, 32, 0.7);
+	--lg-inset-bg: rgba(255, 224, 242, 0.075);
+	--lg-inset-border: rgba(255, 224, 242, 0.1);
+
+	--lg-rim-hi: rgba(255, 240, 249, 0.62);
+	--lg-rim-mid: rgba(255, 220, 240, 0.14);
+	--lg-rim-lo: rgba(255, 220, 240, 0.1);
+	--lg-specular-color: rgba(255, 226, 244, 0.2);
+	--lg-inner-glow: inset 0 1px 1px rgba(255, 240, 249, 0.2), inset 0 0 18px rgba(255, 220, 242, 0.06), inset 0 -8px 16px -10px rgba(255, 210, 238, 0.12);
+	--lg-shadow: 0 1px 2px rgba(8, 2, 16, 0.3), 0 18px 40px -18px rgba(8, 2, 16, 0.7);
+	--lg-shadow-float: 0 2px 6px rgba(8, 2, 16, 0.32), 0 26px 56px -20px rgba(8, 2, 16, 0.8);
+
+	--combat-explosive: #f87171;
+	--combat-piercing: #fbbf24;
+	--combat-mystic: #60a5fa;
+	--combat-sonic: #c084fc;
+
+	--background-subtle: #180a28;
+	--secondary: rgba(244, 114, 182, 0.14);
+	--secondary-foreground: #fbcfe8;
+	--muted: rgba(255, 214, 236, 0.08);
+	--accent: rgba(244, 114, 182, 0.22);
+	--accent-foreground: #fbcfe8;
+	--border: rgba(255, 205, 230, 0.16);
+	--input: rgba(249, 168, 212, 0.22);
+}
+
+@media (max-width: 767px) {
+	:root {
+		--lg-blur-scale: 0.7;
+	}
+}
+
+@theme inline {
+	--font-sans: 'Be Vietnam Pro', 'Noto Sans JP', ui-sans-serif, system-ui, sans-serif;
+	--font-jp: 'Noto Sans JP', 'Be Vietnam Pro', sans-serif;
+
+	--color-background: var(--background);
+	--color-background-subtle: var(--background-subtle);
+	--color-foreground: var(--foreground);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-primary: var(--primary);
+	--color-primary-hover: var(--primary-hover);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-primary-soft: var(--primary-soft);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+
+	--color-combat-explosive: var(--combat-explosive);
+	--color-combat-piercing: var(--combat-piercing);
+	--color-combat-mystic: var(--combat-mystic);
+	--color-combat-sonic: var(--combat-sonic);
+}
+
+@layer base {
+	* {
+		border-color: var(--border);
+	}
+
+	html {
+		/* Không đặt scroll-behavior: smooth, vì khi quay lại trang sẽ trượt từ đầu xuống thay vì hiện đúng chỗ cũ */
+		background-color: var(--lg-bg);
+		color: var(--lg-ink);
+		font-family: var(--font-sans);
+	}
+
+	/* Không đặt nền cho body: nó sẽ che lớp NightBackdrop (z-index -1) */
+	body {
+		color: var(--lg-ink);
+		overflow-x: clip;
+	}
+
+	@media (max-width: 767px) {
+		input,
+		select,
+		textarea {
+			font-size: 16px;
+		}
+	}
+}
+
+/* ============================================================================
+ * ICON HỌC VIỆN SCHALEDB (PNG GỐC MÀU TRẮNG)
+ * - Light Mode: nhuộm sang màu hồng berry đậm cực sắc nét (không tàng hình trên nền trắng)
+ * - Dark Mode: giữ nguyên sắc trắng pha lê tinh khiết
+ * ============================================================================ */
+.school-emblem {
+	filter: brightness(0) saturate(100%) invert(23%) sepia(74%) saturate(2680%) hue-rotate(316deg)
+		brightness(86%) contrast(96%);
+}
+
+.dark .school-emblem {
+	filter: brightness(1) drop-shadow(0 0 6px rgba(244, 114, 182, 0.35));
+}
+
+.school-emblem-light {
+	filter: brightness(1);
+}
+
+/* ============================================================================
+ * VẬT LIỆU LIQUID GLASS v2 (.lg-glass*)
+ * ============================================================================ */
+
+.lg-glass {
+	position: relative;
+	isolation: isolate;
+	background: linear-gradient(180deg, var(--lg-tint-top) 0%, var(--lg-tint) 100%);
+	-webkit-backdrop-filter: blur(calc(var(--lg-blur) * var(--lg-blur-scale)))
+		saturate(var(--lg-saturate));
+	backdrop-filter: blur(calc(var(--lg-blur) * var(--lg-blur-scale))) saturate(var(--lg-saturate));
+	box-shadow: var(--lg-inner-glow), var(--lg-shadow);
+	border: none;
+}
+
+.lg-glass::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	padding: 1px;
+	background: linear-gradient(
+		135deg,
+		var(--lg-rim-hi) 0%,
+		var(--lg-rim-mid) 42%,
+		var(--lg-rim-lo) 76%,
+		var(--lg-rim-hi) 100%
+	);
+	-webkit-mask:
+		linear-gradient(#fff 0 0) content-box,
+		linear-gradient(#fff 0 0);
+	-webkit-mask-composite: xor;
+	mask:
+		linear-gradient(#fff 0 0) content-box,
+		linear-gradient(#fff 0 0);
+	mask-composite: exclude;
+	pointer-events: none;
+	z-index: 2;
+}
+
+.lg-glass::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	background: radial-gradient(
+		280px circle at var(--lg-sx, 50%) var(--lg-sy, 0%),
+		var(--lg-specular-color) 0%,
+		transparent 68%
+	);
+	opacity: var(--lg-so, 0);
+	transition: opacity 260ms var(--lg-ease-out);
+	pointer-events: none;
+	z-index: 1;
+}
+
+.lg-glass--clear {
+	background: linear-gradient(180deg, var(--lg-tint-clear-top) 0%, var(--lg-tint-clear) 100%);
+}
+
+.lg-glass--thick {
+	background: linear-gradient(180deg, var(--lg-tint-thick-top) 0%, var(--lg-tint-thick) 100%);
+}
+
+.lg-glass--dim {
+	background: linear-gradient(180deg, var(--lg-tint-dim-top) 0%, var(--lg-tint-dim) 100%);
+	color: #fdf6fa;
+}
+
+/* Thanh nổi trên cảnh đang chuyển động: loãng hơn để thấy rõ khúc xạ */
+.lg-glass--bar {
+	background: linear-gradient(180deg, rgba(92, 60, 124, 0.4) 0%, rgba(30, 14, 50, 0.52) 100%);
+	box-shadow: var(--lg-inner-glow), var(--lg-shadow-float);
+}
+
+/* Kính giả cho bảng nằm trên bàn cờ: nền vẽ lại liên tục nên làm mờ thật sẽ kéo tụt số khung hình */
+.lg-pane {
+	background: linear-gradient(180deg, rgb(82 52 116 / 0.86), rgb(34 16 58 / 0.93));
+	box-shadow: inset 0 0 0 1px rgb(255 224 242 / 0.22), var(--lg-inner-glow), var(--lg-shadow-float);
+}
+
+/* Có thấu kính (Chromium): bẻ cong cảnh phía sau ở viền thay vì chỉ làm mờ */
+.lg-lens {
+	-webkit-backdrop-filter: var(--lg-lens) saturate(1.6);
+	backdrop-filter: var(--lg-lens) saturate(1.6);
+}
+
+/* Giọt kính chọn mục (use:droplet) */
+.lg-droplet-track {
+	position: relative;
+	touch-action: pan-y;
+	user-select: none;
+	-webkit-user-drag: none;
+}
+.lg-droplet-track > a,
+.lg-droplet-track > button {
+	-webkit-user-drag: none;
+}
+.lg-droplet {
+	--lift: 0;
+	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: 2;
+	border-radius: 999px;
+	background: linear-gradient(
+		180deg,
+		rgba(255, 176, 214, calc(0.36 - var(--lift) * 0.26)),
+		rgba(249, 116, 178, calc(0.24 - var(--lift) * 0.2))
+	);
+	box-shadow:
+		inset 0 0 0 1px rgba(255, 226, 242, calc(0.24 + var(--lift) * 0.3)),
+		inset 0 1px 1px rgba(255, 255, 255, calc(0.32 + var(--lift) * 0.4)),
+		inset 0 -5px 10px -5px rgba(255, 220, 242, calc(var(--lift) * 0.6)),
+		0 calc(var(--lift) * 10px) calc(var(--lift) * 26px) -6px rgba(8, 2, 16, calc(var(--lift) * 0.7));
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 200ms;
+	will-change: transform, width;
+}
+.lg-droplet.on {
+	opacity: 1;
+}
+/* Chỉ bẻ cong chữ khi đang được nhấc lên; đứng yên thì chữ phải sắc nét */
+.lg-droplet:not(.held) {
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+}
+
+.lg-glass--inset {
+	position: relative;
+	background: var(--lg-inset-bg);
+	border: 1px solid var(--lg-inset-border);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.dark .lg-glass--inset {
+	box-shadow: inset 0 1px 0 rgba(255, 224, 240, 0.08);
+}
+
+/* Chuyển động lò xo iOS: nút kính phồng lên và sáng ra dưới ngón tay, thẻ lớn thì lún xuống */
+.lg-press {
+	transition:
+		transform var(--lg-bouncy-ms) var(--lg-spring-bouncy),
+		filter 320ms,
+		color 200ms,
+		background-color 200ms,
+		border-color 200ms;
+}
+.lg-press:active {
+	transform: scale(1.055);
+	filter: brightness(1.18);
+	transition-duration: 160ms, 80ms, 80ms, 80ms, 80ms;
+	transition-timing-function: var(--lg-ease-out);
+}
+
+.lg-lift {
+	transition: transform var(--lg-bouncy-ms) var(--lg-spring-bouncy);
+}
+@media (hover: hover) {
+	.lg-lift:hover {
+		transform: translateY(-6px) scale(1.018);
+	}
+}
+.lg-lift:active {
+	transform: scale(0.965);
+	transition-duration: 180ms;
+	transition-timing-function: var(--lg-ease-out);
+}
+
+.lg-reveal-pending {
+	opacity: 0;
+	transform: translateY(26px) scale(0.965);
+}
+.lg-reveal-in {
+	opacity: 1;
+	transform: translateY(0) scale(1);
+	transition:
+		opacity 420ms var(--lg-ease-out),
+		transform var(--lg-smooth-ms) var(--lg-spring-smooth);
+}
+
+/* Vòng Halo hình học đặc trưng Blue Archive (tĩnh, tối ưu GPU) */
+.kivotos-halo-rings {
+	position: absolute;
+	pointer-events: none;
+	border-radius: 999px;
+	border: 1px solid rgba(217, 47, 118, 0.16);
+}
+.dark .kivotos-halo-rings {
+	border-color: rgba(244, 114, 182, 0.2);
+}
+
+/* Thanh trượt kiểu iOS Sakura */
+input[type='range'].lg-slider {
+	-webkit-appearance: none;
+	appearance: none;
+	height: 8px;
+	border-radius: 999px;
+	/* --at: vị trí đang chọn, để tô phần đã kéo qua */
+	background: linear-gradient(90deg, #f98cbe var(--at, 0%), var(--lg-inset-bg) var(--at, 0%));
+	border: 1px solid var(--lg-inset-border);
+	outline: none;
+}
+
+input[type='range'].lg-slider::-webkit-slider-thumb {
+	-webkit-appearance: none;
+	appearance: none;
+	width: 22px;
+	height: 22px;
+	border-radius: 999px;
+	background: linear-gradient(180deg, #fffbfe 0%, #ffe6f2 100%);
+	border: 2px solid var(--lg-sakura-500);
+	box-shadow:
+		0 3px 10px rgba(217, 47, 118, 0.32),
+		inset 0 1px 0 rgba(255, 255, 255, 0.95);
+	cursor: pointer;
+	transition: transform 420ms var(--lg-spring-snappy);
+}
+
+input[type='range'].lg-slider::-webkit-slider-thumb:hover {
+	transform: scale(1.15);
+}
+
+input[type='range'].lg-slider::-moz-range-thumb {
+	width: 22px;
+	height: 22px;
+	border-radius: 999px;
+	background: linear-gradient(180deg, #fffbfe 0%, #ffe6f2 100%);
+	border: 2px solid var(--lg-sakura-500);
+	box-shadow: 0 3px 10px rgba(217, 47, 118, 0.32);
+	cursor: pointer;
+}
+
+.no-scrollbar {
+	scrollbar-width: none;
+	-ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+	display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.lg-reveal-pending,
+	.lg-reveal-in,
+	.lg-press,
+	.lg-lift {
+		transition: none !important;
+		transform: none !important;
+		opacity: 1 !important;
+	}
+}
+
+@media (prefers-reduced-transparency: reduce) {
+	.lg-glass,
+	.lg-glass--clear,
+	.lg-glass--thick,
+	.lg-glass--dim,
+	.lg-glass--bar {
+		background: var(--lg-solid) !important;
+		-webkit-backdrop-filter: none !important;
+		backdrop-filter: none !important;
+		border: 1px solid var(--border) !important;
+	}
+}

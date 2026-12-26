@@ -1,0 +1,2086 @@
+{
+	"aru": {
+		"intro": "Học viện Gehenna, tự xưng là giám đốc của Benriya 68.\n\nCô gái mặc sức làm ăn phi pháp trong Benriya 68, một câu lạc bộ của Học viện Gehenna. Bản thân Aru muốn ra dáng một kẻ phản diện thật ngầu, nhưng vì có quá nhiều sơ hở nên lúc nào cũng bị lộ tẩy ngay.",
+		"quote": "Hừm hừm, một lựa chọn tuyệt vời đấy\nSensei",
+		"hobby": "Học kinh doanh",
+		"weaponName": "Wine Red Admirer",
+		"weaponDesc": "Khẩu súng bắn tỉa kiểu cổ điển mà Aru luôn nâng niu.\nChỉ cần mang theo là độ hard-boiled sẽ tăng lên... nghe đâu là vậy.",
+		"gearName": "Chiếc ví cực kỳ quý giá của Aru",
+		"gearDesc": "Chiếc ví cao cấp Aru hay dùng.\nĐây là món đồ xịn làm từ chất liệu tốt, nhưng dùng lâu nên đã phai màu và trầy xước khắp nơi. Sau khi Benriya được thành lập, Haruka, Kayoko và Mutsuki cùng góp tiền mua tặng, nên với Aru nó quý giá không gì thay thế được."
+	},
+	"eimi": {
+		"intro": "Trường Khoa học Millennium, thành viên Đội Điều tra Hiện tượng Dị thường.\n\nCô gái ít nói, khó đoán đang nghĩ gì. Nhiều khi chỉ đứng thẫn thờ mà chẳng vì lý do nào cả. Thế nhưng một khi nhận nhiệm vụ do Seminar giao, cô hành động hiệu quả hơn bất kỳ ai và hoàn thành mục tiêu thật nhanh gọn.",
+		"quote": "Không có cách nào chiến đấu hiệu quả hơn sao ta...?",
+		"hobby": "Ngồi thẫn thờ, nghe nhạc",
+		"weaponName": "Multi-Tactical",
+		"weaponDesc": "Khẩu shotgun Eimi hay dùng.\nĐúng như tên gọi, nó được chế tạo để ứng phó với đủ loại tình huống, từ đột phá trực diện tới hiện tượng dị thường.",
+		"gearName": "Quạt siêu làm mát",
+		"gearDesc": "Vũ khí bí mật của Eimi, chuẩn bị để hoạt động ở những nơi nóng bức.\nTrái với vẻ ngoài dễ thương, nó tạo ra được luồng gió mạnh tới mức nguy hiểm. Công suất lớn nhưng phạm vi gió lại hẹp, nên muốn nhiều người cùng hưởng thì phải ngồi sát vào nhau."
+	},
+	"haruna": {
+		"intro": "Học viện Gehenna, chủ tịch Hội Nghiên cứu Ẩm thực.\n\nThoạt nhìn toát lên vẻ cao sang tách biệt của một tiểu thư nhà giàu, nhưng hễ dính tới đồ ăn là cô thành một tín đồ ẩm thực máu lửa mất hết lý trí. Trái với máu ham ăn đó, cô lại ăn ít và không ăn được nhiều. Món yêu thích là những món béo ngậy như lẩu lòng hay lòng nướng.",
+		"quote": "Chúng ta cùng lên đường tới thế giới ẩm thực chứ ạ?",
+		"hobby": "Đi tìm món ngon",
+		"weaponName": "Ideal",
+		"weaponDesc": "Khẩu súng bắn tỉa của Haruna.\nTheo lời cô, phía bên kia ống ngắm là con đường dẫn tới món ngon tột bậc."
+	},
+	"hifumi": {
+		"intro": "Học viện Tổng hợp Trinity, cô gái giàu tình cảm của Lớp Phụ đạo.\n\nNgoại hình lẫn thành tích đều bình thường, nhưng nhờ tính tình ôn hòa tốt bụng nên cô được mọi người xung quanh yêu mến. Cô hay lắng nghe tâm sự và nỗi phiền muộn của người khác, cũng vì thế mà đôi khi bị cuốn theo bầu không khí rồi vô tình gây ra rắc rối.",
+		"quote": "Từ nay được ở cùng Sensei...\nem sẽ cố gắng!",
+		"hobby": "Sưu tầm đồ Peroro, sưu tầm đồ dễ thương, mua sắm, lắng nghe tâm sự",
+		"weaponName": "My Necessity",
+		"weaponDesc": "Khẩu súng trường màu hồng Hifumi lúc nào cũng mang theo.\nGiống những món đồ yêu thích khác, đây là vật bất ly thân mỗi khi cô ra ngoài."
+	},
+	"hina": {
+		"intro": "Học viện Gehenna, trưởng Ban Kỷ luật khiến ai nấy đều khiếp sợ.\n\nBình thường cô là người ngại phiền phức, nhưng hễ nhắc tới nội quy là nghiêm khắc ngay. Miệng thì nói \"phiền thật\", song trên chiến trường cô luôn phán đoán nhanh, điềm tĩnh và hành động không chút do dự. Sức chiến đấu của cô đáng kinh ngạc tới mức các tổ chức đối địch với Gehenna sợ nhất là lúc cô xuất hiện.",
+		"quote": "Phiền thật đấy, nhưng việc cần làm thì vẫn phải làm\nVì đó là bổn phận của em",
+		"hobby": "Ngủ, nghỉ ngơi",
+		"weaponName": "Màn cuối: Destroyer",
+		"weaponDesc": "Khẩu súng máy được Hina điều khiển như tay chân của mình.\nAi vi phạm nội quy hay phá rối kỷ luật sẽ bị sức công phá không thương tiếc của nó thổi bay.",
+		"gearName": "Băng tay Ban Kỷ luật của Hina",
+		"gearDesc": "Băng tay Ban Kỷ luật Hina đeo hằng ngày. Với người khác có thể nó chỉ cho biết thuộc tổ chức nào, nhưng với Hina, nó nhắc nhớ trách nhiệm của trưởng Ban Kỷ luật. Tâm nguyện gửi trong chiếc băng tay này không hề nhẹ."
+	},
+	"hoshino": {
+		"intro": "Trường Trung học Abydos, cựu hội phó Hội học sinh Abydos, hiện là hội trưởng Ủy ban Đối sách, một cô gái lười biếng.\n\nNổi bật với lối nói chuyện như ông chú, thích chơi hơn làm. Vì vậy thường ngày cô toàn bị các thành viên trong ủy ban mắng, nhưng khi nhiệm vụ bắt đầu, cô lại xông pha nơi tuyến đầu để bảo vệ mọi người.",
+		"quote": "Chẳng ngủ trưa được chút nào,\nmà thôi, đành chịu vậy",
+		"hobby": "Ngủ trưa, nằm lăn lóc",
+		"weaponName": "Eye of Horus",
+		"weaponDesc": "Khẩu shotgun thiết kế đơn giản Hoshino hay dùng.\nCô vốn chỉ thích lười, nhưng riêng việc bảo dưỡng súng thì không bao giờ lơ là.",
+		"gearName": "Vé vào cửa ở bất cứ đâu",
+		"gearDesc": "Chiếc gối mà Hoshino khẳng định \"ở đâu cũng vào được xứ sở mộng mơ\". Nó rất mềm và êm, nhưng nghe nói giờ đã ngừng sản xuất."
+	},
+	"iori": {
+		"intro": "Học viện Gehenna, chuyên gia lạnh lùng của Ban Kỷ luật.\n\nLà mũi nhọn xung phong của Ban Kỷ luật, hễ thấy học sinh vi phạm là cô trừng phạt ngay bằng sức mạnh áp đảo. Đầu óc nhanh nhạy, làm được việc, khiếu chiến đấu cũng không tệ, nhưng khi phát hiện kẻ địch thì cô liều lĩnh tới mức không thấy gì xung quanh, nên cũng khá dễ sập những cái bẫy đơn giản.",
+		"quote": "Kẻ nào vi phạm nội quy, em không tha!",
+		"hobby": "Đi tuần, la thật to",
+		"weaponName": "Crack Shot",
+		"weaponDesc": "Khẩu súng bắn tỉa Iori dùng để xử lý những kẻ vi phạm nội quy.\nHình dáng đơn giản, không có cả ống ngắm, nhưng theo lời Iori thì \"chuyên gia không kén dụng cụ\"."
+	},
+	"maki": {
+		"intro": "Trường Khoa học Millennium, thành viên nhóm hacker \"Veritas\".\n\nCô bé tinh nghịch mê vẽ graffiti, biểu tượng của Veritas cũng là tác phẩm của cô. Vốn lạc quan và nghĩ gì làm nấy, cô thường xuyên gây rắc rối với các câu lạc bộ khác.",
+		"quote": "Hồn nghệ thuật trong em đang gào thét đây này!",
+		"hobby": "Graffiti, chơi game",
+		"weaponName": "Auto Lacquer",
+		"weaponDesc": "Khẩu súng máy Maki cũng hay dùng khi vẽ graffiti.\nĐược cải tiến bằng công nghệ của Millennium, nó nạp và bắn được cả đạn thật lẫn đạn sơn cùng lúc."
+	},
+	"neru": {
+		"intro": "Trường Khoa học Millennium, thủ lĩnh tổ chức đặc vụ \"C&C\".\n\nNhìn qua chỉ thấy một đứa nhóc du côn khoác áo sukajan ngoài đồ hầu gái, nhưng thật ra cô là đặc vụ có sức chiến đấu mạnh nhất Millennium. Vì thế trong giới, mật danh \"Double-O\" của cô được xem là biểu tượng của chiến thắng đã định sẵn.",
+		"quote": "Lên tinh thần đi. Đây chơi hết mình đó!",
+		"hobby": "Chiến thắng",
+		"weaponName": "Twin Dragon",
+		"weaponDesc": "Hai khẩu tiểu liên của Neru.\nTrên cả hai đều khắc hình rồng vàng tuyệt đẹp.",
+		"gearName": "Áo khoác sukajan của Neru",
+		"gearDesc": "Chiếc áo khoác sukajan Neru không chịu rời lấy một giây. Hỏi lý do vì sao lại quý tới vậy, sẽ nhận được câu trả lời vô cùng đơn giản."
+	},
+	"izumi": {
+		"intro": "Học viện Gehenna, thành viên Hội Nghiên cứu Ẩm thực, cô gái háu ăn món gì cũng xơi.\n\nVì quá yêu đồ ăn, cô thích cả những món kỳ dị mà người khác chỉ biết xin tha.",
+		"quote": "Trên đời này có biết bao nhiêu là món ngon~!",
+		"hobby": "Ăn và nấu những món kỳ dị",
+		"weaponName": "Daily Cutlery",
+		"weaponDesc": "Khẩu súng máy hạng nặng của Izumi.\nTheo lời cô, dùng nó dọn dẹp những kẻ phá bữa ăn thì càng dọn nhiều, cơm càng ngon.",
+		"gearName": "Mô hình hot dog may mắn",
+		"gearDesc": "Mô hình hot dog bằng nhựa làm khéo tới mức mùi và chất liệu gần như đồ thật.\nNó được làm bằng máy in 3D, tái hiện cả dấu cắn một miếng. Theo lời Izumi, cô mang theo vì nó thơm, lại hay đem tới vận may được ăn món ngon."
+	},
+	"shiroko": {
+		"intro": "Trường Trung học Abydos, mũi nhọn xung phong mê thể thao của Ủy ban Đối sách Abydos.\n\nCô ít nói, nét mặt hầu như không thay đổi nên có phần lạnh lùng, nhưng nói cô quý trọng Trường Trung học Abydos hơn bất cứ ai cũng không ngoa. Để vực dậy ngôi trường, cô không nề hà phương pháp nào, nên thỉnh thoảng lại đưa ra những ý tưởng liều lĩnh.",
+		"quote": "Cần em giúp không?",
+		"hobby": "Chạy bộ, rèn thể lực, đạp xe đường trường",
+		"weaponName": "WHITE FANG 465",
+		"weaponDesc": "Khẩu súng trường Shiroko hay dùng.\nLúc nào cũng được bảo dưỡng cẩn thận nên dù xảy ra chuyện gì cũng sẵn sàng.",
+		"gearName": "Máy bay không người lái của Shiroko",
+		"gearDesc": "Chiếc drone Shiroko lúc nào cũng mang theo. Shiroko khẳng định đây là drone quay phim dùng khi tập thể thao, nhưng nó được gắn đủ loại \"thiết bị phụ\" chẳng liên quan gì tới quay phim."
+	},
+	"shun": {
+		"intro": "Trường Trung học Shanhaijing, người dạy ở ban hỗ trợ giáo dục \"Mai Hoa Viên\".\n\n\"Mai Hoa Viên\" vừa là tên của khu vườn trẻ, vừa là tên câu lạc bộ. Với tấm lòng dịu dàng và bao dung, cô được cả các bé trong vườn lẫn học sinh khác của Shanhaijing tin cậy. Dạy đã lâu nên cô hiếm khi giận trước trò nghịch của bọn trẻ, nhưng hễ ai nhắc tới tuổi tác là cô phản ứng rất nhạy.",
+		"quote": "Mọi người có ngoan ngoãn chờ không nào?\nGiỏi quá đi~",
+		"hobby": "Chơi với trẻ con",
+		"weaponName": "Roi yêu thương",
+		"weaponDesc": "Khẩu súng bắn tỉa của Shun.\nĐứa trẻ quậy tới đâu, hễ Shun lấy khẩu này ra là ngoan ngay tức khắc. Dĩ nhiên cô không bao giờ chĩa nó vào các bé trong vườn."
+	},
+	"sumire": {
+		"intro": "Trường Khoa học Millennium, trưởng Câu lạc bộ Thể hình.\n\nCô gái thể thao lúc nào cũng miệt mài tập luyện. Cô còn là người tin rằng mọi vấn đề trên đời đều giải quyết được bằng cơ bắp và vận động.",
+		"quote": "Bắt đầu buổi tập hôm nay thôi!",
+		"hobby": "Tập thể hình, làm vườn",
+		"weaponName": "Tạ tay đời mới nhất của Millennium",
+		"weaponDesc": "Khẩu shotgun Sumire dùng cả khi tập thể dục.\nCó chức năng (?) là cứ mỗi phát bắn lại hít đất một cái thì tự khắc khỏe mạnh.",
+		"gearName": "Bao cát tập luyện",
+		"gearDesc": "Túi cát làm để quấn vào tay và chân. Bên trong có cả bột sắt nên nặng hơn tưởng tượng."
+	},
+	"tsurugi": {
+		"intro": "Học viện Tổng hợp Trinity, ủy viên trưởng Ủy ban Thực thi Chính nghĩa và là vũ khí chiến lược của Trinity.\n\nTính tình hiếu chiến, bạo lực, gặp thứ gì không vừa ý là cứ phá trước rồi tính sau. Nhờ có phó ủy viên trưởng Hasumi mà Ủy ban mới miễn cưỡng giữ được trật tự. Là con chó điên không ai kìm nổi, vậy mà trước mặt Sensei, Tsurugi lại lộ ra nét thiếu nữ không giấu nổi vẻ thẹn thùng.",
+		"quote": "Nào, tới giờ đi săn rồi~!",
+		"hobby": "Xem phim, đọc sách (tiểu thuyết tình cảm)",
+		"weaponName": "Blood & Gunpowder",
+		"weaponDesc": "Hai khẩu shotgun của Tsurugi.\nChúng có tên riêng là \"Blood\" và \"Gunpowder\", nhưng người ngoài nhìn vào thì khó mà phân biệt.",
+		"gearName": "Chiếc hộp đặc biệt của Tsurugi",
+		"gearDesc": "Chiếc hộp đặc biệt giấu sâu trong phòng Tsurugi.\nBên trong xếp chồng đủ loại đồ lưu niệm, không phân biệt thể loại, từ ảnh thần tượng, sách tới vé xem phim. Chỉ nhìn cách chúng được sắp xếp gọn gàng không một hạt bụi cũng thấy được sự tỉ mỉ của Tsurugi."
+	},
+	"akane": {
+		"intro": "Trường Khoa học Millennium, đặc vụ của tổ chức bí mật \"C&C\".\n\nMật danh \"Zero Three\", chuyên trách việc \"dọn dẹp\". Cô dùng vẻ ngoài dịu dàng để thâm nhập vào chỗ địch, rồi dùng thuốc nổ dọn sạch mọi thứ, vì vậy được biết tới với biệt danh \"chuyên gia dọn dẹp\".",
+		"hobby": "Dọn dẹp",
+		"weaponName": "Silent Solution",
+		"weaponDesc": "Khẩu súng ngắn Akane luôn mang theo.\nNó được đặt cái tên trái ngược với những món chất nổ cô hay dùng."
+	},
+	"chise": {
+		"intro": "Học viện Liên hợp Hyakkiyako, cô gái mơ màng bẩm sinh của Câu lạc bộ Âm dương.\n\nVì thích văn hóa truyền thống như thơ haiku nên cô vào Câu lạc bộ Âm dương. Vẻ thần bí toát ra từ ngoại hình và cử chỉ khiến cô được học sinh Hyakkiyako ngưỡng mộ, nhưng bản thân cô hầu như chẳng hay biết.",
+		"hobby": "Thơ haiku",
+		"weaponName": "Lựu pháo kiểu 5-7-5",
+		"weaponDesc": "Khẩu súng phóng lựu Chise thường mang theo.\nNghe nói trên mỗi viên đạn đều viết một bài haiku của Chise. Hiện đang bán tại Câu lạc bộ Âm dương.",
+		"gearName": "Âm thanh gió đến",
+		"gearDesc": "Chiếc chuông gió Chise treo. Nghe nói âm thanh trong trẻo màu xanh mà Chise chờ đợi là tín hiệu báo gió mát sắp tới."
+	},
+	"akari": {
+		"intro": "Học viện Gehenna, thành viên Hội Nghiên cứu Ẩm thực.\n\nTưởng là cô gái hiền lành, hóa ra lại là đấu sĩ ăn uống luôn giữ ngôi vô địch ở các giải thi ăn của Kivotos. Về cơ bản cô ôn hòa và tốt bụng, nhưng đúng chất học sinh Gehenna, đôi khi cũng không ngần ngại cho người khác nếm mùi đau khổ.",
+		"hobby": "Ăn thật nhiều",
+		"weaponName": "Bottomless",
+		"weaponDesc": "Khẩu súng trường Akari hay dùng.\nĐúng chất một người ăn khỏe, súng của cô được gắn đủ loại cơ cấu."
+	},
+	"hasumi": {
+		"intro": "Học viện Tổng hợp Trinity, nhân vật số 2 của Ủy ban Thực thi Chính nghĩa.\n\nCô đảm nhận cả vai trò chỉ huy chiến thuật thay cho ủy viên trưởng Tsurugi, biểu tượng của sự cuồng loạn. Vì vậy trông cô điềm đạm, trí thức, đúng mẫu \"đây mới là học sinh Trinity\", nhưng cô vẫn là thành viên chính hiệu của Ủy ban. Điềm tĩnh hơn ai hết, mà có lúc cũng hành động liều lĩnh.",
+		"hobby": "Đọc sách, quan sát con người",
+		"weaponName": "Impalement",
+		"weaponDesc": "Khẩu súng bắn tỉa Hasumi yêu thích.\nDáng thon với nét đẹp cổ điển, trái ngược với uy lực khá dữ dội, cả hai điểm đều giống hệt chủ nhân.",
+		"gearName": "Cuốn sổ tay sờn cũ",
+		"gearDesc": "Cuốn sổ tay cũ đã dùng nhiều năm.\nTrong đó ghi chi tiết sở thích và sở trường của các thành viên trong ủy ban. Sự quan sát tỉ mỉ và chu đáo ấy có lẽ là cách cô thể hiện tình cảm."
+	},
+	"nonomi": {
+		"intro": "Trường Trung học Abydos, thành viên Ủy ban Đối sách Abydos.\n\nGiàu cảm xúc và dịu dàng, cô là chỗ dựa tinh thần gắn kết các thành viên vốn toàn cá tính cực đoan của ủy ban. Cô không hay nói ra, nhưng cô là tiểu thư nhà giàu, và tiền mua quà vặt của ủy ban hầu hết là từ tiền tiêu vặt của cô.",
+		"quote": "Cuối cùng cũng tới lượt em ra tay rồi!",
+		"hobby": "Mua sắm",
+		"weaponName": "Little Machine Gun V",
+		"weaponDesc": "Khẩu súng máy của Nonomi.\nTên là \"Little\" nhưng thật ra khá lớn.",
+		"gearName": "Danh sách điều ước bí mật",
+		"gearDesc": "Cuốn sổ Nonomi lén ghi. Trong đó là những điều cô muốn một ngày nào đó làm cùng các thành viên Ủy ban Đối sách."
+	},
+	"kayoko": {
+		"intro": "Học viện Gehenna, trưởng phòng của Benriya 68.\n\nKhác với những thành viên còn lại, cô chẳng có ác ý gì, vậy mà bị hiểu lầm là dân anh chị chỉ vì khuôn mặt bẩm sinh đáng sợ. Bản thân Kayoko chọn cách im lặng trước những hiểu lầm ấy, thành ra cái ấn tượng đáng sợ lại càng đậm thêm, đúng là vòng luẩn quẩn.",
+		"hobby": "Sưu tầm đĩa nhạc",
+		"weaponName": "Demon's Roar",
+		"weaponDesc": "Khẩu súng ngắn Kayoko thường mang theo.\nNếu dùng nguyên bản thì mỗi phát bắn đều ầm vang đúng như tên gọi, nên bình thường cô gắn ống giảm thanh."
+	},
+	"mutsuki": {
+		"intro": "Học viện Gehenna, người của hành động trong Benriya 68.\n\nKhác với Aru hay bị cảm giác tội lỗi giày vò, cô làm chuyện xấu không chút do dự và lấy rắc rối làm vui, đúng chất một tiểu quỷ. Là bạn thuở nhỏ của Aru, cô hiểu những màn làm màu của Aru hơn ai hết, nhưng cũng chẳng nương tay gì.",
+		"hobby": "Sưu tầm bom",
+		"weaponName": "Trick or Trick",
+		"weaponDesc": "Khẩu súng máy Mutsuki lúc nào cũng mang theo.\nTheo lời Mutsuki, muốn nghịch cho vui thì hỏa lực cũng quan trọng."
+	},
+	"junko": {
+		"intro": "Học viện Gehenna, kẻ háu ăn làm cao của Hội Nghiên cứu Ẩm thực.\n\nKhác với những thành viên ăn đồ kỳ dị hay ăn vô độ, cô thưởng thức món ngon theo cách tương đối bình thường, song hễ thấy đồ ăn ngon trước mắt là có khi mất hết lý trí.",
+		"hobby": "Khám phá quán ngon",
+		"weaponName": "Diner's Outlaw",
+		"weaponDesc": "Hai khẩu súng trường của Junko.\nChúng có khả năng bắn liên thanh mạnh mẽ, và với Junko thì còn tỉ lệ thuận với độ đói, nên càng đói càng khống chế địch nhanh.",
+		"gearName": "Sổ tay ẩm thực",
+		"gearDesc": "Cuốn sổ tay Junko hay dùng. Đây là cuốn sổ đặc biệt ghi lại và chấm điểm theo từng khu những quán ngon Junko từng ghé."
+	},
+	"serika": {
+		"intro": "Trường Trung học Abydos, thủ quỹ khó tính của Ủy ban Đối sách Abydos.\n\nHay cằn nhằn và không ngại thể hiện cảm xúc. Ngày nào cô cũng quen miệng nói \"Cái trường này sập quách đi cho rồi!\", nhưng thật ra cô yêu trường tới mức lén mọi người đi làm thêm để trả nợ cho trường.",
+		"hobby": "Tiết kiệm tiền, làm thêm",
+		"weaponName": "Sincerity",
+		"weaponDesc": "Khẩu súng trường Serika mang theo cả khi đi làm thêm.\nLúc nào cũng được bảo dưỡng cẩn thận, cho thấy sự kỹ tính và chân thành của Serika.",
+		"gearName": "Túi thể thao của Serika",
+		"gearDesc": "Chiếc túi thể thao màu đen của Serika. Dùng để đi học, làm thêm, tập thể dục, bảo dưỡng... một chiếc túi vạn năng, cho gì vào mang đi cũng được."
+	},
+	"tsubaki": {
+		"intro": "Học viện Liên hợp Hyakkiyako, trưởng Câu lạc bộ Tu hành.\n\nCô luôn tu luyện hướng tới \"giấc ngủ an lành và hoàn hảo hơn\". Cô đạt tới cảnh giới ngồi cũng ngủ, đứng cũng ngủ, thậm chí vừa ăn vừa ngủ được, nên có biệt danh \"công chúa ngủ\". Lúc nào cũng lơ mơ, nhưng đêm xuống cô lại âm thầm hoạt động để bảo vệ thành phố.",
+		"hobby": "Ngủ trưa",
+		"weaponName": "Bạn đồng hành của giấc ngủ II",
+		"weaponDesc": "Khẩu tiểu liên của Tsubaki.\nCô chọn loại nhỏ để không cản trở việc tu luyện hằng ngày. Nhân tiện, nghe nói số I chính là chiếc gối để trong khiên."
+	},
+	"yuuka": {
+		"intro": "Trường Khoa học Millennium, thủ quỹ của hội học sinh \"Seminar\".\n\nGiữa Millennium đông học sinh khối tự nhiên, cô là thiên tài toán học hiếm có, quản lý toàn bộ ngân sách của trường. Sở trường là bàn tính, và cô có thói quen gảy bàn tính để bình tâm lại mỗi khi đau đầu vì chuyện phức tạp hay phân vân.",
+		"hobby": "Tính toán",
+		"weaponName": "Logic & Reason",
+		"weaponDesc": "Hai khẩu tiểu liên của Yuuka.\nVào lúc quan trọng hay khi cần xử lý thỏa đáng, chúng giúp Yuuka đưa ra những phán đoán hợp lý và lý trí.",
+		"gearName": "Máy tính khoa học của Yuuka",
+		"gearDesc": "Máy tính khoa học Yuuka không bao giờ rời người.\nTuy tính nhẩm rất giỏi, nhưng để đạt tới sự hoàn hảo, Yuuka luôn dùng máy tính để kiểm tra lại."
+	},
+	"haruka": {
+		"intro": "Học viện Gehenna, nhân viên quèn của Benriya 68.\n\nVì tính u ám ủ dột nên cô bị bắt nạt từ nhỏ, cho tới khi nhờ Aru mà thoát được. Từ đó cô hoạt động ở Benriya 68 như đứa em út. Cô rụt rè và tự ti, nhưng nói những ý tưởng khác thường của cô đáng sợ nhất Benriya 68 cũng không quá lời.",
+		"hobby": "Trồng cỏ dại",
+		"weaponName": "Blow Away",
+		"weaponDesc": "Khẩu shotgun Haruka dùng để diệt sâu bọ và những việc tương tự.\nĐịnh nghĩa của \"sâu bọ\" hình như tùy từng trường hợp."
+	},
+	"asuna": {
+		"intro": "Trường Khoa học Millennium, đặc vụ của tổ chức bí mật \"C&C\".\n\nMật danh \"Zero One\", một tay lão luyện vượt qua vô số cửa ải nhờ giác quan và trực giác nhạy như thú hoang. Khi làm nhiệm vụ, cô hay có những hành động khó hiểu như tự tiện tin người rồi để lộ thân phận, hay phá sạch những gì đáng ngờ, nhưng rốt cuộc vẫn đạt kết quả đàng hoàng.",
+		"hobby": "Tập kích",
+		"weaponName": "Surprise Party",
+		"weaponDesc": "Khẩu súng trường của Asuna.\nNó có cái tên nghe thật rộn ràng vui vẻ, nhưng xem ra cô đã quên mất vì sao lại đặt như thế.",
+		"gearName": "Ruy băng kiểu Asuna",
+		"gearDesc": "Dải ruy băng xanh Asuna luôn đeo, cả khi quét dọn lẫn khi \"dọn dẹp\"."
+	},
+	"kotori": {
+		"intro": "Trường Khoa học Millennium, thành viên Câu lạc bộ Kỹ sư.\n\nCô bé thích nói chuyện, đã nhắc tới vật lý hay cơ chế máy móc là không dừng được. Ở Millennium hễ có sự cố liên quan tới máy móc, cô luôn là người đầu tiên có mặt và bắt đầu thuyết minh tình hình.",
+		"hobby": "Tám chuyện",
+		"weaponName": "Professor K",
+		"weaponDesc": "Khẩu súng máy của Kotori, tên khác là \"EX-Plain\".\nThử hỏi cô về những cái tên này, cô sẽ bắt đầu giải thích từ lịch sử phát triển súng.",
+		"gearName": "Cặp kính rơi lệ",
+		"gearDesc": "Cặp kính Kotori lúc nào cũng đeo.\nThiết kế cá tính của nó có tác dụng giúp người nghe những bài giải thích dài dằng dặc không thấy chán."
+	},
+	"suzumi": {
+		"intro": "Học viện Tổng hợp Trinity, thành viên Đội Tự vệ bảo vệ sự an toàn của học sinh.\n\nVì liên tục có vụ học sinh Trinity bị trường khác tấn công, cô bắt đầu đi tuần khắp phố để ngăn chặn. Tinh thần chính nghĩa bùng cháy khiến cô hay bị hiểu lầm là lạnh lùng, nhưng thật ra cô rất dịu dàng.",
+		"hobby": "Đi tuần, tản bộ",
+		"weaponName": "Safety",
+		"weaponDesc": "Khẩu súng trường của Suzumi.\nVới Suzumi, người hay một mình đi tuần khắp phố, nó cũng giống như một người cộng sự.",
+		"gearName": "Tai nghe đi tuần",
+		"gearDesc": "Tai nghe Suzumi mang theo khi đi tuần. \"Tai nghe đi tuần\" chỉ là cái tên cô tự đặt, chứ đây là hàng thông dụng bình thường."
+	},
+	"pina": {
+		"intro": "Học viện Liên hợp Hyakkiyako, cô gái ngưỡng mộ giới hiệp khách.\n\nLúc nào cũng vui tươi hoạt bát, lấy việc giúp người làm niềm vui. Hiểu biết về hiệp khách của cô toàn học từ phim ảnh nên có nhiều chỗ sai sai... Nhưng cô vẫn đi thẳng một mạch trên con đường hiệp khách mà mình mơ ước.",
+		"hobby": "Xem phim giang hồ nghĩa hiệp",
+		"weaponName": "Cuộc đấu súng vô nghĩa vô tình",
+		"weaponDesc": "Khẩu súng máy của Pina.\nPina dùng khẩu súng này như đang múa, với nhiệt huyết ghê gớm, và chính cô cũng nói là máu sôi lên."
+	},
+	"hibiki": {
+		"intro": "Trường Khoa học Millennium, thành viên Câu lạc bộ Kỹ sư.\n\nCô hơi kém giao tiếp, ăn nói mộc mạc, nhưng tài năng kỹ thuật bẩm sinh thì vượt trội, đã phát minh ra nhiều món kỳ lạ. Phát minh của cô gần như không có khuyết điểm, gọi tất cả là kiệt tác cũng không ngoa, chỉ là món nào cũng nhất định kèm một chức năng lạ đời khiến người dùng bối rối.",
+		"quote": "Có gì cần cải tiến không ạ?",
+		"hobby": "Mua sắm, hóa trang",
+		"weaponName": "Fancy Light",
+		"weaponDesc": "Khẩu súng cối Hibiki hay dùng.\nThỉnh thoảng cô dùng nó trong các thí nghiệm hằng ngày và bắn cả những thứ không phải đạn cối.",
+		"gearName": "Kính bảo hộ của Meister",
+		"gearDesc": "Cặp kính bảo hộ dành riêng cho Hibiki, được cải tiến rất nhiều lần. Nghe nói cô thích cả chức năng lẫn vẻ ngoài."
+	},
+	"karin": {
+		"intro": "Trường Khoa học Millennium, đặc vụ của tổ chức bí mật \"C&C\".\n\nMật danh \"Zero Two\", phụ trách yểm trợ hỏa lực từ phía sau. Vẻ ngoài có phần thô ráp, nhưng thật ra cô là người thận trọng nhất trong các đặc vụ C&C, ngày ngày khổ sở ngăn Asuna và Akane khỏi quá đà giữa lúc tác chiến.",
+		"quote": "Tuân theo ý chủ nhân",
+		"hobby": "Dọn dẹp",
+		"weaponName": "Hawkeye",
+		"weaponDesc": "Khẩu súng bắn tỉa chống vật liệu dành riêng cho Karin.\nDù mục tiêu có bay trên trời, nó vẫn bắn hạ chính xác tuyệt đối.",
+		"gearName": "Tạp dề bèo nhún của hầu gái",
+		"gearDesc": "Chiếc tạp dề Karin luôn mặc.\n\nVì là biểu tượng của hầu gái nên cô luôn giữ gìn cẩn thận."
+	},
+	"saya": {
+		"intro": "Nhà phát minh thiên tài của Trường Trung học Shanhaijing.\n\nCô là thiên tài đã có tới sáu học vị từ hồi tiểu học, nhưng lại nổi tiếng là kẻ gây rối hay chọc phá người khác hơn. Chú chuột Nezusuke luôn đi cùng là bạn thân từ thuở nhỏ, với Saya thì quan trọng như người nhà.",
+		"quote": "Thí nghiệm thì cứ giao cho bổn cô nương!",
+		"hobby": "Nghiên cứu",
+		"weaponName": "Súng lục đặc chế của bổn cô nương",
+		"weaponDesc": "Khẩu súng ngắn đặc chế được Saya cải tiến đủ chỗ.\nNghe nói cô còn dùng nó để tiêm cho Nezusuke."
+	},
+	"airi": {
+		"intro": "Học viện Tổng hợp Trinity, thành viên vui vẻ của Câu lạc bộ Đồ ngọt Sau giờ học.\n\nTính tình thong thả, cô quý nhất là khoảng thời gian vừa ăn đồ ngọt vừa tám chuyện cùng bạn bè. Món yêu thích là kem, dạo này đang mê vị sô-cô-la bạc hà.",
+		"hobby": "Tìm món ngọt ngon, tiệc trà",
+		"weaponName": "Sô-cô-la bạc hà mát lành",
+		"weaponDesc": "Khẩu tiểu liên của Airi.\nNghe nói cái tên lấy từ món ngọt cô thích nhất ở quán hay ghé."
+	},
+	"fuuka": {
+		"intro": "Học viện Gehenna, thành viên Câu lạc bộ Nhà ăn phụ trách nhà ăn học sinh.\n\nSáng nào cũng nấu một lượng đồ ăn khổng lồ cho cả trường, cô là học sinh dịu dàng và nghiêm túc hiếm thấy ở Gehenna. Tay nghề nấu nướng của cô khá tốt, nhưng vì nhà ăn lúc nào cũng thiếu người nên thực lực ấy hay bị đánh giá thấp. Dù vậy cô không nản, ngày ngày vẫn cần mẫn cố gắng để có bữa ăn ngon hơn.",
+		"hobby": "Nấu món nhà, làm cơm hộp",
+		"weaponName": "Súng tự vệ Câu lạc bộ Nhà ăn loại A",
+		"weaponDesc": "Khẩu tiểu liên Fuuka luôn mang theo.\nThỉnh thoảng cô định dùng nó để dẹp đám học sinh quậy phá ở nhà ăn, nhưng thường thì chưa kịp dùng đối phương đã ngoan rồi, nên nó ít có dịp ra trận."
+	},
+	"hanae": {
+		"intro": "Học viện Tổng hợp Trinity, tân binh khỏe khoắn, vui tươi của Hiệp sĩ đoàn Cứu hộ.\n\nCô bé lúc nào cũng tích cực và tràn đầy năng lượng, nhưng hễ thấy bệnh nhân là làm ầm lên quá mức khiến tình hình tệ thêm. Có hơi hậu đậu, song lạ là bệnh nhân nào được cô chăm sóc thì bệnh gì cũng khỏi ngay.",
+		"hobby": "Nhảy, cổ vũ",
+		"weaponName": "Happy Smiley",
+		"weaponDesc": "Khẩu súng trường Hanae mang theo cả khi khám cho bệnh nhân.\nNghe nói hễ cô cầm khẩu này thì bệnh nhân nào cũng mỉm cười (?)."
+	},
+	"hare": {
+		"intro": "Trường Khoa học Millennium, kỹ sư của nhóm hacker \"Veritas\".\n\nNgay ở Millennium nổi tiếng nhiều người thông minh, cô vẫn là thiên tài vượt trội hẳn một bậc. Phần lớn thiết bị tối tân của Millennium đều qua tay cô phát triển. Dù có thực lực và thành tựu như vậy, cô không hề khoe khoang hay lên mặt, mà vẫn giao lưu và lắng nghe các học sinh khác, một cô gái rất dịu dàng.",
+		"hobby": "Chơi game, xem phim",
+		"weaponName": "Auto Aimer",
+		"weaponDesc": "Khẩu súng trường của Hare.\nNó có nhiều chức năng tối tân, bắt đầu từ tự động ngắm, nhưng hình như cô hầu như không dùng.",
+		"gearName": "Athena số 3",
+		"gearDesc": "Chiếc drone hình cầu luôn di chuyển quanh Hare.\nĐúng như cái tên lấy từ nữ thần trí tuệ, nó có trí tuệ nhân tạo tự học được từ kinh nghiệm, nhưng thường làm trái ý chủ nhân và khiến Hare thất vọng."
+	},
+	"utaha": {
+		"intro": "Trường Khoa học Millennium, trưởng Câu lạc bộ Kỹ sư.\n\nĐúng với chức danh ấy, cô không ngừng phát minh ra đủ loại robot. Đặc biệt, \"Rai-chan\", con robot cô luôn mang theo, được cho là có sức chiến đấu ngang hàng trăm người máy chiến đấu của công ty quân sự tư nhân.",
+		"hobby": "Phát minh và sửa chữa đủ thứ",
+		"weaponName": "Meister Zero",
+		"weaponDesc": "Khẩu tiểu liên thiết kế đơn giản do chính Utaha cải tiến.\nRất bền, có thể dùng thay dụng cụ như một cây búa.",
+		"gearName": "Bộ dụng cụ của Meister",
+		"gearDesc": "Bộ dụng cụ tùy chỉnh chỉ Utaha mới có, chứa đầy sở thích của cô.\nTự tay làm ra với niềm tự hào của một Meister, có thể nói bộ dụng cụ này là độc nhất vô nhị ở Kivotos."
+	},
+	"ayane": {
+		"intro": "Trường Trung học Abydos, thư ký nghiêm túc của Ủy ban Đối sách.\n\nCô gái coi trọng nguyên tắc và quy định. Cô một lòng nỗ lực để vực dậy Trường Trung học Abydos.",
+		"hobby": "Ghi sổ chi tiêu, sưu tầm đồ cổ",
+		"weaponName": "Common Sense",
+		"weaponDesc": "Khẩu súng thiết kế dễ thương của Ayane.\nTrừ khi cứ lặp lại những lời nói và hành động vô lý trước mặt Ayane, còn không thì ít ai có dịp thấy nó.",
+		"gearName": "Kẹp tóc hình hoa",
+		"gearDesc": "Chiếc kẹp tóc hình hoa Ayane luôn cài.\n\nCó vẻ cô đặc biệt thích nét mộc mạc của nó."
+	},
+	"chinatsu": {
+		"intro": "Học viện Gehenna, phụ trách cứu hộ của Ban Kỷ luật.\n\nCoi trọng quy định, kỷ luật và thủ tục, cô là một trong số ít người biết lẽ thường của Ban Kỷ luật, làm phanh hãm mỗi khi Ako, Iori hay các thành viên khác quá đà. Lời lẽ cứng nhắc khiến cô có vẻ lạnh lùng kiểu \"thành viên Ban Kỷ luật điển hình\", nhưng trước những con vật dễ thương, cô gái dịu dàng này lại hoàn toàn tan chảy.",
+		"hobby": "Đọc sách triết học",
+		"weaponName": "Support Pointer",
+		"weaponDesc": "Khẩu súng ngắn Chinatsu hay dùng.\nNghe nói so với bắn ai đó, nó được dùng nhiều hơn để chỉ vị trí khi ra chỉ thị trong công việc.",
+		"gearName": "Túi y tế của Chinatsu",
+		"gearDesc": "Chiếc túi lớn Chinatsu dùng từ hồi còn ở Câu lạc bộ Y học Cấp cứu. Bên trong là trọn bộ đồ cấp cứu cùng tấm lòng của cô."
+	},
+	"kotama": {
+		"intro": "Trường Khoa học Millennium, hacker của nhóm \"Veritas\".\n\nSở trường là nghe lén, một cô gái hơi lạ thích nghe trộm chuyện bí mật của người khác. Cô ngại giao tiếp, nói chuyện với cả các em năm nhất cũng lỡ dùng kính ngữ. Ngoài đời thì rụt rè ít nói, nhưng trên mạng lại nói rất nhiều.",
+		"hobby": "Liên lạc vô tuyến, nghe lén",
+		"weaponName": "Echo Link",
+		"weaponDesc": "Khẩu súng ngắn Kotama luôn mang theo.\nĐây là mẫu có tiếng súng nhỏ nhất để không cản trở việc nghe lén."
+	},
+	"juri": {
+		"intro": "Học viện Gehenna, thành viên Câu lạc bộ Nhà ăn phụ trách nhà ăn học sinh.\n\nGiống như Fuuka, cô chăm chỉ nấu ăn cho mọi người, có điều tài nấu nướng của cô vượt quá mức dở mà phải gọi là thảm họa, nên chẳng giúp được bao nhiêu. Thế nhưng nhờ sự khích lệ và chỉ dạy của Fuuka, hôm nay cô vẫn miệt mài cố gắng để nấu ngon hơn.",
+		"hobby": "Nghiên cứu nấu ăn theo kiểu riêng",
+		"weaponName": "Súng tự vệ Câu lạc bộ Nhà ăn loại B",
+		"weaponDesc": "Khẩu shotgun của Juri.\nCô được phát nó để dẹp học sinh quậy phá ở nhà ăn, nhưng không hiểu sao lại hay dùng làm dụng cụ nấu ăn."
+	},
+	"serina": {
+		"intro": "Học viện Tổng hợp Trinity, cô gái dịu dàng tận tụy trong Hiệp sĩ đoàn Cứu hộ.\n\nTốt bụng, hết lòng với công việc tình nguyện, và riêng chuyện sức khỏe thì lo lắng quá mức, nên bạn bè xung quanh hay nói cô \"cứ như mẹ vậy\". Cô ghét tranh chấp, nhưng trước kẻ đe dọa hòa bình thì luôn kiên quyết đương đầu.",
+		"hobby": "Tình nguyện ở bệnh viện",
+		"weaponName": "Tactical Therapy",
+		"weaponDesc": "Khẩu súng trường của Serina.\nDù dùng kiểu nào thì nó cũng không thể biến thành ống tiêm... chắc vậy."
+	},
+	"shimiko": {
+		"intro": "Học viện Tổng hợp Trinity, thủ thư của Ủy ban Thư viện.\n\nCô mê sách hết mực, là một trong số ít học sinh đã đọc hết kho sách khổng lồ của thư viện Trinity. Thích giới thiệu sách chẳng kém gì thích đọc, nên gặp ai cô cũng nghĩ ngay \"người này hợp với cuốn nào nhỉ\".",
+		"hobby": "Đọc sách, làm kẹp sách",
+		"weaponName": "Library Ruler",
+		"weaponDesc": "Khẩu súng trường của Shimiko.\nỞ thư viện vốn hay xảy ra chuyện phiền phức, nó là thứ mang lại trật tự.",
+		"gearName": "Gối tựa của người mê sách",
+		"gearDesc": "Chiếc đệm Shimiko dùng nhiều nhất.\n\nNgười bạn lý tưởng khi đọc sách."
+	},
+	"yoshimi": {
+		"intro": "Học viện Tổng hợp Trinity, thành viên Câu lạc bộ Đồ ngọt Sau giờ học.\n\nMặc cảm về chiều cao và vóc dáng, cô như con thú nhỏ lúc nào cũng xù lông. Lúc nào cũng muốn trông người lớn, nhưng nghĩ gì lộ hết ra mặt nên cứ bị mọi người cưng nựng. Chỉ khi đi dạo các quán cà phê và nếm món ngọt giới hạn, cô mới nở nụ cười rạng rỡ hơn ai hết.",
+		"hobby": "Dự sự kiện, săn món ngọt giới hạn",
+		"weaponName": "Sweets Driver",
+		"weaponDesc": "Khẩu súng trường dành riêng cho Yoshimi.\nĐể thắng trong cuộc tranh giành đồ ngọt ở Kivotos, trước hết cần có sức chiến đấu.",
+		"gearName": "Thợ săn đồ ngọt",
+		"gearDesc": "Chiếc thìa nĩa dành riêng cho Yoshimi. Cô luôn để trong túi áo để khi cần là dùng được ngay. Có vẻ là món đồ tốt, dùng được rất lâu."
+	},
+	"mashiro": {
+		"intro": "Học viện Tổng hợp Trinity, thành viên ngay thẳng của Ủy ban Thực thi Chính nghĩa.\n\nCô gái mang khẩu súng bắn tỉa cao gần bằng người, to tới mức không cân xứng, lặng lẽ thực hiện nhiệm vụ yểm trợ hỏa lực. Bình thường cô ít nói, nhưng không phải vì nhút nhát hay ngại giao tiếp: hễ bàn tới chính nghĩa là cô nói không ngừng.",
+		"quote": "Nơi nào cần chính nghĩa, em sẽ tới nơi đó",
+		"hobby": "Trèo lên chỗ cao, viết nhật ký quan sát",
+		"weaponName": "Chính nghĩa hiển hiện",
+		"weaponDesc": "Khẩu súng bắn tỉa Mashiro dùng khi hoạt động cho Ủy ban Thực thi Chính nghĩa.\nKích cỡ của nó vốn không hợp để mang theo người, nhưng theo lời Mashiro thì trước chính nghĩa, chuyện đó chẳng có nghĩa lý gì.",
+		"gearName": "Hiểu qua truyện kể! Bài học tục ngữ và thành ngữ bốn chữ",
+		"gearDesc": "Cuốn sách giải thích tục ngữ và thành ngữ bốn chữ dưới dạng truyện kể.\nMột trong những cuốn Mashiro thích nhất."
+	},
+	"izuna": {
+		"intro": "Học viện Liên hợp Hyakkiyako, cô gái của Câu lạc bộ Nghiên cứu Nhẫn thuật.\n\nTính tình tươi sáng tràn đầy sức sống, nhưng vì theo đuổi một giấc mơ ít ai hiểu nên trước giờ cô luôn lẻ loi. Giấc mơ đó là \"trở thành ninja số một Kivotos\". Để trở thành một ninja thực thụ, hôm nay cô vẫn gọi Sensei là \"chủ công!\", đi theo hộ vệ (nói đúng hơn là bám đuôi) và mải mê với đủ hoạt động.",
+		"quote": "Vì chủ công thì việc gì cũng được!",
+		"hobby": "Học nhẫn thuật, hộ vệ chủ công",
+		"weaponName": "Siêu nhẫn cụ Izuna lưu",
+		"weaponDesc": "Khẩu tiểu liên Izuna hay dùng.\nĐây là nhẫn cụ tối tân, kết hợp với nhẫn pháp kiểu Izuna thì công dụng là vô hạn, từ bắn xuyên bom khói vừa ném tới mát-xa vai cho chủ công."
+	},
+	"shizuko": {
+		"intro": "Học viện Liên hợp Hyakkiyako, trưởng Ban Tổ chức Lễ hội.\n\nCô cũng là gương mặt đại diện kiêm chủ quán trà truyền thống \"Bách Dạ Đường\". Thường ngày cô là \"cô bé hậu đậu làm ở Bách Dạ Đường\", nhưng đó chỉ là hình ảnh để tiếp khách. Thực tế, vì thành công của lễ hội và doanh thu của quán, cô làm được mọi thứ, đúng chất chuyên nghiệp. Có điều hễ lơ là là cảm xúc thật lộ ra ngay, nên bạn thân và cả Sensei đều biết hết.",
+		"hobby": "Tiếp khách thật dễ thương, cú đấm của cô chủ quán",
+		"weaponName": "Kẹo bông anh đào",
+		"weaponDesc": "Khẩu shotgun lên đạn bằng tay bơm của Shizuko.\nTheo lời Shizuko, đây là \"món tuyệt phẩm có một không hai trên đời, thoang thoảng cả mùi anmitsu trứ danh của Bách Dạ Đường\".",
+		"gearName": "Bộ ấm trà kỷ niệm",
+		"gearDesc": "Bộ trà cụ đầu tiên Shizuko sắm. Đã cũ, nhưng vẫn lưu giữ kỷ niệm lần đầu cô pha trà."
+	},
+	"aris": {
+		"intro": "Trường Khoa học Millennium, thành viên Câu lạc bộ Làm game.\n\nCô gái bí ẩn được tìm thấy trong khu phế tích, mọi thông tin kể cả tuổi đều không rõ. Giờ cô vui chơi game cùng Momoi, Midori và Yuzu, và đã thành một con nghiện game nặng. Lời ăn tiếng nói của cô hơi vấp váp, thiếu tự nhiên, đó là vì phần lớn câu cô nói đều lấy từ lời thoại game cổ điển.",
+		"quote": "...Em đã luôn chờ đợi giây phút được giọng nói ấy gọi tên",
+		"hobby": "Chơi game (nhất là RPG)",
+		"weaponName": "Thanh kiếm ánh sáng: Supernova",
+		"weaponDesc": "Khẩu railgun khổng lồ Aris được Câu lạc bộ Kỹ sư tặng lại.\nNó nặng và mạnh tới mức học sinh bình thường chỉ mang đi thôi cũng đã khó.",
+		"gearName": "Nhãn dán bông hoa của Aris",
+		"gearDesc": "Vận may tăng lên, mọi chuyện đều suôn sẻ! Không hẳn là vậy, nhưng mà...\nNhãn dán này chứa đựng tấm lòng của Aris."
+	},
+	"midori": {
+		"intro": "Trường Khoa học Millennium, họa sĩ minh họa của Câu lạc bộ Làm game.\n\nCùng chị song sinh Momoi làm game đúng nghĩa đen trong câu lạc bộ. Vì nhút nhát nên trước đây cô không hợp với người chị vui tính, nhưng rồi cả hai tìm được tiếng nói chung nhờ đam mê game, giờ thân nhau vô cùng.",
+		"quote": "Bức minh họa lần này em tự tin lắm!",
+		"hobby": "Vẽ tranh",
+		"weaponName": "Fresh Inspiration",
+		"weaponDesc": "Khẩu súng bắn tỉa của Midori.\nTrên súng có món phụ kiện do người chị quý giá tặng, nghe nói khi bí ý tưởng, chỉ cần mân mê nó là cảm hứng sẽ tới.",
+		"gearName": "Máy chơi game cầm tay",
+		"gearDesc": "Chiếc máy chơi game cầm tay Midori mua cùng chị lần đầu tiên.\nNhững lần cãi vặt rồi làm hòa, những trận đấu lấy kem làm phần thưởng... người bạn này đã cùng cô đi qua vô số kỷ niệm."
+	},
+	"momoi": {
+		"intro": "Trường Khoa học Millennium, người viết kịch bản của Câu lạc bộ Làm game.\n\nCùng em song sinh Midori làm game đúng nghĩa đen trong câu lạc bộ. Vì quá vui tính nên trước đây cô không hợp với cô em nhút nhát, nhưng rồi cả hai tìm được tiếng nói chung nhờ đam mê game, giờ thân nhau vô cùng.",
+		"hobby": "Chơi game",
+		"weaponName": "Unique Idea",
+		"weaponDesc": "Khẩu súng trường của Momoi.\nTrên súng có món phụ kiện do cô em quý giá tặng, nghe nói khi bí ý tưởng, chỉ cần mân mê nó là ý hay sẽ lóe lên.",
+		"gearName": "Chiếc máy game cũ được giữ gìn cẩn thận",
+		"gearDesc": "Chiếc máy chơi game Momoi mua cùng em gái lần đầu tiên.\nCó vẻ \"Kế hoạch biến Midori thành game thủ\" đã thành công tốt đẹp..."
+	},
+	"cherino": {
+		"intro": "Học viện Liên bang Red Winter, hội trưởng hội học sinh ngang ngược và trẻ con.\n\nCô cực kỳ ham mê quyền lực. Gần như tuần nào cũng bị cách mạng lật đổ, nhưng lần nào cô cũng tìm được cách trở lại ghế hội trưởng. Theo lời Cherino, bộ râu giả kia là \"biểu tượng của uy quyền\", và \"uy quyền là thứ mọc ra từ bộ râu\".",
+		"quote": "Được gặp người nắm quyền tối cao là ta đây, hãy coi đó là may mắn đi!",
+		"hobby": "Thanh trừng, ném tuyết",
+		"weaponName": "Chistka",
+		"weaponDesc": "Khẩu súng ngắn Cherino dùng những lúc như khi thanh trừng ai đó.\nChẳng cần bóp cò, ở Red Winter chỉ cần chĩa nòng súng và hô \"Thanh trừng!\" là người đó thành đối tượng thanh trừng."
+	},
+	"nodoka": {
+		"intro": "Học viện Liên bang Red Winter, nhưng đang bị đình chỉ học và chịu kỷ luật ở Lớp Đặc biệt số 227 trong khu trường cũ.\n\nLý do bị đình chỉ nghe đâu là \"hành vi theo dõi bằng kính viễn vọng\". Cô có khao khát mãnh liệt được tận mắt ngắm những điều đẹp đẽ trên đời, và Sensei cũng là một trong số đó. Chịu khổ quá lâu ở lớp 227 nên tính tằn tiện đã ngấm vào người.",
+		"hobby": "Ngắm sao",
+		"weaponName": "Sagittarius Knight",
+		"weaponDesc": "Khẩu tiểu liên Nodoka mang theo cả khi đi ngắm sao.\nNó có gắn đèn, soi sáng cả những lối đi tối trong đêm."
+	},
+	"yuzu": {
+		"intro": "Trường Khoa học Millennium, trưởng Câu lạc bộ Làm game.\n\nCô cực kỳ sợ nói chuyện và tiếp xúc với người khác, vì vậy hầu như không ra ngoài, phần lớn thời gian ở trong chiếc tủ đồ của phòng câu lạc bộ. Làm game hay chơi game cô đều thích, và niềm đam mê game của cô không hề tầm thường.",
+		"quote": "B-bị phát hiện mất rồi...",
+		"hobby": "Làm game",
+		"weaponName": "Nyan's Dash",
+		"weaponDesc": "Khẩu súng phóng lựu Yuzu luôn mang theo.\nBên hông súng lúc nào cũng chiếu hình một chú mèo dễ thương.",
+		"gearName": "Chiếc đĩa CD phai màu",
+		"gearDesc": "Chiếc CD ghi tên Yuzu.\nĐĩa gốc chứa bản thử nghiệm của \"Tales Saga Chronicle\". Ngày trước, chỉ nhìn thấy nó thôi là Yuzu đã sống lại cảm giác đau lòng."
+	},
+	"azusa": {
+		"intro": "Học viện Tổng hợp Trinity, phù thủy băng giá của Lớp Phụ đạo.\n\nVốn đã bỏ học ở một trường khác, vì nhiều lý do cô chuyển tới Trinity và lại chăm chỉ học hành. Sâu thẳm bên trong cô là người sợ cô đơn, nhưng vì sợ gây phiền cho người khác nên chủ động giữ khoảng cách, khiến các bạn trong Lớp Phụ đạo lo lắng.",
+		"quote": "Vạn vật đều hư vô, sự sống không có ý nghĩa\nVậy mà em muốn tin... vào lời người nói",
+		"hobby": "Không có",
+		"weaponName": "Et Omnia Vanitas",
+		"weaponDesc": "Khẩu súng Azusa luôn giữ chặt bên mình.\nTrên nòng khắc dòng chữ: \"Tất cả đều là hư không. Có đi tới đâu, tất cả cũng chỉ là hư không.\""
+	},
+	"hanako": {
+		"intro": "Học viện Tổng hợp Trinity, cô gái giàu cảm xúc của Lớp Phụ đạo.\n\nThoạt nhìn là một tiểu thư đoan trang quý phái... nhưng thật ra là học sinh cá biệt, hễ mở miệng là toàn chuyện người lớn. Biết vậy nên các bạn trong Lớp Phụ đạo cứ thấp thỏm mỗi khi Hanako định nói gì đó.",
+		"hobby": "Đi lang thang",
+		"weaponName": "Honest Wish",
+		"weaponDesc": "Khẩu súng trường của Hanako.\nCó hỏi về nguồn gốc cái tên, cô cũng không chịu nói.",
+		"gearName": "Cuốn sách văn học đáng ngờ",
+		"gearDesc": "Cuốn sách quý đầy hàm ý của Hanako. Nó hay bị tịch thu, nhưng lần nào Hanako cũng tìm được cách lấy lại."
+	},
+	"koharu": {
+		"intro": "Học viện Tổng hợp Trinity, một thành viên của Lớp Phụ đạo.\n\nVốn thuộc Ủy ban Thực thi Chính nghĩa, nhưng thành tích tụt dốc tới mức suýt lưu ban nên cô bị ép vào Lớp Phụ đạo. Cô tự cho mình là tinh anh, trong khi thật ra học kém tới mức chẳng theo kịp bài trên lớp. Cô có sở thích (?) lén sưu tầm tạp chí người lớn, và thường xuyên tưởng tượng lung tung từ những chuyện cỏn con rồi tự mình xấu hổ.",
+		"quote": "Đồ đen tối là phải đốt sạch! Đốt sạch!",
+		"hobby": "Mơ mộng, tưởng tượng, sưu tầm tạp chí người lớn",
+		"weaponName": "Justice Black",
+		"weaponDesc": "Khẩu súng bắn tỉa của Koharu.\nCái tên này được Koharu đặt từ hồi còn ở Ủy ban Thực thi Chính nghĩa."
+	},
+	"azusa_swimsuit": {
+		"intro": "Học viện Tổng hợp Trinity, phù thủy băng giá của Lớp Phụ đạo lần đầu ra biển chơi.\n\nCô định bụng \"cứ điềm tĩnh như mọi khi\" để không làm phiền ai, nhưng xem ra biển lần đầu và những người bạn đi cùng không để cô ngồi yên. Lần đầu đi biển, ánh mắt của mọi người, cộng thêm chút hồi hộp, khiến cô bồn chồn hơn hẳn thường ngày.",
+		"quote": "...Trước hết, phải làm quen với biển đã",
+		"hobby": "Không có",
+		"weaponName": "Et Omnia Vanitas",
+		"weaponDesc": "Khẩu súng trường trong tay Azusa.\nKhác với chủ nhân đang rộn ràng khi thấy biển, nó vẫn giữ ánh sáng lấp lánh như mọi khi."
+	},
+	"mashiro_swimsuit": {
+		"intro": "Học viện Tổng hợp Trinity, thành viên ngay thẳng của Ủy ban Thực thi Chính nghĩa theo ủy viên trưởng Tsurugi ra biển.\n\nBiển lấp lánh, bãi cát sáng ngời. Ngay cả khi hướng tới khung cảnh khiến ai cũng phải háo hức ấy, điều Mashiro nghĩ tới trước tiên vẫn là chính nghĩa và luyện tập. Bởi đó chính là chính nghĩa mà cô tin tưởng.",
+		"quote": "Chính nghĩa không khuất phục trước cái nóng!",
+		"hobby": "Trèo lên chỗ cao, viết nhật ký quan sát",
+		"weaponName": "Chính nghĩa hiển hiện",
+		"weaponDesc": "Khẩu súng bắn tỉa Mashiro dùng khi hoạt động cho Ủy ban Thực thi Chính nghĩa.\nTrên bãi biển lấp lánh, chính nghĩa của cô vẫn được giữ vững không đổi.",
+		"gearName": "Áo khoác thể thao màu hồng",
+		"gearDesc": "Chiếc áo khoác mùa hè nhẹ và bền.\nVật không thể thiếu của xạ thủ bắn tỉa phải làm nhiệm vụ nhiều giờ dưới nắng hè gay gắt."
+	},
+	"tsurugi_swimsuit": {
+		"intro": "Học viện Tổng hợp Trinity, ủy viên trưởng kiêm vũ khí chiến lược của Ủy ban Thực thi Chính nghĩa, ra biển để tìm sự lãng mạn của tuổi thanh xuân.\n\nMuốn tận hưởng trọn vẹn kỳ nghỉ hè hiếm hoi, cô cố kìm khí chất bạo lực của mình để vui với tuổi thanh xuân... nhưng xem ra biển mùa hè không chịu chiều theo ý cô.",
+		"hobby": "Xem phim, đọc sách (tiểu thuyết tình cảm)",
+		"weaponName": "Blood & Gunpowder",
+		"weaponDesc": "Hai khẩu shotgun của Tsurugi.\nDưới nước cũng chẳng hề hấn gì, vẫn hỏa lực siêu khủng."
+	},
+	"hifumi_swimsuit": {
+		"intro": "Học viện Tổng hợp Trinity, cô gái giàu tình cảm của Lớp Phụ đạo ra biển cùng bạn bè.\n\nVì Azusa chưa từng được đi biển, cô làm một chuyện động trời: lén trộm (theo lời cô là \"mượn\") chiếc xe tăng Crusader của Trinity. Dĩ nhiên Ủy ban Thực thi Chính nghĩa phát hiện ra, và từ đó cô bị cuốn vào một sự kiện lớn. Lái xe tăng rồi mà tính hậu đậu vẫn y nguyên, lại thêm sức mạnh của xe tăng nên chỉ càng làm mọi chuyện ầm ĩ hơn.",
+		"quote": "Ừm... là đồ bơi bình thường mà, nhỉ?",
+		"hobby": "Sưu tầm đồ Peroro, sưu tầm đồ dễ thương, mua sắm, lắng nghe tâm sự",
+		"weaponName": "My Necessity",
+		"weaponDesc": "Khẩu súng trường màu hồng Hifumi lúc nào cũng mang theo.\nKhẩu súng khắc hình dễ thương này là vật không thể thiếu cả trong kỳ nghỉ ở biển.",
+		"gearName": "Ấm trà đặc biệt Momo Friends",
+		"gearDesc": "Ấm trà Hifumi mang theo, bảo rằng đi xe tăng ra biển thì không thể thiếu.\nĐây là ấm trà đặc biệt làm cho xe tăng. Nói là dùng cho xe tăng, nhưng thật ra là đồ cá nhân Hifumi tự bỏ tiền túi mua."
+	},
+	"hina_swimsuit": {
+		"intro": "Học viện Gehenna, trưởng Ban Kỷ luật ra biển để tập huấn hè.\n\nBình thường cô ngại phiền phức, nhưng vì là tập huấn nên đành ra biển. Gần như chưa từng chơi ở biển, cô mang theo cả đồ bơi lẫn phao từ hồi xưa. Cô bảo \"bỏ thì phí\", nhưng trong thâm tâm vẫn hơi để ý chuyện bộ đồ bơi ấy tới giờ vẫn mặc vừa. Dù vậy, có mặc gì đi nữa, có là mùa hè hay ở biển đi nữa, sự nghiêm khắc của cô với kỷ luật vẫn không đổi.",
+		"quote": "Hè hay không thì việc phải làm cũng vậy thôi",
+		"hobby": "Ngủ, nghỉ ngơi",
+		"weaponName": "Màn cuối: Destroyer",
+		"weaponDesc": "Khẩu súng máy được Hina điều khiển như tay chân của mình.\nDù biển ở ngay trước mắt, uy lực nghiêm khắc của nó vẫn không đổi.",
+		"gearName": "Phao bơi công của Ban Kỷ luật",
+		"gearDesc": "Phao bơi được Ban Kỷ luật Gehenna chính thức dùng làm vật dụng chung.\nĐúng chất Ban Kỷ luật, chất liệu và chức năng của nó khác hẳn phao thường. Đây cũng là món đồ đáng quý mà Hina, người chưa quen bơi, luôn trông cậy vào."
+	},
+	"iori_swimsuit": {
+		"intro": "Học viện Gehenna, chuyên gia lạnh lùng của Ban Kỷ luật tham gia tập huấn hè.\n\nĐể đám học sinh cá biệt không lấy cớ mùa hè mà lên mặt, cô cùng các thành viên khác giám sát chủ yếu ở bờ biển. Ngoài mặt không nói, nhưng trong lòng cô bất mãn vì mất công ra biển mà cứ phải đánh nhau suốt do học sinh cá biệt không bao giờ hết.",
+		"quote": "Chắc không có đứa ngốc nào hứng lên vì mùa hè rồi vi phạm nội quy đâu nhỉ?",
+		"hobby": "Đi tuần, la thật to",
+		"weaponName": "Crack Shot",
+		"weaponDesc": "Khẩu súng bắn tỉa Iori dùng để đối phó với những kẻ vi phạm nội quy.\nBên trong nạp loại đạn trông mát lành như nước có ga, nhưng uy lực thì tuyệt đối không thể xem thường.",
+		"gearName": "Chiếc chăn bông mềm",
+		"gearDesc": "Chiếc chăn có in huy hiệu Học viện Gehenna, dùng vào đủ việc. Có thể vẫn còn vương chút hơi ấm của Iori..."
+	},
+	"izumi_swimsuit": {
+		"intro": "Học viện Gehenna, cô gái háu ăn của Hội Nghiên cứu Ẩm thực vẫn thèm ăn giữa mùa hè oi bức.\n\nTay phải ôm dưa hấu, tay trái xách thùng giữ lạnh. Vậy mà vẫn chưa đủ, cô tìm ra biển để kiếm thêm món ngon mùa hè. Lươn nướng vị sô-cô-la, đá bào siêu cay, dưa hấu rưới sô-cô-la bạc hà... hè về là không thiếu món lạ theo mùa. Niềm đam mê theo đuổi mọi loại đồ ăn, kể cả những món kỳ dị ấy, cháy rực chẳng thua gì cái nóng mùa hè.",
+		"hobby": "Ăn và nấu những món kỳ dị",
+		"weaponName": "Daily Cutlery",
+		"weaponDesc": "Khẩu súng máy hạng nặng của Izumi.\nVì món ngon mùa hè thì dù là biển lửa hay dưới nước cũng đi! Chống nước cũng hoàn hảo.",
+		"gearName": "Thùng giữ lạnh giữa hè",
+		"gearDesc": "Thùng giữ lạnh giữa mùa hè. Trái cây, đồ uống... nghe nói còn đầy ắp gia vị bí truyền đặc chế của Izumi."
+	},
+	"shiroko_cycling": {
+		"intro": "Trường Trung học Abydos, mũi nhọn xung phong của Ủy ban Đối sách trong bộ đồ đạp xe chuyên nghiệp.\n\nCởi bộ đồng phục thường ngày, dồn hết khí thế thay sang áo đạp xe, gương mặt cô trông rạng rỡ hơn mọi khi. Cô đặt ra mục tiêu không tưởng là \"đạp xe xuyên Kivotos\", nhưng có lẽ vì có người đồng hành đáng tin nên cô chẳng hề bất an hay lo lắng.",
+		"quote": "Vậy nhé, Sensei. Tới nơi là em liên lạc liền",
+		"hobby": "Chạy bộ, rèn thể lực, đạp xe đường trường",
+		"weaponName": "WHITE FANG 465",
+		"weaponDesc": "Khẩu súng trường Shiroko hay dùng.\nĐể chịu được những chuyến di chuyển đường dài ngoài trời, nó được bảo dưỡng kỹ và cải tiến nhiều chỗ."
+	},
+	"shun_small": {
+		"intro": "Trường Trung học Shanhaijing, người dạy ở \"Mai Hoa Viên\" trở về cơ thể thuở nhỏ sau khi uống thuốc của Saya.\n\nChỉ có cơ thể nhỏ lại nên mọi thứ vẫn như trước... là điều không thể: bị cơ thể trẻ con lôi kéo, tinh thần cô cũng dễ nghe theo bản năng.",
+		"quote": "Cơ thể nhỏ tiện lợi ghê!",
+		"hobby": "Ăn đồ ngọt",
+		"weaponName": "Roi yêu thương",
+		"weaponDesc": "Khẩu súng bắn tỉa của Shun.\nVới Shun khi nhỏ lại thì nó vẫn hơi nặng, nên cô vừa loạng choạng vừa cố gắng sử dụng.",
+		"gearName": "Kỷ niệm thời thơ ấu của Shun",
+		"gearDesc": "Cặp kẹp tóc Shun rất thích.\nGiờ cô ít buộc tóc hai bên nên hầu như không dùng nữa, nhưng với Shun, đây là một phần kỷ niệm quý giá không đổi theo thời gian."
+	},
+	"kirino": {
+		"intro": "Trường Cảnh sát Valkyrie, học sinh nhiệt huyết của Cục An toàn Sinh hoạt.\n\nNgưỡng mộ hình ảnh cảnh sát giữ gìn trị an cho thành phố học viện nên cô vào Trường Cảnh sát Valkyrie, nhưng vì bắn súng quá tệ nên bị phân về Cục An toàn Sinh hoạt. Dù vậy cô không từ bỏ giấc mơ trở thành người cảnh sát khống chế tội phạm thật đẹp mắt, và ngày ngày vẫn nỗ lực.",
+		"hobby": "Vừa đi vừa ăn",
+		"weaponName": "Súng lục chế thức Valkyrie số 3",
+		"weaponDesc": "Khẩu súng ngắn tiêu chuẩn Kirino được Trường Cảnh sát Valkyrie cấp.\nKirino nghi tài bắn súng kỳ cục của mình là do khẩu này, nhưng súng chẳng có gì bất thường.",
+		"gearName": "Tờ bia chỉ trúng một phát",
+		"gearDesc": "Tấm bia tập bắn của Trường Cảnh sát Valkyrie.\nNhìn kỹ thì thấy có đúng một lỗ thủng."
+	},
+	"saya_casual": {
+		"intro": "Trường Trung học Shanhaijing, nhà phát minh thiên tài thoát khỏi bận rộn để tận hưởng ngày nghỉ hiếm hoi.\n\nKhác với dáng vẻ thường ngày vùi đầu nghiên cứu thuốc mới trong phòng thí nghiệm, Saya ngày nghỉ rất năng động, lướt ván trượt khắp phố. Nhưng dù là ngày nghỉ, trí tò mò không ngừng theo đuổi cái mới của cô vẫn không đổi.",
+		"quote": "Hừ hừ hừ... thiên tài cỡ nào thì cũng cần nghỉ ngơi chứ!",
+		"hobby": "Nghiên cứu",
+		"weaponName": "Súng lục đặc chế của bổn cô nương",
+		"weaponDesc": "Khẩu súng ngắn đặc chế do chính Saya cải tiến.\nNó được trang trí màu hồng, với cô trong ngày nghỉ hiếm hoi thì cũng là một món phụ kiện thời trang.",
+		"gearName": "Ván trượt của Saya",
+		"gearDesc": "Ván trượt được trang trí dành riêng cho Saya. Khác với xe đạp hay xe đẩy, nó để hai tay tự do, nhưng cũng đòi hỏi tay nghề cao hơn."
+	},
+	"neru_bunnygirl": {
+		"intro": "Trường Khoa học Millennium, thủ lĩnh tổ chức bí mật \"C&C\" mặc đồ Bunny Girl vì nhiệm vụ.\n\nĐây là bộ đồ bình thường cô tuyệt đối không mặc, nhưng vì nhiệm vụ nên đành chịu. Vì tác chiến thì cô nhịn được nhiều thứ, song riêng chiếc áo khoác sukajan thì nhất quyết không cởi.",
+		"quote": "Chậc, bực mình thật...",
+		"hobby": "Chiến thắng",
+		"weaponName": "Twin Dragon",
+		"weaponDesc": "Hai khẩu tiểu liên của Neru.\nMỗi khi cô lao đi, sợi xích nối hai khẩu lại bay lượn tuyệt đẹp giữa không trung."
+	},
+	"karin_bunnygirl": {
+		"intro": "Trường Khoa học Millennium, đặc vụ \"C&C\" lần này trực tiếp ra tuyến đầu.\n\nMiệng nói vì nhiệm vụ rồi nhanh nhẹn thay đồ. Nhưng xem ra cô vẫn hơi để ý những ánh mắt đổ dồn về mình nhiều hơn mọi khi.",
+		"quote": "Nhiệm vụ nào cũng vậy, với tôi không quan trọng",
+		"hobby": "Dọn dẹp",
+		"weaponName": "Hawkeye",
+		"weaponDesc": "Khẩu súng bắn tỉa chống vật liệu dành riêng cho Karin.\nDù mục tiêu có là \"thỏ trắng\" bay trên trời, nó vẫn bắn hạ chính xác tuyệt đối.",
+		"gearName": "Tất lưới đen",
+		"gearDesc": "Đôi tất lưới bán ngoài thị trường.\n\nKỷ niệm thường nằm trong những món đồ không ngờ tới."
+	},
+	"asuna_bunnygirl": {
+		"intro": "Trường Khoa học Millennium, đặc vụ \"C&C\" mặc đồ Bunny Girl cho nhiệm vụ thâm nhập.\n\nKhông còn bộ đồ hầu gái quen thuộc, nhưng cô vẫn phấn khích như mọi ngày. Nghe nói nhờ được trải nghiệm mới ở nơi mới mà cô còn vui hơn thường ngày.",
+		"quote": "Hôm nay cũng chơi thật vui nào, chủ nhân!",
+		"hobby": "Tập kích",
+		"weaponName": "Surprise Party",
+		"weaponDesc": "Khẩu súng trường của Asuna.\nCái tên hơi quá phô trương cho nhiệm vụ thâm nhập, nhưng cô vẫn chẳng bận tâm.",
+		"gearName": "Lựu đạn đuôi thỏ",
+		"gearDesc": "Quả lựu đạn giống đuôi thỏ Asuna đeo khi mặc đồ Bunny Girl.\nPhủ lông mềm mại nên thoạt nhìn vô hại, nhưng sức công phá thì đáng gờm như mọi quả lựu đạn khác."
+	},
+	"natsu": {
+		"intro": "Học viện Tổng hợp Trinity, cây gây rối số một của Câu lạc bộ Đồ ngọt Sau giờ học, tự xưng là người lãng mạn.\n\nCô hay bất chợt nói những điều triết lý kỳ lạ và ví von mọi thứ với đồ ngọt. Lúc nào cũng nói chuyện trên trời rồi kéo mọi người theo, nhưng gốc rễ của điều đó là mong muốn thuần khiết \"được chia sẻ sự lãng mạn cùng mọi người\". Có điều định nghĩa \"lãng mạn\" ấy thay đổi liên tục, nên đứng ở phía kia mà nhìn thì vẫn cứ là \"bị quay như chong chóng\".",
+		"quote": "...Sensei đã bao giờ suy ngẫm thật sâu về bánh kem dâu chưa?",
+		"hobby": "Những điều lãng mạn, suy tưởng",
+		"weaponName": "Beyond the Rumination",
+		"weaponDesc": "Khẩu tiểu liên trong tay Natsu.\nVới một người thích suy ngẫm như cô, lấy khẩu súng này ra thường là \"biện pháp cuối cùng\"."
+	},
+	"mari": {
+		"intro": "Học viện Tổng hợp Trinity, cô gái mộ đạo và chân thành của Sisterhood.\n\nThoạt nhìn đã thấy dễ thương, nhưng chính vẻ điềm đạm và nụ cười dịu dàng luôn nở trên môi mới khiến vô số học sinh tìm tới tâm sự. Cô thấy mình vẫn còn non nớt, và luôn mong sớm trở thành một nữ tu tuyệt vời như các đàn chị.",
+		"hobby": "Cầu nguyện, suy ngẫm",
+		"weaponName": "Piety",
+		"weaponDesc": "Khẩu súng ngắn của Mari.\nCô luôn mang theo, nhưng hầu như không nghe ai nói đã thấy cô bắn thật.",
+		"gearName": "Hoa cài áo trắng tinh",
+		"gearDesc": "Đóa hoa cài áo của Mari, gửi gắm mong muốn không quên tấm lòng ban đầu, như bông hoa trắng không bao giờ tàn. Nhưng ở mặt sau thì...?"
+	},
+	"hatsune_miku": {
+		"intro": "Ca sĩ ảo luôn tươi vui và yêu ca hát.\n\nVốn là sự tồn tại điện tử không có cơ thể thật, nhưng nhờ công nghệ của Kivotos mà cô có được thân xác và đặt chân tới thế giới này. Là ca sĩ ảo có thể đưa tiếng hát vượt thời gian và không gian, ở Kivotos cô cũng có rất nhiều người hâm mộ thầm lặng, và cô đang vô cùng mong chờ buổi diễn sắp được tổ chức tại đây.",
+		"quote": "Hãy nghe mình hát nhé!",
+		"hobby": "Hát, nhảy",
+		"weaponName": "Pháo bắn áo thun biểu diễn",
+		"weaponDesc": "Khẩu đại bác khổng lồ Hatsune Miku dùng để phát áo thun và quà lưu niệm trong buổi diễn.\nBề mặt gắn đèn diode, phát ra ánh sáng tuyệt đẹp theo nhạc."
+	},
+	"ako": {
+		"intro": "Học viện Gehenna, quan hành chính của Ban Kỷ luật, như thư ký của trưởng ban Hina.\n\nThoạt nhìn có vẻ tử tế, hiền lành, nhưng với học sinh vi phạm nội quy thì cô chẳng hề nương tay. Lúc nào cũng ở bên trợ giúp trưởng ban Hina, nên học sinh Gehenna có khi gọi cô là \"thú cưng của Hina\", nhưng bản thân cô chẳng bận tâm.",
+		"quote": "Đã có em hợp tác thì không được phép sai sót đâu đấy?",
+		"hobby": "Trưởng ban Hina",
+		"weaponName": "Hot Shot",
+		"weaponDesc": "Khẩu súng ngắn Ako mang theo.\nĐây là vật quý được trao cho Ako khi cô ngồi vào ghế quan hành chính sau bao nỗ lực vắt kiệt sức. Cô luôn mang theo và giữ gìn rất cẩn thận."
+	},
+	"cherino_onsen": {
+		"intro": "Học viện Liên bang Red Winter, hội trưởng hội học sinh đang tha hồ tận hưởng Khu suối nước nóng số 227.\n\nBan đầu Cherino khó chịu vì khu suối nước nóng được dựng lên mà không xin phép mình, nên tới đây với ý định dẹp bỏ và thanh trừng. Nhưng vừa tới nơi đã bị nhóm Nodoka dỗ ngọt, cô quay ngoắt sang tận hưởng hết mình. Cô hài lòng với khu nghỉ và đồ ăn, song xem ra bản thân việc tắm suối nước nóng thì không thích lắm.",
+		"quote": "Hãy quỳ xuống trước \"Shukusei-kun số 1\"!",
+		"hobby": "Thanh trừng, ném tuyết",
+		"weaponName": "Chistka",
+		"weaponDesc": "Khẩu súng ngắn Cherino dùng những lúc như khi thanh trừng ai đó.\nHình như Tomoe đã cải tiến để nó không bị gỉ ở nơi nóng ẩm như khu suối nước nóng.",
+		"gearName": "Trợ lý nhà tắm",
+		"gearDesc": "Món quà lưu niệm mới của Học viện Liên bang Red Winter, làm bằng cách gắn râu cho những chú vịt cao su đặt mua số lượng lớn.\nCherino không ưa chú vịt này vì cho là đồ của trẻ nhỏ, vậy mà nghe nói lần nào đi tắm cũng nhất định mang theo."
+	},
+	"chinatsu_onsen": {
+		"intro": "Học viện Gehenna, phụ trách cứu hộ của Ban Kỷ luật, tình cờ ghé khu suối nước nóng của Red Winter vì nhiệm vụ.\n\nTừ đặt mua thuốc men mới tới đối phó Câu lạc bộ Khai thác Suối nước nóng của Gehenna, dù ở đâu thì vấn đề khiến cô đau đầu vẫn chất cao như núi. Dẫu vậy, có lẽ nhờ cảnh đẹp và bầu không khí thong thả nơi đây mà nét mặt cô dịu dàng hơn mọi khi.",
+		"quote": "...Hôm nay thôi, cứ thong thả một chút vậy",
+		"hobby": "Đọc sách triết học",
+		"weaponName": "Support Pointer",
+		"weaponDesc": "Khẩu súng ngắn Chinatsu hay dùng.\nNhỏ gọn, dễ mang theo nên rất hợp với nhiệm vụ thâm nhập những nơi như khu suối nước nóng."
+	},
+	"tomoe": {
+		"intro": "Học viện Liên bang Red Winter, trưởng phòng thư ký của Văn phòng Red Winter và là cận thần số một của Cherino.\n\nLà bậc thầy ăn nói, chuyện gì qua miệng cô nghe cũng có lý, cô định kỳ đi khắp nơi gieo lòng trung thành với hội trưởng Cherino. Cherino thì nghĩ \"Tomoe trung thành vì bị sức hút của mình cảm hóa\", nhưng sự thật là Tomoe chỉ đang cưng chiều Cherino một cách mù quáng.",
+		"hobby": "Diễn thuyết kích động",
+		"weaponName": "Vernost",
+		"weaponDesc": "Khẩu súng bắn tỉa của Tomoe.\nNó gắn ống ngắm phóng đại lớn, hễ là phần tử phản loạn nghi ngờ uy quyền của hội trưởng Cherino thì ở rất xa cũng bị phát hiện."
+	},
+	"nodoka_onsen": {
+		"intro": "Học viện Liên bang Red Winter, cô gái bị đình chỉ và chịu kỷ luật ở Lớp Đặc biệt số 227 trong khu trường cũ, rồi tình cờ trở thành bà chủ của \"Khu suối nước nóng số 227\".\n\nSuối nước nóng bỗng phun lên ở khu trường cũ khiến cô giàu lên trong chốc lát. Nhưng học sinh cá tính từ Red Winter và khắp nơi lần lượt kéo tới, rồi vì đủ loại lý do mà phá chuyện làm ăn của cô, nên nỗi khổ tâm của cô vẫn chẳng bao giờ dứt.",
+		"quote": "Em xin đón tiếp quý khách bằng cả tấm lòng!",
+		"hobby": "Ngắm sao",
+		"weaponName": "Sagittarius Knight",
+		"weaponDesc": "Khẩu tiểu liên Nodoka luôn mang theo.\nNghe nói chủ yếu dùng khi dẫn đường trên lối tối quanh khu suối nước nóng, nhưng cũng dùng để mời những vị khách phiền phức ra về."
+	},
+	"aru_newyear": {
+		"intro": "Học viện Gehenna, tự xưng là giám đốc của Benriya 68, đang đón năm mới.\n\nĐể cầu cho Benriya làm ăn phát đạt trong năm mới, cô quyết định bắt đầu từ hình thức: chi đậm làm tóc, thuê cả kimono, khí thế ngút trời ngay từ đầu năm. Bộ đồ khiến cô gồng hơn thường ngày và cũng phấn khích hơn. Cô cố giữ dáng đi ung dung, giọng nói thong thả để đóng vai một giám đốc khí chất (nhưng bên trong thì vẫn y như mọi khi).",
+		"quote": "Ra là vậy, đơn hàng đầu tiên của năm nay à? Cứ xem đi, em sẽ giải quyết thật đẹp mắt cho coi",
+		"hobby": "Học kinh doanh",
+		"weaponName": "Wine Red Admirer",
+		"weaponDesc": "Khẩu súng bắn tỉa kiểu cổ điển mà Aru luôn nâng niu.\nTheo lời cô, qua một năm mới nó càng thêm phong trần, và cũng giống như cô, ngày càng hard-boiled hơn... nghe đâu là vậy."
+	},
+	"mutsuki_newyear": {
+		"intro": "Học viện Gehenna, đội trưởng hành động kiêm đội trưởng xung kích của Benriya 68.\n\nĐón năm mới, cô thay trang phục mới để cùng nhóm Aru đi lễ đền (đi chơi). Vì là dịp năm mới nên ăn mặc rất chỉn chu, nhưng bên trong vẫn như cũ: bày trò nghịch, gây rắc rối rồi vừa cười vừa thưởng thức. Năm mới tới Aru vẫn hay gặp rắc rối, và cô vẫn ngồi ở hàng ghế đặc biệt ngay bên cạnh để xem. Chuyện đó là một nhẽ, cô tiểu quỷ thích gì làm nấy này cũng tận hưởng Tết theo cách của mình.",
+		"quote": "Hihi♪ Năm nay cũng chơi với nhau thật nhiều nha, Sensei!",
+		"hobby": "Sưu tầm bom",
+		"weaponName": "Trick or Trick",
+		"weaponDesc": "Khẩu súng máy Mutsuki lúc nào cũng mang theo.\nCô diện đồ đẹp đón năm mới, nhưng súng vẫn nằm sẵn trong túi. Theo lời Mutsuki, khi cần là lấy ra được ngay nên chẳng cản trở gì việc bày trò nghịch."
+	},
+	"serika_newyear": {
+		"intro": "Ủy ban Đối sách Abydos, thủ quỹ đáng tin cậy (?) trong trang phục vu nữ.\n\nMuốn giúp ích cho ủy ban dù chỉ một chút, trước giờ Serika vẫn chăm chỉ làm thêm nhiều việc cùng lúc. Năm mới, cô chọn công việc làm thêm là vu nữ. Cô không đặc biệt thích hay am hiểu về vu nữ, nhưng với tính cách đã nhận việc là làm tới nơi tới chốn, lần này cô lại dốc hết sức (hình như còn có chuyện hậu trường là càng giống vu nữ thì lương giờ càng tăng).",
+		"quote": "Cầu nguyện thôi mà, vì Sensei thì bao nhiêu em cũng...",
+		"hobby": "Tiết kiệm tiền, làm thêm",
+		"weaponName": "Sincerity",
+		"weaponDesc": "Khẩu súng trường Serika mang theo cả khi đi làm thêm.\nLàm vu nữ cũng không ngoại lệ, và hình như nó còn được dùng để dẹp yên những kẻ quậy phá mượn cớ năm mới mà làm phiền người khác."
+	},
+	"wakamo": {
+		"intro": "Vốn thuộc Học viện Liên hợp Hyakkiyako, sau khi bị đình chỉ học thì bị đưa vào Cục Cải huấn, rồi vượt ngục và là một trong \"Bảy Tù Nhân\".\n\nVì hành vi phá hoại quy mô lớn không phân biệt đối tượng, cô bị khiếp sợ với cái tên \"Cáo Tai Ương\". Động cơ và mục đích đều chìm trong bí ẩn. Khuôn mặt sau lớp mặt nạ là chủ đề của vô số lời đồn, nào là đáng sợ như quỷ, nào là xấu xí như ác ma, nhưng đời là thế, cái gì không biết thì thường trông đáng sợ.",
+		"quote": "A... cuối cùng cũng được gặp người rồi♡",
+		"hobby": "Phá hoại, cướp bóc",
+		"weaponName": "Tai ương đỏ thẫm",
+		"weaponDesc": "Khẩu súng trường Wakamo hay dùng.\nTrái với vẻ ngoài cổ điển, lúc nào nó cũng phảng phất mùi lửa và thuốc súng. Dạo này nó thường được nhắm vào những \"kẻ ngáng đường\" quanh Sensei.",
+		"gearName": "Mặt nạ cáo giấu bí mật",
+		"gearDesc": "Chiếc mặt nạ cáo Wakamo thường đeo. Đây là món cô rất thích, vốn dùng để che giấu thân phận cho khỏi dính vào chuyện thừa thãi, nhưng giờ bí mật giấu sau mặt nạ không chỉ có thế. Nó cũng là món đồ thời trang lý tưởng để giấu tấm chân tình thiếu nữ đang trào dâng."
+	},
+	"fubuki": {
+		"intro": "Trường Cảnh sát Valkyrie, cô học sinh lười biếng của Cục An toàn Sinh hoạt.\n\nVì mơ cuộc sống thong thả của công chức mà cô vào Trường Cảnh sát Valkyrie. Dù Cục An toàn Sinh hoạt có nhận được khiếu nại gì, cô cũng xử lý bằng thái độ hời hợt nhất quán, và tận hưởng đời sống ngồi chơi xơi nước không bị tiền tài danh vọng chi phối. Điều cô thích nhất là vừa ăn donut vừa nghe radio.",
+		"hobby": "Giải ô chữ, nghe đài",
+		"weaponName": "Súng trường chế thức Valkyrie số 14",
+		"weaponDesc": "Khẩu súng trường tiêu chuẩn Fubuki được Trường Cảnh sát Valkyrie cấp.\nNó có uy lực cao rất riêng, nhưng vì Fubuki hay lơ là bảo quản nên không phát huy được đúng tính năng."
+	},
+	"sena": {
+		"intro": "Học viện Gehenna, trưởng Câu lạc bộ Y học Cấp cứu.\n\nGiữa những vụ việc và tai nạn xảy ra mỗi ngày ở Gehenna, dù tình hình thế nào cô cũng không than phiền, lúc nào cũng mặt lạnh tanh mà chở người bị thương. Cô đã cứu rất nhiều người, nhưng vì tật gọi nhầm người bị thương là \"thi thể\" và cách xử lý mạnh tay nên bị một số học sinh giữ khoảng cách.",
+		"quote": "Xác chết... à không, người bị thương ở đâu ạ?",
+		"hobby": "Trực chờ, sắp xếp thuốc men",
+		"weaponName": "Bộ đột nhập cấp cứu",
+		"weaponDesc": "Khẩu súng phóng lựu nòng ngắn của Sena.\nDụng cụ để dọn nhanh chướng ngại vật khi đi cấp cứu. Chướng ngại vật bao gồm cả những người cản trở công việc."
+	},
+	"chihiro": {
+		"intro": "Trường Khoa học Millennium, phó trưởng nhóm hacker \"Veritas\".\n\nHacker có năng lực lập trình xuất chúng, đồng thời là người biết lẽ thường, luôn cố không lạm dụng năng lực ấy. Giữa Veritas toàn những kẻ nghịch ngợm, cô là lương tâm của nhóm, ngày ngày hăng say giảng giải về \"đạo đức hacker đúng đắn\", nhưng khi cần cũng sẵn sàng đích thân thâm nhập hiện trường.",
+		"quote": "...Phát hiện một lỗ hổng bảo mật mới",
+		"hobby": "Mua đồ điện tử",
+		"weaponName": "Backdoor",
+		"weaponDesc": "Khẩu súng trường của Chihiro.\nTheo lời cô, đây là cách nhanh nhất để lấy được mật khẩu đã mã hóa."
+	},
+	"mimori": {
+		"intro": "Học viện Liên hợp Hyakkiyako, phó trưởng dịu dàng của Câu lạc bộ Tu hành.\n\nNhờ nụ cười tươi tắn và cử chỉ ôn hòa, cô rất được mọi người tin mến. Chịu ảnh hưởng của truyện tranh thiếu nữ đọc hồi nhỏ, cô ôm giấc mơ trở thành \"người con gái Nhật truyền thống\" rồi vào Câu lạc bộ Tu hành. Cùng Tsubaki, bạn thuở nhỏ và cũng là trưởng câu lạc bộ, cô ngày ngày tu luyện nấu ăn, dọn dẹp và nhiều việc khác.",
+		"quote": "Em vẫn còn non nớt lắm, nhưng...\nxin cho phép em trình bày thành quả tu luyện",
+		"hobby": "Truyện tranh thiếu nữ, việc nhà",
+		"weaponName": "Quyết tâm mềm mại",
+		"weaponDesc": "Khẩu súng ngắn tự động Mimori thường mang theo.\nCô mua nó khi lần đầu mơ trở thành một quý cô tuyệt vời, và ngày nào cũng chăm chút cẩn thận.",
+		"gearName": "Tạp dề màu anh đào chứa đầy ước mơ",
+		"gearDesc": "Chiếc tạp dề màu hoa anh đào của Mimori. Lúc dọn dẹp hay lúc nấu nướng, nó là người bạn trong mọi việc nhà."
+	},
+	"ui": {
+		"intro": "Học viện Tổng hợp Trinity, ủy viên trưởng Ủy ban Thư viện.\n\nCô gái yêu sách tha thiết, và không rõ cái nào có trước, cô cũng khá ghét người. Trong các loại sách, cô đặc biệt mê sách cổ, ngày ngày ở lì trong nơi gọi là \"Cổ thư quán\" để giải mã và quản lý sách. Trí tò mò cùng kiến thức và kỹ thuật về sách cổ của cô thuộc hàng thượng thừa, tới mức mọi người gọi cô bằng biệt danh \"ma thuật sư của Cổ thư quán\".",
+		"quote": "À, ờm, xin giữ im lặng một chút...",
+		"hobby": "Đọc sách, quản lý sách, nghiên cứu sách cổ",
+		"weaponName": "Volume Suppressor",
+		"weaponDesc": "Khẩu súng bắn tỉa Ui dùng những lúc xung quanh ồn ào quá mức.\nĐúng như tên gọi, nó có thể khiến đối tượng im lặng."
+	},
+	"hinata": {
+		"intro": "Học viện Tổng hợp Trinity, cô gái nghiêm túc và hết mình của Sisterhood.\n\nTrong Sisterhood, cô phụ trách quản lý đồ vật ở thánh đường và ngày nào cũng làm việc tận tâm. Tuy vậy cô hơi hậu đậu, sai hoài nên hay mất tự tin. Chiếc túi lớn cô luôn mang theo chứa đủ thứ, trong đó có cả súng phóng lựu, vậy mà cô xách nhẹ như không.",
+		"quote": "Có việc gì em giúp được không ạ?",
+		"hobby": "Cầu nguyện, sắp xếp gọn gàng",
+		"weaponName": "Blessing",
+		"weaponDesc": "Khẩu súng ngắn Hinata luôn mang bên mình.\nLúc bình thường, nó được dùng để giúp người gặp khó khăn, chẳng hạn mở những cánh cửa bị mất chìa.",
+		"gearName": "Sổ quản lý vật phẩm",
+		"gearDesc": "Sổ quản lý vật dụng của Đại thánh đường Trinity do chính Hinata làm.\nTrong đó ghi cẩn thận mọi vật dụng của thánh đường được cất ở đâu, số lượng bao nhiêu. Vì thứ gì cần thì hầu như Hinata đều tự tìm giúp, nên người ngoài thường không biết có cuốn sổ này."
+	},
+	"marina": {
+		"intro": "Học viện Liên bang Red Winter, trưởng ban bảo an giữ gìn trật tự.\n\nAi vi phạm nội quy là bị cô trừng phạt thẳng tay không cần hỏi, nên nổi tiếng là kẻ máu lạnh... người ta nói vậy, nhưng thật ra cô chỉ là kiểu người đã tin là làm tới cùng, chắc chắn thực hiện mệnh lệnh của hội trưởng Cherino. Cô thích từ \"xung phong\", chuyện gì cũng xung phong. Hễ Red Winter có vấn đề là cô lao ra đầu tiên, có thể gọi là tận tụy, nhưng xung phong xong thì cũng hay lạc đường.",
+		"quote": "Ta không chạy, cũng không trốn!",
+		"hobby": "Đi dạo, xung phong",
+		"weaponName": "Balalaika",
+		"weaponDesc": "Khẩu tiểu liên gắn băng đạn trống Marina hay dùng.\nTốc độ bắn đáng kinh ngạc của nó trút xuống không thương tiếc những kẻ nghi ngờ uy quyền của Red Winter."
+	},
+	"miyako": {
+		"intro": "Học viện Đặc biệt SRT, tiểu đội trưởng Tiểu đội RABBIT.\n\nNgưỡng mộ chiến công của các đàn chị nên cô vào SRT, nhưng rồi học viện đột ngột đóng cửa. Hiện cô sống cùng các đội viên ở công viên. Ít thay đổi nét mặt, ít để lộ cảm xúc nên cô hay bị nghĩ là khó gần, nhưng trong lòng cô luôn lo cho đồng đội, một người rất dịu dàng. Mật danh \"RABBIT 1\".",
+		"quote": "RABBIT 1 đây, từ giờ bắt đầu tác chiến",
+		"hobby": "Xem video động vật",
+		"weaponName": "Tiểu liên RABBIT kiểu 31",
+		"weaponDesc": "Khẩu tiểu liên tiêu chuẩn Miyako được Học viện Đặc biệt SRT cấp.\nĐây là khẩu súng có độ tin cậy cao, dù trong tình cảnh khắc nghiệt nhất vẫn đẩy lùi địch hiệu quả.",
+		"gearName": "Bảng tên cũ nát",
+		"gearDesc": "Bảng tên sờn rách Miyako dùng hồi còn là học viên. Thoạt nhìn chỉ như mảnh vải vụn, nhưng với Miyako, nó quý giá vì chất chứa giấc mơ ngày trước."
+	},
+	"saki": {
+		"intro": "Học viện Đặc biệt SRT, người đi đầu của Tiểu đội RABBIT.\n\nMuốn sống theo khuôn phép nghiêm ngặt nên cô vào SRT, nhưng rồi học viện đột ngột đóng cửa. Hiện cô sống cùng các đội viên ở công viên. Cô luôn mang theo giáo trình chiến thuật của SRT và coi trọng việc hành động đúng nguyên tắc. Sở thích hái rau rừng, nhặt đồ phế thải của cô rất có ích cho cuộc sống thiếu thốn ở công viên lúc này. Mật danh \"RABBIT 2\".",
+		"quote": "RABBIT 2 đây, tín hiệu tốt",
+		"hobby": "Bảo dưỡng súng, hái lượm cây cỏ",
+		"weaponName": "Súng máy RABBIT kiểu 26",
+		"weaponDesc": "Khẩu súng máy tiêu chuẩn Saki được Học viện Đặc biệt SRT cấp.\nNhược điểm là khó bảo dưỡng do cấu tạo, nhưng ngược lại, chỉ cần bảo dưỡng đàng hoàng thì hỏa lực cực mạnh.",
+		"gearName": "Giáo trình cơ bản SRT",
+		"gearDesc": "Giáo trình tiêu chuẩn của Học viện Đặc biệt SRT mà Saki luôn mang theo. Vết sờn trên sách là huân chương cho nhiệt huyết và tinh thần ham học của cô."
+	},
+	"miyu": {
+		"intro": "Học viện Đặc biệt SRT, xạ thủ bắn tỉa của Tiểu đội RABBIT.\n\nĐược nhìn trúng tài bắn tỉa nên cô vào SRT, nhưng rồi học viện đột ngột đóng cửa. Hiện cô sống cùng các đội viên ở công viên. Cô có sự hiện diện mờ nhạt, điều đó có ích cho nhiệm vụ bắn tỉa, nhưng không chỉ kẻ địch mà nhiều khi cả đồng đội cũng quên mất cô. Mật danh \"RABBIT 4\".",
+		"quote": "R-RABBIT 4 đây...\nỪm, vừa rồi có ai gọi em không ạ?",
+		"hobby": "Nghĩ ngợi tiêu cực, trốn tránh hiện thực, tìm sỏi",
+		"weaponName": "Súng trường RABBIT kiểu 39",
+		"weaponDesc": "Khẩu súng bắn tỉa tiêu chuẩn Miyu được Học viện Đặc biệt SRT cấp.\nĐược gia công tinh xảo nên có độ chính xác đáng kinh ngạc.",
+		"gearName": "Chiếc bình thỏ buồn",
+		"gearDesc": "Chiếc bình nước cỡ nhỏ Miyu lúc nào cũng mang theo. Nó được cất cẩn thận trong chiếc túi vẽ hình thỏ mặt buồn."
+	},
+	"kaede": {
+		"intro": "Học viện Liên hợp Hyakkiyako, thành viên tràn đầy năng lượng của Câu lạc bộ Tu hành.\n\nVốn là đứa trẻ nghịch ngợm sống ở vùng khá quê của Hyakkiyako, tình cờ gặp Tsubaki và Mimori, cô nghĩ \"mình muốn trở thành quý cô tuyệt vời như vậy!\" và vào Câu lạc bộ Tu hành. Cô ngày ngày rèn giũa để tới gần lý tưởng, nhưng không hiểu sao phần lớn việc tu luyện lại dẫn tới rắc rối.",
+		"quote": "Để trở thành một quý cô tuyệt vời!\nNào Sensei, hôm nay cũng hăng hái lên!",
+		"hobby": "Nghịch phá (đang cố nhịn hết mức), bắt bọ hung",
+		"weaponName": "Funny Fireworks",
+		"weaponDesc": "Khẩu súng ngắn Kaede lúc nào cũng mang theo.\nThật ra nó là súng bắn pháo hiệu, dùng khi phát hiện học sinh đang gây chuyện, hoặc khi tìm được thẻ Mushi Queen hiếm.",
+		"gearName": "Bọc thẻ bài Nữ hoàng Côn trùng",
+		"gearDesc": "Bọc thẻ làm để thẻ bài không bị hư. Đây là loại thường của bọc thẻ Mushi Queen đầu tiên Kaede mua. Nghe nói ở nhiều giải đấu chính thức, không dùng bọc thẻ thì không được dự."
+	},
+	"iroha": {
+		"intro": "Học viện Gehenna, một trong các nghị viên của \"Vạn Ma Điện\".\n\nCô vốn ngại phiền phức, nhưng những ngày ở Gehenna toàn rắc rối, và hội học sinh \"Vạn Ma Điện\" (chính xác là Makoto) dĩ nhiên không để cô yên. Miệng nói đành chịu, phiền quá, nhưng cô vẫn đều đều xử lý vô số vấn đề và công việc như một quản lý cấp trung. Được Ibuki, linh vật của Vạn Ma Điện, chữa lành tâm hồn, hôm nay cô vẫn vừa thở dài vừa làm việc.",
+		"quote": "...Cần tới em à?\nThiệt tình, đành chịu vậy",
+		"hobby": "Đọc sách, trốn việc",
+		"weaponName": "Súng lục chế thức Vạn Ma Điện",
+		"weaponDesc": "Khẩu súng ngắn Iroha mang theo.\nLà chỉ huy xe tăng của Vạn Ma Điện nên cô ít có dịp dùng, lúc nào cũng than cỡ này mà mang đi vẫn phiền. Dù vậy, ngày nào nó cũng được bảo dưỡng sạch đẹp, rất ra dáng Iroha.",
+		"gearName": "Cuốn sách bỏ túi bình thường",
+		"gearDesc": "Cuốn sách bỏ túi hết sức bình thường.\n\nKhông phải bản in đầu hay bản sưu tầm, chỉ là loại phổ thông. Từ một ngày nọ, nó bắt đầu thoang thoảng mùi cà phê."
+	},
+	"michiru": {
+		"intro": "Học viện Liên hợp Hyakkiyako, trưởng Câu lạc bộ Nghiên cứu Nhẫn thuật, lúc nào cũng tràn trề thứ tự tin vô căn cứ.\n\nLà con nghiện ninja từ phim, hoạt hình tới đồ lưu niệm, cô lập ra Câu lạc bộ Nghiên cứu Nhẫn thuật rồi mở kênh video \"Thiếu nữ nhẫn pháp thiếp Michirucchi\" để đăng bài. Để cả Kivotos biết ninja tuyệt vời thế nào, hôm nay cô vẫn cùng các thành viên chạy khắp nơi.",
+		"hobby": "Nghĩ ra nhẫn thuật mới, làm video",
+		"weaponName": "Shotgun Overflow Michiru lưu",
+		"weaponDesc": "Khẩu shotgun Michiru hay dùng.\nĐể dùng cho nhẫn thuật tự chế, nó được cải tiến nhiều chỗ và gắn thêm linh kiện để bắn được loại đạn đặc biệt. Có vẻ như vậy lại khó dùng hơn, nhưng theo lời Michiru thì \"Thế mới có cái hay chứ!\".",
+		"gearName": "Cuộn băng video quý giá",
+		"gearDesc": "Cuộn băng video cũ kỹ.\nNghe nói trong đó lưu lại đoạn phim đã đưa Michiru tới con đường ninja..."
+	},
+	"tsukuyo": {
+		"intro": "Học viện Liên hợp Hyakkiyako, thành viên Câu lạc bộ Nghiên cứu Nhẫn thuật.\n\nVì lớn nhanh từ nhỏ nên cô hay bị trêu chọc về vóc dáng, thành ra có tính rụt rè như bây giờ. Cô nhát gan, ngại nói chuyện với người khác, nhưng một khi đã quyết thì có đủ can đảm lao vào bất cứ tình huống nào. Cô chưa rành về ninja lắm, nhưng cùng Michiru và Izuna mà cô kính trọng, hiện cô đang vui vẻ tham gia hoạt động của câu lạc bộ.",
+		"quote": "Em chỉ được cái to xác thôi, nhưng...\nem sẽ cố hết sức để giúp ích cho Sensei...!",
+		"hobby": "Thuật thế thân, nín thở ẩn mình",
+		"weaponName": "Tiểu liên Tsukuyo lưu",
+		"weaponDesc": "Khẩu tiểu liên Tsukuyo rất quý.\nVì Tsukuyo không giỏi dùng súng nên Michiru và Izuna đã trang trí và cải tiến cho khẩu này. Với cô, nó không gì thay thế được, và vào những lúc quan trọng, cô lại nắm nòng súng dịu dàng hơn nữa."
+	},
+	"misaki": {
+		"intro": "Phân hiệu Arius, cô gái ít nói, có vẻ lạnh nhạt của Arius Squad.\n\nCô chẳng mấy quan tâm tới người khác hay chính mình, đôi khi có những hành động như buông xuôi tất cả. Cổ tay và cổ cô quấn băng dày, như để che giấu điều gì.",
+		"quote": "Sự hư vô này không có lời giải nào cả.\nDù vậy...",
+		"hobby": "Ở một mình",
+		"weaponName": "Saint Predator",
+		"weaponDesc": "Khẩu súng phóng rocket của Misaki.\nSau khi bắn, lên tới một độ cao nhất định, nó tung ra nhiều quả bom con và gây nổ trên diện rộng.",
+		"gearName": "Tượng gỗ",
+		"gearDesc": "Bức tượng gỗ vụng về Saori dùng dao khắc cho hồi còn nhỏ. Nó cũ tới mức chính Saori cũng đã quên hẳn."
+	},
+	"hiyori": {
+		"intro": "Phân hiệu Arius, cô gái nhút nhát, u sầu của Arius Squad.\n\nTự ti và luôn nghĩ tiêu cực, cô thường xuyên nói những lời tự hạ thấp mình. Thỉnh thoảng người ta thấy cô vác hành lý nặng trịch, lẽo đẽo theo sau mọi người một quãng.",
+		"quote": "H-hôm nay may mắn thật.\nEhehe...",
+		"hobby": "Sưu tầm tạp chí",
+		"weaponName": "Identity",
+		"weaponDesc": "Khẩu súng bắn tỉa của Hiyori.\nViên đạn 20 mm bay chính xác về phía địch khẳng định sự hiện diện mạnh mẽ ngay giữa chiến trường mưa đạn."
+	},
+	"atsuko": {
+		"intro": "Phân hiệu Arius, cô gái luôn đeo mặt nạ phòng độc không ai thấy được nét mặt, có phần thần bí của Arius Squad.\n\nCô không cố tình giấu mặt, nhưng trừ lúc ăn và ngủ thì hầu như lúc nào cũng đeo mặt nạ. Saori, thủ lĩnh của đội, gọi cô là \"công chúa\", song bản thân cô không muốn nói nhiều, một người đầy bí ẩn.",
+		"quote": "Ước gì ở đây cũng có thật nhiều hoa nở",
+		"hobby": "Chăm sóc hoa",
+		"weaponName": "Scorpius",
+		"weaponDesc": "Khẩu tiểu liên của Atsuko.\nNòng ngắn nhưng hỏa lực dữ dội, đặc biệt hợp với cận chiến."
+	},
+	"wakamo_swimsuit": {
+		"intro": "Vốn thuộc Học viện Liên hợp Hyakkiyako, một trong \"Bảy Tù Nhân\", cô gái nở rộ quyến rũ hơn khi mùa hè tới.\n\nCô mặc đồ bơi ra biển chỉ để cho Sensei thấy. Cô có thể mỉm cười cũng chỉ vì đã gặp được Sensei. Dưới cái nắng hè gay gắt tới đâu, cô vẫn tấn công Sensei bằng những màn tiếp cận nồng nhiệt không kém. Vẫn là cô gái dốc toàn lực cho tình yêu hơn bất cứ ai, phiên bản mùa hè.",
+		"quote": "Hihihi... Dáng vẻ này của Wakamo,\nxin đừng bỏ lỡ dù chỉ một khoảnh khắc nhé.\nNgười thương của em♡",
+		"hobby": "Phá hoại, cướp bóc",
+		"weaponName": "Tai ương đỏ thẫm",
+		"weaponDesc": "Khẩu súng trường Wakamo hay dùng.\nGiống như tâm trạng rộn ràng của Wakamo khi hè về, họng súng của nó phun những tia lửa đỏ rực nóng như thiêu về phía mọi kẻ ngáng đường.",
+		"gearName": "Dù che nắng họa tiết hoa lộng lẫy",
+		"gearDesc": "Chiếc dù che nắng rực rỡ Wakamo hay dùng.\nTình cảm dành cho Sensei là mãi mãi, tấm lòng trong sáng ấy của Wakamo được gửi vào đây."
+	},
+	"nonomi_swimsuit": {
+		"intro": "Trường Trung học Abydos, thành viên Ủy ban Đối sách Abydos vô cùng vui vẻ khi tới được biển mùa hè.\n\nNgay cả ở nơi nghỉ mát, sự dịu dàng luôn quan tâm tới mọi người của cô vẫn không đổi. Bên lề một chút, vì quá mong chuyến đi này mà cô mua nhiều đồ hơn hẳn mọi khi.",
+		"quote": "Đã hè thì phải cùng nhau đi biển chứ nhỉ☆",
+		"hobby": "Mua sắm",
+		"weaponName": "Little Machine Gun V",
+		"weaponDesc": "Khẩu súng máy bảo vệ Nonomi cả giữa mùa hè.\nNhững viên đạn sảng khoái tuôn ra thổi bay luôn cái nóng."
+	},
+	"ayane_swimsuit": {
+		"intro": "Trường Trung học Abydos, thư ký của Ủy ban Đối sách Abydos tới biển mùa hè.\n\nCô định những lúc thế này sẽ quên chuyện thường ngày mà chơi thỏa thích... nhưng xem ra tính nghiêm túc bẩm sinh vẫn khó bỏ.",
+		"hobby": "Ghi sổ chi tiêu, sưu tầm đồ cổ",
+		"weaponName": "Common Sense",
+		"weaponDesc": "Khẩu súng mà Ayane chỉ mong không phải dùng tới.\nNhưng lần nào mong muốn ấy cũng tan vỡ theo cách không ngờ."
+	},
+	"hoshino_swimsuit": {
+		"intro": "Trường Trung học Abydos, hội trưởng Ủy ban Đối sách tới đảo hoang để tìm một mùa hè thong thả.\n\nTrái với thái độ ngại phiền phức, cô chuẩn bị đồ đạc chu đáo tới bất ngờ. Có điều chính cô hình như không nhận ra mình đang tích cực hơn thường ngày một chút.",
+		"quote": "Lại đây nè Sensei~\nMát lắm đó?",
+		"hobby": "Ngủ trưa, nằm lăn lóc",
+		"weaponName": "Eye of Horus",
+		"weaponDesc": "Khẩu shotgun của Hoshino được bảo dưỡng lại cho biển mùa hè.\nNó được chăm sóc để dùng vào nhiều việc, như mở lối mòn trong rừng hay bắt côn trùng."
+	},
+	"shizuko_swimsuit": {
+		"intro": "Học viện Liên hợp Hyakkiyako, trưởng Ban Tổ chức Lễ hội tràn đầy tham vọng cả trong mùa hè.\n\nĐể đưa Bách Dạ Đường thành chuỗi nhượng quyền số một Kivotos, hôm nay cô vẫn cháy hết mình. Trở ngại nào cũng không thành vấn đề khi có Cú đấm Thần tượng. Thứ gì với tới được là nắm lấy hết, cô gái mùa hè này vô địch.",
+		"hobby": "Tiếp khách thật dễ thương, cú đấm của cô chủ quán",
+		"weaponName": "Kẹo bông anh đào",
+		"weaponDesc": "Khẩu shotgun lên đạn bằng tay bơm Shizuko dùng cả ở biển mùa hè.\nMùi anmitsu ngọt ngào vẫn thoang thoảng như cũ."
+	},
+	"izuna_swimsuit": {
+		"intro": "Học viện Liên hợp Hyakkiyako, cô gái của Câu lạc bộ Nghiên cứu Nhẫn thuật ra biển để tu luyện.\n\nIzuna vốn đã đầy sức sống, lần này có lẽ nhờ năng lượng mùa hè mà tiếp đón ta với 200% tinh thần. Để trở thành ninja hợp với mùa hè hơn nữa, hôm nay Izuna lại cùng chủ công tận hưởng trọn vẹn mùa hè mang tên tu luyện.",
+		"quote": "Mùa hè này cũng vậy! Izuna bất tài\nxin dốc sức tu luyện cùng chủ công!",
+		"hobby": "Học nhẫn thuật, hộ vệ chủ công",
+		"weaponName": "Siêu nhẫn cụ Izuna lưu",
+		"weaponDesc": "Khẩu tiểu liên Izuna hay dùng.\nĐúng là dụng cụ ninja tối tân nên chống nước cũng hoàn hảo! Nghĩa là dùng được cả dưới biển. Nhẫn cụ dành cho chủ công thì không có kẽ hở."
+	},
+	"chise_swimsuit": {
+		"intro": "Học viện Liên hợp Hyakkiyako, cô gái mơ màng của Câu lạc bộ Âm dương, dưới nắng hè vẫn thẫn thờ như cũ.\n\nCó lẽ vì thay đồ bơi mà sức mạnh thần tượng (?) tăng lên, nghe nói tiếng hò reo của người hâm mộ dõi theo cô nóng không thua gì nắng hè. Nhưng bản thân cô chẳng hề để ý. Hôm nay Chise lại cùng Sensei đi tìm những điều lấp lánh và tận hưởng một mùa hè trọn vẹn.",
+		"quote": "Biển có thật nhiều thứ kỳ lạ ha~",
+		"hobby": "Thơ haiku",
+		"weaponName": "Lựu pháo kiểu 5-7-5",
+		"weaponDesc": "Khẩu súng phóng lựu quý giá của Chise.\nLần này theo ý tưởng của Sensei, cô khắc lên đạn những bài haiku về mùa hè do mình viết. Đây là món quý chỉ Chise mới có, không bán ngoài thị trường.",
+		"gearName": "Chiếc túi nhỏ đầy báu vật",
+		"gearDesc": "Chiếc túi thiết kế dễ thương Chise mang theo khi ra biển chơi. Bên ngoài có bảng tên do Kaho gắn vì lo Chise bỏ quên. Chise đã cất vào túi vô số kỷ niệm tìm được bên bờ biển. Có thứ lỡ quên không cho vào, nhưng kỷ niệm ấy thì mãi không phai."
+	},
+	"saori": {
+		"intro": "Phân hiệu Arius, thủ lĩnh của Arius Squad, đội đặc nhiệm tinh nhuệ của trường.\n\nTrong cô cùng tồn tại sự lạnh lùng không từ thủ đoạn vì mục đích và những lúc cảm xúc bùng nổ dữ dội. Về chiến thuật du kích cô là chuyên gia không ai theo kịp, nhưng trong đời thường đôi khi lại ngơ ngác trước chuyện đời. Nghe nói sức chiến đấu của Arius Squad là thành quả từ việc cô huấn luyện.",
+		"quote": "Vẫn còn lạc lối giữa đường...\nDù vậy, một ngày nào đó...",
+		"hobby": "Không có",
+		"weaponName": "Súng trường tấn công của Arius",
+		"weaponDesc": "Khẩu súng trường của Saori.\nSaori tự tùy chỉnh để đạt hiệu suất tối đa. Một khi đã bắt được con mồi, cô tuyệt đối không để mục tiêu thoát cho tới khi hạ gục.",
+		"gearName": "Khẩu trang của Saori",
+		"gearDesc": "Chiếc khẩu trang Saori lúc nào cũng đeo. Nó đã cũ, cho thấy tình cảm của chủ nhân với món đồ cùng mình trải qua nhiều trận chiến."
+	},
+	"moe": {
+		"intro": "Học viện Đặc biệt SRT, điều phối viên của Tiểu đội RABBIT. Mật danh \"RABBIT 3\".\n\nVì mê những vũ khí hỏa lực khủng của SRT mà cô vào trường, nhưng rồi học viện đột ngột đóng cửa, hiện cô sống ngoài trời ở công viên cùng các đội viên. Cô có sở thích kỳ lạ là vui sướng khi cho nổ hay phá hỏng thứ gì đó, song tay nghề điều phối thì không thể chê. Cô nghiện đồ ngọt nặng, lúc nào cũng ngậm kẹo que.",
+		"quote": "RABBIT 3 đây. Cho nổ chỗ nào tiếp theo?",
+		"hobby": "Pháo hoa bắn lên trời",
+		"weaponName": "Súng lục RABBIT kiểu 224",
+		"weaponDesc": "Khẩu súng ngắn tiêu chuẩn Moe được Học viện Đặc biệt SRT cấp.\nDù là súng ngắn nhưng bắn liên thanh rất nhanh, có thể bắn sạch băng đạn trong nháy mắt.",
+		"gearName": "Tay cầm mìn Claymore",
+		"gearDesc": "Dụng cụ bóp tay làm từ công tắc kích nổ mìn Claymore mà Moe hay dùng. Ngòi nổ đã tháo nên không phát nổ được, nhưng nghe nói lực của lò xo dày cũng mang tính hủy diệt như bom."
+	},
+	"kazusa": {
+		"intro": "Học viện Tổng hợp Trinity, thành viên trầm lặng, thong thả của Câu lạc bộ Đồ ngọt Sau giờ học.\n\nCô ít khi thể hiện bản thân nên thường lặng lẽ đi theo các thành viên khác. Lúc nào cũng khổ vì bị cuốn vào những trò kỳ quặc của mọi người, nhưng cô cũng trân trọng cả những điều đó.",
+		"quote": "A, Sensei.\nGặp nhau ở chỗ này, tình cờ ghê",
+		"hobby": "Ăn đồ ngọt \"một cách bình thường\"",
+		"weaponName": "Mabinogion",
+		"weaponDesc": "Khẩu súng máy đã ở bên Kazusa từ lâu.\nHỏi về nguồn gốc cái tên, cô sẽ nhăn mặt."
+	},
+	"kokona": {
+		"intro": "Trường Trung học Shanhaijing, học sinh năm nhất làm người dạy ở ban hỗ trợ giáo dục \"Mai Hoa Viên\".\n\nĐúng ra ở tuổi này cô còn học tiểu học, nhưng năng lực học tập xuất sắc được công nhận nên có cả quyền hạn của người dạy. Các bé trong vườn thân mật gọi cô là \"bé Kokona\", song Kokona không vui với cách gọi đó lắm.",
+		"quote": "Em là Kokona của ban hỗ trợ giáo dục \"Mai Hoa Viên\"!\nK-không phải! Trông vậy thôi chứ em là người dạy đàng hoàng đó!?",
+		"hobby": "Đọc truyện tranh thiếu nhi",
+		"weaponName": "Khí chất quý cô",
+		"weaponDesc": "Khẩu súng trường hữu ích cả khi giữ phẩm giá của một quý cô lẫn khi làm tròn trách nhiệm của người dạy."
+	},
+	"utaha_cheerleader": {
+		"intro": "Trường Khoa học Millennium, trưởng Câu lạc bộ Kỹ sư khoác trang phục đội trưởng đội cổ vũ nhân đại hội thể thao.\n\nPhải nhận việc cổ vũ khá gấp, nhưng đúng chất một Meister luôn làm hết sức, nhiệt huyết của cô cháy hơn bất kỳ đội cổ vũ nào. Có điều cháy quá nên đôi khi quên mất mục đích ban đầu...",
+		"quote": "Gửi vào đây nhiệt huyết bùng cháy!",
+		"hobby": "Phát minh và sửa chữa đủ thứ",
+		"weaponName": "Meister Zero",
+		"weaponDesc": "Khẩu tiểu liên thiết kế đơn giản của Utaha.\nLúc cổ vũ, cô cất nó bên trong Rai-chan để khỏi vướng."
+	},
+	"noa": {
+		"intro": "Trường Khoa học Millennium, thư ký của hội học sinh \"Seminar\".\n\nCông việc chính của cô là ghi lại quyết định và nội dung họp của Seminar, ngoài ra còn kiêm luôn việc thẩm định và đăng ký bằng sáng chế cho sản phẩm do học sinh Millennium phát triển. Trí nhớ của cô cực tốt, nghe nói chỉ cần thấy hay nghe một lần là nhớ gần như hoàn hảo.",
+		"quote": "Cùng em lên đường tới thế giới\ncủa logic và lý trí chứ ạ?",
+		"hobby": "Đọc sách, đọc thuộc lòng",
+		"weaponName": "Phán quyết của thư ký",
+		"weaponDesc": "Khẩu súng ngắn kèm bộ chuyển đổi của Noa.\nKéo báng ra là bắn liên thanh được như tiểu liên."
+	},
+	"hibiki_cheerleader": {
+		"intro": "Trường Khoa học Millennium, thành viên Câu lạc bộ Kỹ sư khoác trang phục hoạt náo viên nhân đại hội thể thao.\n\nVận dụng tay nghề may vá rèn được từ sở thích cosplay, cô làm trang phục cho các thành viên Câu lạc bộ Kỹ sư. Bộ đồ hoạt náo viên này sửa lại từ bộ làm hồi trước, nên cô có vẻ hơi để ý độ dài của váy.",
+		"hobby": "Mua sắm, hóa trang",
+		"weaponName": "Fancy Light",
+		"weaponDesc": "Khẩu súng cối Hibiki hay dùng.\nLúc cổ vũ, cô cất nó trong túi đựng gậy golf để dễ mang theo."
+	},
+	"akane_bunnygirl": {
+		"intro": "Trường Khoa học Millennium, đặc vụ \"C&C\" thay đồ Bunny Girl cho nhiệm vụ thâm nhập.\n\nNgay trong môi trường không quen, cô vẫn xung phong chuẩn bị đồ thỏ, cho nổ C4 để dọn chướng ngại vật, và bình tĩnh thực hiện chiến dịch như mọi khi. Có lẽ hơi háo hức vì trang phục khác ngày thường, thỉnh thoảng lại thấy vẻ hớn hở lộ ra trên mặt cô.",
+		"quote": "Hầu gái của chủ nhân...\nÀ không, lúc này nên gọi là\nthỏ của chủ nhân nhỉ",
+		"hobby": "Dọn dẹp",
+		"weaponName": "Silent Solution",
+		"weaponDesc": "Khẩu súng ngắn Akane luôn mang theo.\nKhông gì hợp với nhiệm vụ thâm nhập hơn nó."
+	},
+	"yuuka_track": {
+		"intro": "Trường Khoa học Millennium, thủ quỹ của Seminar thay đồ thể dục để tham gia Đại hội Hoàng Luân.\n\nBận tối mắt chuẩn bị cho sự kiện lớn do Millennium đăng cai, nhưng nhờ các học sinh khác quan tâm mà đêm trước khai mạc cô được ngủ một giấc thật sâu, nên thể trạng đang tốt nhất. Là ủy viên hội học sinh của trường chủ nhà kiêm ban tổ chức, Yuuka định tham gia một cách lý trí, song khát khao chiến thắng của các trường xung quanh xem ra đã chạm vào tính hiếu thắng của cô.",
+		"quote": "Khâu chuẩn bị cho đại hội thể thao cũng hoàn hảo!",
+		"hobby": "Tính toán",
+		"weaponName": "Logic & Reason",
+		"weaponDesc": "Hai khẩu tiểu liên của Yuuka.\nỞ Đại hội Hoàng Luân lần này, Logic & Reason vẫn thay Yuuka nói lên những phán đoán hợp lý và lý trí."
+	},
+	"mari_track": {
+		"intro": "Học viện Tổng hợp Trinity, nữ tu của Sisterhood thay đồ thể dục để tham gia Đại hội Hoàng Luân.\n\nNghe nói đây là lễ hội cầu cho Kivotos hòa bình nên cô tình nguyện vào ban tổ chức, nhưng mở ra thì chỉ toàn tranh chấp và rắc rối không ngớt. Cộng thêm tính dịu dàng vốn không bỏ mặc ai, Mari cứ liên tục bị cuốn vào đủ loại chuyện.",
+		"quote": "Cầu cho trong ngày hội thao này\nmọi người đều vui vẻ và mỉm cười...",
+		"hobby": "Cầu nguyện, suy ngẫm",
+		"weaponName": "Piety",
+		"weaponDesc": "Khẩu súng ngắn của Mari.\nBình thường nó được dùng vào việc hòa bình như bắn pháo hiệu báo giờ thi đấu... nhưng đôi khi, ngoài ý muốn, họng súng lại hướng về đám học sinh cá biệt."
+	},
+	"hasumi_track": {
+		"intro": "Học viện Tổng hợp Trinity, phó ủy viên trưởng Ủy ban Thực thi Chính nghĩa thay đồ thể dục để tham gia Đại hội Hoàng Luân.\n\nVì Tsurugi không quen việc đối ngoại nên cô làm ban tổ chức thay. Giữa bầu không khí náo nhiệt, Hasumi vẫn định điềm tĩnh làm tròn trách nhiệm... nhưng học sinh cá biệt xuất hiện không ngừng, cộng với cám dỗ ngọt ngào bay ra từ các quầy hàng đang làm khổ cô.",
+		"hobby": "Đọc sách, quan sát con người",
+		"weaponName": "Impalement",
+		"weaponDesc": "Khẩu súng bắn tỉa Hasumi yêu thích.\nTrong suốt Đại hội Hoàng Luân, họng súng của cô vẫn sáng lên để phán xét điều bất nghĩa."
+	},
+	"himari": {
+		"intro": "Trường Khoa học Millennium, cựu trưởng nhóm hacker \"Veritas\", hiện là trưởng Đội Điều tra Hiện tượng Dị thường.\n\nTự xưng là hacker mỹ thiếu nữ siêu thiên tài ốm yếu, nghe đâu còn sở hữu học vị \"Toàn Tri\" mà trong lịch sử Millennium chỉ ba người được phép mang... Chuyện đó có thật không, học vị ấy có tồn tại không, tất cả đều nằm sau bức màn. Theo lời Himari, thiếu nữ nhiều bí mật mới đẹp. Cô là hacker thiên tài có thực lực hàng đầu, đồng thời cũng có sở thích lạ là mê mẩn chuyện huyền bí.",
+		"quote": "Hihi, vậy là tới lượt hacker mỹ thiếu nữ thiên tài thanh khiết ốm yếu của Millennium\nra tay rồi nhỉ?",
+		"hobby": "Xem vận may hôm nay, mọi chuyện huyền bí",
+		"weaponName": "Đóa hoa trên đỉnh cao",
+		"weaponDesc": "Khẩu súng ngắn của Himari.\nKhẩu súng đơn giản mà đẹp. Hiếm khi thấy Himari dùng. Theo lời Himari: \"Vốn dĩ đóa hoa trên đỉnh núi cao đâu dễ được nhìn thấy... cứ như tôi vậy, phải không?\"."
+	},
+	"shigure": {
+		"intro": "Học viện Liên bang Red Winter, nhưng đang bị đình chỉ học và chịu kỷ luật ở Lớp Đặc biệt số 227 trong khu trường cũ.\n\nLý do bị đình chỉ là lén pha cồn vào \"kompot phân phát\". Cô là bạn thuở nhỏ của Nodoka cùng lớp 227, nghe đồn vì Nodoka bị kỷ luật vào lớp đặc biệt nên cô cố ý gây chuyện để vào theo. Sự thật ra sao thì không rõ, nhưng cô rất mê món kompot tự ủ, lúc nào cũng mang theo trong chai whisky bỏ túi.",
+		"quote": "Cần thứ gì đó làm ấm người à?\nHihi... để em lo",
+		"hobby": "Tự làm đồ uống",
+		"weaponName": "Spring Punch",
+		"weaponDesc": "Khẩu súng phóng lựu Shigure thường mang theo.\nAi trúng trực diện quả lựu đạn này sẽ choáng váng đúng như tên gọi của nó.",
+		"gearName": "Bình rượu bẹt",
+		"gearDesc": "Bình rượu kim loại bỏ túi Shigure lúc nào cũng mang theo.\nBên trong là thức uống đặc chế của Shigure, tỏa mùi thơm ngọt."
+	},
+	"serina_christmas": {
+		"intro": "Học viện Tổng hợp Trinity, thành viên Hiệp sĩ đoàn Cứu hộ mặc đồ Santa đón Giáng sinh.\n\nSerina thay trang phục phù hợp cho buổi tình nguyện trên phố dịp Giáng sinh. Hình ảnh cô vừa hát thánh ca vừa phát những món quà tự tay làm giống như một thiên thần giáng xuống ngày Giáng sinh.",
+		"quote": "Hiệp sĩ đoàn Cứu hộ mang Giáng sinh tới đây!\nChúc mọi người một Giáng sinh thật tuyệt vời!",
+		"hobby": "Tình nguyện ở bệnh viện",
+		"weaponName": "Tactical Therapy",
+		"weaponDesc": "Khẩu súng trường của Serina.\nNó không bắn ra ống tiêm, nhưng biết đâu lại tiêm được tấm lòng của Serina."
+	},
+	"hanae_christmas": {
+		"intro": "Học viện Tổng hợp Trinity, thành viên Hiệp sĩ đoàn Cứu hộ mặc đồ Santa đón Giáng sinh.\n\nĐúng chất Hanae năng động, bộ đồ Santa cô chọn cũng dễ vận động. Với một người chuyện gì cũng vui được như Hanae, Giáng sinh đích thực là lễ hội. Cô ôm túi quà, rung chuông và tham gia tình nguyện để mang hạnh phúc tới mọi người.",
+		"quote": "Giáng sinh vui vẻ~!\nThay cho ông già Noel, thiên thần cứu hộ tới rồi đây~!",
+		"hobby": "Nhảy, cổ vũ",
+		"weaponName": "Happy Smiley",
+		"weaponDesc": "Khẩu súng trường của Hanae.\nGiáng sinh tới, súng của cô vẫn lan tỏa những nụ cười hạnh phúc.",
+		"gearName": "Túi quà của Hanae",
+		"gearDesc": "Chiếc túi đầy ắp quà của Hanae. Cô nhét vào đó thật nhiều thứ mà mọi người có thể cần."
+	},
+	"haruna_newyear": {
+		"intro": "Học viện Gehenna, chủ tịch Hội Nghiên cứu Ẩm thực mặc kimono đón năm mới.\n\nVới niềm tin rằng ăn mặc đúng dịp cũng là một phần của hành trình tìm món ngon, cô khoác kimono lễ hội bước đi trên con đường ẩm thực. Nhìn bề ngoài thì là một tiểu thư thanh lịch không ai bằng... Chỉ mong sao có món ăn xứng với tiêu chuẩn của cô được dọn ra.",
+		"quote": "Món ăn dịp này món nào cũng hấp dẫn...\nNói tới Tết là phải có osechi, súp ozoni, chè đậu đỏ...\nÔi... em thấy đói bụng rồi",
+		"hobby": "Đi tìm món ngon",
+		"weaponName": "Ideal",
+		"weaponDesc": "Khẩu súng bắn tỉa của Haruna.\nDù năm cũ qua năm mới tới, người bạn đồng hành xứng với hành trình tìm món ngon của cô chắc chỉ có khẩu súng này."
+	},
+	"fuuka_newyear": {
+		"intro": "Học viện Gehenna, thành viên Câu lạc bộ Nhà ăn mặc kimono đón năm mới.\n\nCô cầu mong năm nay sẽ có những ngày yên bình, nhưng liệu môi trường xung quanh có cho phép hay không thì vẫn chưa ai biết.",
+		"quote": "Sensei đã ăn mì soba giao thừa chưa ạ?\nMong năm nay cả hai ta đều có một năm bình yên",
+		"hobby": "Nấu món nhà, làm cơm hộp",
+		"weaponName": "Súng tự vệ Câu lạc bộ Nhà ăn loại A",
+		"weaponDesc": "Khẩu tiểu liên Fuuka luôn mang theo.\nNăm mới, Fuuka mong sẽ không phải dùng tới nó, nhưng đời đâu có chiều lòng người..."
+	},
+	"junko_newyear": {
+		"intro": "Học viện Gehenna, thành viên Hội Nghiên cứu Ẩm thực mặc kimono đón năm mới.\n\nHáo hức chờ các món ăn đầu năm, Junko thay trang phục mới. Chuyện bị phá đám lúc đang ăn thì tới giờ cô vẫn không nhịn được.",
+		"hobby": "Khám phá quán ngon",
+		"weaponName": "Diner's Outlaw",
+		"weaponDesc": "Hai khẩu súng trường của Junko.\nKẻ nào cản trở cô thưởng thức món ngon đều không được tha thứ."
+	},
+	"mine": {
+		"intro": "Học viện Tổng hợp Trinity, đoàn trưởng Hiệp sĩ đoàn Cứu hộ. Tính tình cứng cỏi, chính trực, nhưng cũng có mặt quá khích, một chiến binh áo trắng.\n\nLời đồn \"Mine phá, hiệp sĩ đoàn chữa\" vang khắp Trinity. Tuy vậy, cô cũng có những lúc thư giãn bằng cách bảo dưỡng trang bị hay mời người quen tới dự tiệc trà. Cô am hiểu hồng trà sâu sắc, nghe nói ngang tầm Hasumi của Ủy ban Thực thi Chính nghĩa.",
+		"quote": "Em là Aomori Mine, đoàn trưởng Hiệp sĩ đoàn Cứu hộ.\nNgười cần cứu hộ đang ở đâu ạ?",
+		"hobby": "Sưu tầm đồ y tế",
+		"weaponName": "Minh chứng cứu hộ",
+		"weaponDesc": "Khẩu shotgun của Mine.\nCô cho rằng việc cứu hộ đôi khi có hai mặt. Có lẽ chính vũ khí này là căn cứ cho lập luận của cô..."
+	},
+	"mika": {
+		"intro": "Học viện Tổng hợp Trinity, cựu thủ lĩnh của \"Pater\", một trong các phái học sinh tạo nên Trinity.\n\nTừng là thành viên Tea Party, cô cũng là bạn thuở nhỏ của Nagisa, người đứng đầu hội. Tuy nhiên về chính trị thì ở phe đối lập, nên cô phân biệt rạch ròi việc công và việc tư. Lúc nào cũng cười vui vẻ, hồn nhiên, nhưng nghe nói trong lòng cô ôm những nỗi phiền muộn không thể nói với ai.",
+		"quote": "Ừm, để Sensei chờ lâu rồi!\nTừ giờ chuyện gì cũng cứ giao cho em nha☆",
+		"hobby": "Tám chuyện, sưu tầm phụ kiện",
+		"weaponName": "Quis ut Deus",
+		"weaponDesc": "Khẩu tiểu liên Mika hay dùng.\nVốn là khẩu tiểu liên bình thường của Trinity, được Mika trang trí bằng cả tấm lòng. Giờ nó có vẻ ngoài đặc biệt, tỏa sáng như sao ngay cả trong bóng tối, và mọi lúc mọi nơi đều chiến đấu vì Mika."
+	},
+	"megu": {
+		"intro": "Học viện Gehenna, trái tim của Câu lạc bộ Khai thác Suối nước nóng và là tổ trưởng thi công tại công trường.\n\nCô tin từ tận đáy lòng rằng mọi vấn đề đều giải quyết được bằng cách \"dỡ bỏ\" nó. Tính cách hào sảng, thẳng như ruột ngựa cùng năng lực dỡ bỏ xuất chúng khiến các thành viên rất tin tưởng cô.",
+		"quote": "Chướng ngại vật? Để em! Em dọn hết cho~!",
+		"hobby": "Dọn chướng ngại vật",
+		"weaponName": "Megu-ma Power!",
+		"weaponDesc": "Khẩu súng phun lửa dành riêng cho Megu, ở công trường thì có thể nói cả hai là một.\nNó tỏa nhiệt khủng khiếp nên người khác không điều khiển nổi. Cái tên lạ lùng bắt nguồn từ một câu chơi chữ của người khác mà cô thích quá nên lấy đặt luôn."
+	},
+	"kanna": {
+		"intro": "Trường Cảnh sát Valkyrie, cục trưởng Cục Công an.\n\nVới vụ án đã nhận, cô không biết tới hai chữ bỏ cuộc, bám riết hỏi cung cho tới khi làm rõ sự thật, nên thiên hạ gọi cô bằng biệt danh \"chó điên\". Vì vẻ cứng nhắc và biệt danh ấy, cô hay bị hiểu lầm là người nóng nảy, nhưng thật ra cô luôn điềm tĩnh và có cách nhìn thực tế.",
+		"quote": "Em xin tận tâm phục vụ người dân",
+		"hobby": "Đọc sách, xem phim (thể loại trinh thám)",
+		"weaponName": "Súng lục chế thức Valkyrie số 17",
+		"weaponDesc": "Khẩu súng ngắn tiêu chuẩn do Trường Cảnh sát Valkyrie cấp.\nThiết kế đơn giản nhưng nhẹ và dễ dùng, nên Kanna, người làm giấy tờ nhiều hơn ra hiện trường, rất chuộng khẩu này."
+	},
+	"sakurako": {
+		"intro": "Học viện Tổng hợp Trinity, học sinh mộ đạo của Sisterhood.\n\nViệc gì cũng nghiêm túc đối diện nên cô được rất nhiều học sinh tin tưởng. Cũng vì quá nghiêm túc mà đôi khi cô lệch pha với trào lưu và lẽ thường.",
+		"quote": "Từng cử chỉ của người...\nem vẫn luôn dõi theo",
+		"hobby": "Cầu nguyện",
+		"weaponName": "Người dệt nên thanh tẩy",
+		"weaponDesc": "Khẩu súng được chăm sóc kỹ càng và thành kính chẳng kém gì chính Sakurako.\nNgười khác muốn chạm vào cũng khó."
+	},
+	"toki": {
+		"intro": "Trường Khoa học Millennium, đặc vụ thứ năm của tổ chức bí mật \"C&C\".\n\nTuy thuộc C&C, trước giờ cô hoạt động như hầu gái riêng kiêm vệ sĩ của Rio nên hầu như không ai biết mặt. Cô là đặc vụ xuất sắc, chiến đấu dựa trên vũ khí và công nghệ tối tân. Trước đây chủ yếu hành động một mình, nhưng thật ra cô cũng có mặt sợ cô đơn.",
+		"quote": "Xin cứ sai bảo.\nVì em là đặc vụ hoàn hảo, và cũng là hầu gái",
+		"hobby": "Vẫn đang tìm",
+		"weaponName": "Secret Time",
+		"weaponDesc": "Khẩu súng trường dành riêng cho Toki.\nTính năng xứng với vẻ ngoài, nó loại bỏ mọi thứ cản trở nhiệm vụ. Cái tên không phải do cô đặt mà nghe nói có người đặt cho.",
+		"gearName": "Tai nghe hiệu năng cao",
+		"gearDesc": "Tai nghe dành riêng cho hầu gái kiêm đặc vụ.\nCó chức năng cách âm đặc biệt, tự động chặn tiếng va đập và tiếng nổ. Theo lời Toki, đây là \"minh chứng của sự kết nối\". Dĩ nhiên chống hack cũng hoàn hảo."
+	},
+	"nagisa": {
+		"intro": "Học viện Tổng hợp Trinity, thủ lĩnh của \"Filius\", một trong các phái học sinh tạo nên Trinity, và là chủ trì hội học sinh \"Tea Party\".\n\nLời lẽ ôn hòa dịu dàng, nhưng vì hầu như không bao giờ nói thật lòng nên cô bị nhận xét là người khó gần và nhiều bí ẩn. Sở thích của cô là chuẩn bị lá trà và bánh ngọt cho tiệc trà. Nhiều học sinh Trinity mơ tới ngày được mời dự tiệc trà của cô.",
+		"quote": "...Xin kính chào.\nEm xin thay mặt Trinity gửi lời chào tới Sensei",
+		"hobby": "Sưu tầm trà, làm bánh, chăm sóc vườn",
+		"weaponName": "Royal Blend",
+		"weaponDesc": "Khẩu súng ngắn Nagisa hay dùng.\nThiết kế cổ điển nên ở tiệc trà cũng hài hòa mà không gây chú ý. Nó hay được dùng để đuổi những vị khách không mời làm giảm phẩm vị của tiệc trà."
+	},
+	"koyuki": {
+		"intro": "Trường Khoa học Millennium, cô gái thiên tài kiêm cây gây rối của hội học sinh \"Seminar\".\n\nCô có tài năng trời cho trong việc giải mật mã toán học, nhưng chính mình lại chẳng hề ý thức được. Cô còn thích những thứ dính tới may rủi mà bản thân không kiểm soát được, và thử vận may bằng đủ mọi cách. Gặp khổ nạn cũng không bỏ cuộc.",
+		"quote": "Chính lúc mọi chuyện không như ý\nthì cuộc đời mới thú vị chứ!",
+		"hobby": "Thử vận may, đào thoát",
+		"weaponName": "Mari Gun",
+		"weaponDesc": "Khẩu súng máy đã cùng Koyuki vượt qua mọi khổ nạn.\nCó lần mang đi sửa, cô đổi luôn màu của nó. Khẩu súng bền chắc, giống như Koyuki chẳng để tâm chuyện nhỏ nhặt.",
+		"gearName": "Đồng xu thử vận",
+		"gearDesc": "Đồng xu game bị Koyuki đục lỗ.\nNó được làm để chơi game miễn phí, nhưng công nghệ phát triển nên giờ thành vô dụng. Dĩ nhiên là phạm pháp!"
+	},
+	"kayoko_newyear": {
+		"intro": "Học viện Gehenna, trưởng phòng của Benriya 68 đón năm mới.\n\nĐón năm mới, cô cũng ăn diện như các thành viên khác, vậy mà từ dáng đứng tới cử chỉ đều đầy khí thế như thể ngày nào cũng mặc bộ này. Cô ngại chuyện ồn ào, nhưng vì Benriya 68 thì vẫn góp mưu góp kế.",
+		"quote": "Mong năm nay\ncó thật nhiều điều tốt lành",
+		"hobby": "Sưu tầm đĩa nhạc",
+		"weaponName": "Demon's Roar",
+		"weaponDesc": "Khẩu súng ngắn Kayoko thường mang theo.\nMỗi phát bắn đều vang rất to, nên nó không chỉ hữu hiệu khi đuổi khách hàng vô lễ mà còn khi xua vận xui đầu năm."
+	},
+	"haruka_newyear": {
+		"intro": "Học viện Gehenna, nhân viên quèn của Benriya 68 đón năm mới.\n\nCô chưa quen đón năm mới cùng những người quan trọng với mình, nên để hòa vào với mọi người, cô đã diện bộ đồ bình thường không bao giờ mặc.",
+		"quote": "Năm nay cũng vậy...\nem sẽ cố gắng tới chết!!",
+		"hobby": "Trồng cỏ dại",
+		"weaponName": "Blow Away",
+		"weaponDesc": "Khẩu shotgun Haruka dùng để diệt \"sâu bọ\" và những việc tương tự.\nDĩ nhiên cũng dùng khi diệt sâu bọ thật."
+	},
+	"kaho": {
+		"intro": "Học viện Liên hợp Hyakkiyako, phó trưởng Câu lạc bộ Âm dương kiêm trưởng nhóm chiến lược của Ban Quảng bá Du lịch Văn hóa.\n\nCô yêu văn hóa Hyakkiyako hơn ai hết và trân trọng những học sinh tạo nên văn hóa ấy. Vì vậy một số học sinh Hyakkiyako gọi cô là \"Kaho còn ra dáng trưởng hơn cả trưởng câu lạc bộ\". Nhân tiện, trong Câu lạc bộ Âm dương, cô thuộc số người biết lẽ thường hiếm hoi.",
+		"quote": "Em xin giới thiệu với Sensei\nmuôn vàn nét cuốn hút của Hyakkiyako nhé",
+		"hobby": "Quảng bá văn hóa Hyakkiyako, sưu tầm đồ lưu niệm Hyakkiyako",
+		"weaponName": "Bí quyết của nhà lãnh đạo chiến lược",
+		"weaponDesc": "Khẩu súng trường Kaho thường dùng.\nKaho đặt làm riêng để truyền tải sự tuyệt vời của Hyakkiyako. Nó hữu ích cho việc quảng bá, và uy lực cũng thừa sức làm những học sinh cá biệt trong trường bình tĩnh lại.",
+		"gearName": "Thư cảm ơn của các học sinh",
+		"gearDesc": "Thư cảm ơn học sinh Hyakkiyako tặng Kaho. Cô lồng khung và giữ gìn cẩn thận."
+	},
+	"aris_maid": {
+		"intro": "Trường Khoa học Millennium, thành viên Câu lạc bộ Làm game, vì đủ chuyện mà phải mặc đồ hầu gái.\n\nCô vẫn chưa quen đồ hầu gái lắm, nhưng đang ngày ngày tu luyện để vượt qua và trở thành một dũng sĩ hầu gái thực thụ.",
+		"quote": "Tèn tén ten~!\nAris đã chuyển nghề thành dũng sĩ hầu gái!",
+		"hobby": "Chơi game (nhất là RPG)",
+		"weaponName": "Thanh kiếm ánh sáng: Supernova",
+		"weaponDesc": "Khẩu railgun của Aris.\nTận dụng công suất và hỏa lực ấy, lần này nó được dùng để bắn tỉa. Bắn tỉa bằng railgun thì khó à? Nói chung cứ nghiền nát được mục tiêu là gọi được là bắn tỉa.",
+		"gearName": "Băng đô hầu gái",
+		"gearDesc": "Một trong ba đặc trưng của \"dũng sĩ hầu gái\" gồm cây lau nhà, đồ hầu gái và băng đô hầu gái... nghe nói là vậy. Trong đó đây là trang bị Aris cho là quan trọng nhất."
+	},
+	"toki_bunnygirl": {
+		"intro": "Trường Khoa học Millennium, đặc vụ của tổ chức bí mật \"C&C\", người tin chắc rằng đã thâm nhập thì dĩ nhiên phải mặc đồ Bunny Girl.\n\nCó lẽ vì trước giờ ở vị trí đặc biệt nên ít có duyên với nhiệm vụ thâm nhập, lần này được giao việc, cô phấn khích hơn mọi khi một chút. Trong lòng mừng vì được làm nhiệm vụ giống các đàn chị C&C, nhưng ngoài mặt cô vẫn làm ra vẻ bình thản.",
+		"quote": "Chuẩn bị tác chiến hoàn tất. Lúc nào cũng xuất phát được.\nBộ đồ này ạ...? Có vấn đề gì sao?",
+		"hobby": "Vẫn đang tìm",
+		"weaponName": "Secret Time",
+		"weaponDesc": "Khẩu súng trường dành riêng cho Toki.\nCô cho rằng nó hợp với cả nhiệm vụ thông thường lẫn chiến dịch bí mật. Và chính tay cô sẽ chứng minh điều đó là đúng."
+	},
+	"yuzu_maid": {
+		"intro": "Trường Khoa học Millennium, trưởng Câu lạc bộ Làm game, vì đủ chuyện mà phải mặc đồ hầu gái.\n\nDù ăn mặc khác thường ngày, Yuzu vẫn cứ là Yuzu, nhưng những gì cô làm được có vẻ đã nhiều hơn một chút. Cùng mọi người trong Câu lạc bộ Làm game, cô sẽ đương đầu với nhiều khó khăn.",
+		"hobby": "Làm game",
+		"weaponName": "Nyan's Dash",
+		"weaponDesc": "Khẩu súng phóng lựu của Yuzu.\nMọi lúc mọi nơi, kể cả từ trong thùng, lựu đạn của cô vẫn sẽ phun lửa."
+	},
+	"reisa": {
+		"intro": "Học viện Tổng hợp Trinity, thành viên Đội Tự vệ xuất hiện khắp nơi ở Trinity để giữ gìn trị an.\n\nVì hay nói những điều khó hiểu nên có lúc cô bị tưởng là báo tin phá rối, nhưng nghe nói cô làm công việc tự vệ nghiêm túc hơn ai hết. Màn xưng danh của cô lần nào cũng thay đổi một chút.",
+		"quote": "Nơi nào có người tìm kiếm chính nghĩa... nơi đó có em... Phải, em chính là siêu sao.\nUzawa Reisa, tham kiến!",
+		"hobby": "Thách đấu, tự giới thiệu",
+		"weaponName": "Shooting☆Star",
+		"weaponDesc": "Khẩu shotgun quý giá của Reisa. Nòng súng được tùy chỉnh tỉ mỉ, ai nhìn cũng biết là súng của Reisa.\nKhác với vẻ ngoài dễ thương, trên súng còn dấu vết của vô số trận chiến đã qua."
+	},
+	"rumi": {
+		"intro": "Trường Trung học Shanhaijing, hội trưởng \"Thương hội Huyền Vũ\", phố ẩm thực của trường.\n\nCô có năng lực kinh doanh xuất chúng, đưa Thương hội Huyền Vũ từ một khu phố buôn bán bình thường thành phố ẩm thực hàng đầu Kivotos. Hội học sinh Shanhaijing cảnh giác trước thế lực độc lập đang lớn mạnh nên coi cô như cái gai, nhưng ngoài chuyện phát triển thương hội, bản thân Rumi chẳng quan tâm gì khác.",
+		"quote": "Có ai đói bụng không~?",
+		"hobby": "Nấu ăn, phát triển món mới",
+		"weaponName": "Ôn cố tri tân",
+		"weaponDesc": "Khẩu tiểu liên Rumi hay dùng.\nTên của nó có nghĩa là \"tìm hiểu cái cũ để biết cái mới\", nhưng hình như mắt cô chỉ nhìn vào \"cái mới\"."
+	},
+	"mina": {
+		"intro": "Trường Trung học Shanhaijing, trưởng ban chấp hành của hội học sinh \"Huyền Long Môn\" kiêm vệ sĩ của hội trưởng.\n\nTrái với ấn tượng lạnh lùng bên ngoài, thật ra cô là tín đồ phim noir cổ. Cô mơ những tình huống và câu thoại ngầu như trong phim. Không ít lần làm màu bằng thoại phim rồi chuốc họa vào thân, nhưng các thành viên Huyền Long Môn đều cố làm như không thấy.",
+		"quote": "Mưa lửa cứ để một mình tôi gánh.\n...Đó là cách tốt nhất",
+		"hobby": "Xem phim (chủ yếu là hành động lạnh lùng)",
+		"weaponName": "Huyền Long & Bạch Hổ",
+		"weaponDesc": "Hai khẩu súng ngắn Mina hay dùng.\nTay phải Bạch Hổ, tay trái Huyền Long. Đây chính là chiến hữu tuyệt nhất... cô khẳng định như thế. Có lẽ cũng có lúc cảm tính quan trọng hơn lý trí."
+	},
+	"minori": {
+		"intro": "Học viện Liên bang Red Winter, trưởng Câu lạc bộ Công trình.\n\nTừ công trình đất đá quy mô lớn tới xây dựng, hễ nơi nào cần sức người là cô cử người tới và chỉ huy tại chỗ. Tay nghề thì chắc chắn, nhưng vì chuyện cỏn con cũng đình công, biểu tình nên cô khét tiếng trong giới chủ thuê.",
+		"quote": "Mọi chiếc pudding ở Kivotos\nđều thuộc về học sinh đang đấu tranh!",
+		"hobby": "Đình công, biểu tình, làm đồ thủ công",
+		"weaponName": "Ngọn đuốc thép",
+		"weaponDesc": "Khẩu súng trường bền chắc Minori hay dùng.\nCấu tạo đơn giản, đúng như tên gọi, nó vẫn lặng lẽ thắp lửa phía trước con đường đấu tranh của Minori."
+	},
+	"miyako_swimsuit": {
+		"intro": "Học viện Đặc biệt SRT, tiểu đội trưởng Tiểu đội RABBIT tới làng chài để thực hiện nhiệm vụ thâm nhập.\n\nĐể điều tra lý do tôm biến mất khỏi cơm hộp cửa hàng tiện lợi, cô phải thay đồ bơi. Làng chài nơi thâm nhập đáng ngờ và chẳng giống chỗ du lịch chút nào, nhưng riêng đồ bơi dễ thương thì cô nhất định không nhường.",
+		"quote": "RABBIT 1 đây.\nVừa đến biển",
+		"hobby": "Xem video động vật",
+		"weaponName": "Tiểu liên RABBIT kiểu 31",
+		"weaponDesc": "Khẩu tiểu liên tiêu chuẩn Miyako được Học viện Đặc biệt SRT cấp.\nĐây là khẩu súng có độ tin cậy cao, ngay ở bờ biển nóng ẩm cũng hoàn thành chiến dịch hiệu quả."
+	},
+	"saki_swimsuit": {
+		"intro": "Học viện Đặc biệt SRT, người đi đầu của Tiểu đội RABBIT tới làng chài để thực hiện nhiệm vụ thâm nhập.\n\nĐúng chất Saki coi trọng giáo trình, trong nhiệm vụ thâm nhập cô vẫn bỏ sẵn trang bị chiến đấu vào túi. Mặc đồ bơi rồi mà vẫn nghiêm túc như thường.",
+		"quote": "RABBIT 2 đây.\nTừ thời điểm này bắt đầu chiến dịch thâm nhập",
+		"hobby": "Bảo dưỡng súng, hái lượm cây cỏ",
+		"weaponName": "Súng máy RABBIT kiểu 26",
+		"weaponDesc": "Khẩu súng máy tiêu chuẩn Saki được Học viện Đặc biệt SRT cấp.\nVì sợ ẩm và muối nên ở biển nó hay trục trặc, nhưng với một người nghiêm túc như Saki thì chẳng phải vấn đề lớn."
+	},
+	"miyu_swimsuit": {
+		"intro": "Học viện Đặc biệt SRT, xạ thủ bắn tỉa của Tiểu đội RABBIT tới làng chài để thực hiện nhiệm vụ thâm nhập.\n\nCô mang theo đồ câu, thong thả buông cần ở bến thuyền. Đôi khi câu được cá lớn khiến mọi người chú ý... nhưng sự hiện diện mờ nhạt trời sinh thì ở ngôi làng kỳ lạ này vẫn y nguyên.",
+		"hobby": "Nghĩ ngợi tiêu cực, trốn tránh hiện thực, tìm sỏi",
+		"weaponName": "Súng trường RABBIT kiểu 39",
+		"weaponDesc": "Khẩu súng bắn tỉa tiêu chuẩn Miyu được Học viện Đặc biệt SRT cấp.\nNhờ cấu tạo đơn giản, bền chắc đặc trưng của kiểu khóa nòng tay, nó vẫn bắn tỉa địch được mà không hỏng hóc ngay giữa gió biển mạnh."
+	},
+	"shiroko_swimsuit": {
+		"intro": "Mũi nhọn xung phong của Ủy ban Đối sách Abydos, vừa tới khu nghỉ dưỡng trên đảo hoang giữa mùa hè.\n\nCô xung phong làm từ việc dựng lại khu nghỉ tới thu thập lương thực. Thậm chí có vẻ hào hứng với chuyện sinh tồn, thay đồ bơi rồi mà nhịp điệu riêng của cô vẫn không đổi.",
+		"quote": "...Em không có háo hức.\nChỉ làm việc cần làm thôi",
+		"hobby": "Chạy bộ, rèn thể lực, đạp xe đường trường",
+		"weaponName": "WHITE FANG 465",
+		"weaponDesc": "Khẩu súng trường Shiroko dùng cả khi ở biển.\nNhờ được bảo dưỡng kỹ hơn mọi khi nên gặp nước biển vẫn hoạt động tốt."
+	},
+	"ui_swimsuit": {
+		"intro": "Học viện Tổng hợp Trinity, ủy viên trưởng Ủy ban Thư viện tới khảo sát di tích.\n\nCô không giỏi ra ngoài vận động, nhưng vì thích sách cổ, di tích và cổ vật nên vẫn nghiêm túc với việc khảo sát.",
+		"quote": "Hà, hà... nóng quá...\ntệ nhất trần đời...",
+		"hobby": "Đọc sách, quản lý sách, nghiên cứu sách cổ",
+		"weaponName": "Volume Suppressor",
+		"weaponDesc": "Khẩu súng bắn tỉa theo Ui cả trong chuyến ra ngoài hiếm hoi.\nĐáng lẽ đây là nơi không ồn ào, vậy mà không hiểu sao cô lại hay phải dùng tới."
+	},
+	"hinata_swimsuit": {
+		"intro": "Học viện Tổng hợp Trinity, cô gái của Sisterhood cùng tới đảo để phụ giúp khảo sát di tích.\n\nDù nơi chốn hay hoàn cảnh có thay đổi, bản chất thích giúp người của cô vẫn không đổi. Hòa vào không khí thong thả trên đảo, cô có vẻ háo hức hơn thường ngày một chút.",
+		"quote": "Để em xách đồ giúp nhé?",
+		"hobby": "Cầu nguyện, sắp xếp gọn gàng",
+		"weaponName": "Blessing",
+		"weaponDesc": "Khẩu súng ngắn Hinata luôn mang bên mình.\nNó hay được dùng vào việc ngoài chiến đấu, như hái quả trên cao."
+	},
+	"koharu_swimsuit": {
+		"intro": "Học viện Tổng hợp Trinity, thành viên Lớp Phụ đạo tới đảo để giám sát Sensei.\n\nLà người của Ủy ban Thực thi Chính nghĩa, cô mang sứ mệnh \"không tha cho kẻ làm rối thuần phong mỹ tục!\", nhưng hình như cũng thấy nghỉ mát trên đảo không tệ.",
+		"hobby": "Mơ mộng, tưởng tượng, sưu tầm tạp chí người lớn",
+		"weaponName": "Justice Black",
+		"weaponDesc": "Khẩu súng bắn tỉa của Koharu được bảo dưỡng lại cho chuyến điều tra.\nCó vẻ đã sẵn sàng trước hơi ẩm và gió biển."
+	},
+	"hanako_swimsuit": {
+		"intro": "Học viện Tổng hợp Trinity, cô gái của Lớp Phụ đạo tới đảo khi mùa hè về.\n\nĂn mặc có phần táo bạo, nhưng những lời lẽ thử lòng người khác thường ngày đã lắng xuống, và cô thành thật mở lòng mình.",
+		"quote": "Ôi chà...\nƯớt sũng thế này rồi...♡",
+		"hobby": "Đi lang thang",
+		"weaponName": "Honest Wish",
+		"weaponDesc": "Khẩu súng trường Hanako mang ra cả biển.\nCô vẫn không chịu nói ý nghĩa của cái tên, nhưng giờ thì hình như ta cũng hiểu được một chút."
+	},
+	"mimori_swimsuit": {
+		"intro": "Học viện Liên hợp Hyakkiyako, phó trưởng Câu lạc bộ Tu hành thay đồ bơi cho hợp với biển.\n\nThường ngày cô điềm đạm với nụ cười hiền hòa, nhưng riêng lúc này, khi đã thay đồ bơi, cô có vẻ háo hức hơn mọi khi một chút.",
+		"quote": "Giá mà khoảnh khắc này cứ kéo dài mãi...",
+		"hobby": "Truyện tranh thiếu nữ, việc nhà",
+		"weaponName": "Quyết tâm mềm mại",
+		"weaponDesc": "Khẩu súng ngắn tự động của Mimori.\nViệc tu luyện để thành người con gái Nhật truyền thống tiếp diễn mọi lúc mọi nơi. Kể cả ở bãi biển trong kỳ nghỉ."
+	},
+	"meru": {
+		"intro": "Học viện Liên bang Red Winter, một thành viên của \"Mặt trận Giải phóng Tri thức\" thuộc Ủy ban Thư viện.\n\nKhác với Momiji cùng mặt trận, cô không chỉ thưởng thức tác phẩm phái sinh mà còn tự sáng tác. Bút danh trên mạng là \"Merley\". Cô thường lấy cảm hứng từ mối quan hệ giữa các học sinh trông có vẻ thân nhau, hoặc ghét nhau, nói cách khác là vẽ doujin về người thật. Học sinh của Trinity và Gehenna, hai trường vốn là kẻ thù, cũng là \"đối tượng sáng tác\" hay được cô vẽ, nên tai tiếng của Meru vang ra cả ngoài trường.",
+		"quote": "Dậy đi...\nBản thảo... phải vẽ bản thảo...",
+		"hobby": "Vẽ truyện tranh, tưởng tượng",
+		"weaponName": "Nỗi khổ... sáng tác!",
+		"weaponDesc": "Khẩu súng ngắn chế tạo riêng cho Meru.\nKhẩu súng là hiện thân cho nỗi phiền muộn của cô. Nghe nói vì không nghĩ ra tên nào hay hơn nên mới thành cái tên này."
+	},
+	"momiji": {
+		"intro": "Học viện Liên bang Red Winter, cô gái mê văn chương của \"Mặt trận Giải phóng Tri thức\".\n\nKhác với các học sinh Red Winter đấu tranh vì bánh mì và đồ ăn vặt, cô đấu tranh để thư viện có thêm sách. Cô là một otaku khá nặng, phần lớn đơn xin mua sách gửi lên văn phòng đều vì lý do cá nhân. Thế nên hầu hết bị bác, nhưng Momiji không bỏ cuộc và vẫn tiếp tục nộp đơn.",
+		"hobby": "Sưu tầm truyện tranh",
+		"weaponName": "Nội quy thư viện điều 7",
+		"weaponDesc": "Khẩu RPG cầm tay của Momiji.\nChỉ cần tuân thủ quy định đàng hoàng thì \"quy tắc\" này sẽ không bao giờ phải kích hoạt.",
+		"gearName": "Bộ sưu tập phục khắc giới hạn",
+		"gearDesc": "Trọn bộ tác phẩm kinh điển bất hủ được tái bản giới hạn. Ai nói gì cũng mặc, những điều quan trọng với mình thì cứ tiếp tục trân trọng."
+	},
+	"kotori_cheerleader": {
+		"intro": "Trường Khoa học Millennium, thành viên Câu lạc bộ Kỹ sư thay đồ hoạt náo viên để cổ vũ mọi người ở đại hội thể thao.\n\nTrong lúc cổ vũ bằng giọng tươi sáng đầy sức sống, cô vẫn không quên thuyết minh và giải thích như mọi khi.",
+		"quote": "Có đổi chỗ thì giá trị của tri thức vẫn không đổi!",
+		"hobby": "Tám chuyện",
+		"weaponName": "Professor K",
+		"weaponDesc": "Khẩu súng máy của Kotori, còn gọi là \"EX-Plain\".\nNó được cải tiến đôi chút để đón đại hội thể thao."
+	},
+	"haruna_track": {
+		"intro": "Học viện Gehenna, chủ tịch Hội Nghiên cứu Ẩm thực thay đồ thể dục cho Đại hội Hoàng Luân.\n\nMọi lúc mọi nơi, cuộc tìm kiếm món ngon vẫn tiếp diễn, và cô đang lang thang tìm món chỉ có ở Đại hội Hoàng Luân, đại hội thể thao lớn nhất Kivotos. Có lẽ bị không khí náo nhiệt lây sang, trông cô vui hơn mọi khi một chút.",
+		"quote": "Vận động bao nhiêu thì cũng đói bấy nhiêu rồi nhỉ.\nNào, cùng lên đường tới chuyến du hành ẩm thực thôi",
+		"hobby": "Đi tìm món ngon",
+		"weaponName": "Ideal",
+		"weaponDesc": "Khẩu súng bắn tỉa của Haruna.\nĐể tìm con đường tới món ngon, lúc nào cô cũng quan sát xung quanh bằng ánh mắt sắc bén.",
+		"gearName": "Lông vũ cài hình bướm",
+		"gearDesc": "Chiếc cài lông vũ của Haruna.\nNghe nói tùy tình huống, tâm trạng và ý nghĩa muốn gửi gắm mà mỗi lần cô cài một chiếc khác nhau."
+	},
+	"ichika": {
+		"intro": "Học viện Tổng hợp Trinity, thành viên lúc nào cũng có nét mặt ôn hòa của Ủy ban Thực thi Chính nghĩa.\n\nTrong Ủy ban có đủ kiểu học sinh, cô chủ yếu phụ trách việc hòa giải. Quan hệ với các trường khác cũng tương đối tốt. Nghe nói tính cách dễ gần ấy không phải bẩm sinh mà là thành quả của nỗ lực.",
+		"quote": "Ủa? Chưa tới giờ hẹn mà nhỉ?\nEm để Sensei chờ rồi hả?",
+		"hobby": "Giúp người, đang thử đủ thứ",
+		"weaponName": "Red Dragon",
+		"weaponDesc": "Khẩu súng trường đã cùng Ichika trải qua mọi gian khổ.\nTrái với vẻ ngoài chỉn chu, bên trong nó rất dữ dội, được bảo dưỡng để làm được mọi chuyện."
+	},
+	"kasumi": {
+		"intro": "Học viện Gehenna, trưởng Câu lạc bộ Khai thác Suối nước nóng.\n\nCô chủ trương rằng mảnh đất nào có mạch nước nóng thì đều phải biến thành suối nước nóng, và một khi đã quyết thì bất kể ở đâu cũng cho nổ, không từ thủ đoạn. Cô được các thành viên ủng hộ tuyệt đối, nhưng xét lời nói và hành động thì đúng là tội phạm đang bị truy nã.",
+		"quote": "Ta đã kể về định nghĩa của khai thác suối nước nóng bao giờ chưa nhỉ?",
+		"hobby": "Cho nổ, khai thác suối nước nóng",
+		"weaponName": "Red Lecter",
+		"weaponDesc": "Khẩu súng ngắn Kasumi mang theo.\nBình thường cô hay bắn lên trời để khuấy động không khí. Trông nhỏ nhắn dễ thương, nhưng hỏa lực thật thì không chê vào đâu được."
+	},
+	"shigure_onsen": {
+		"intro": "Học viện Liên bang Red Winter, học sinh bị đình chỉ của Lớp Đặc biệt số 227, đang cùng cả lớp điều hành Khu suối nước nóng số 227.\n\nSuối nước nóng bỗng phun lên từ khu trường cũ, thế là cô cùng Nodoka điều hành một khu nghỉ khổng lồ. Khác với Nodoka, cô không mấy thiết tha chuyện làm ăn phát đạt, nhưng có vẻ hài lòng vì được thỏa sức làm đủ loại đồ uống và bánh kẹo.",
+		"quote": "Suối nước nóng làm ấm người rồi, tiếp theo là làm ấm lòng nhé",
+		"hobby": "Tự làm đồ uống",
+		"weaponName": "Spring Punch",
+		"weaponDesc": "Khẩu súng phóng lựu Shigure luôn mang theo.\nCảnh Shigure nạp đạn điệu nghệ như lắc bình pha chế là một trong những điểm đáng xem của Khu suối nước nóng số 227, được khách khen ngợi."
+	},
+	"misaka_mikoto": {
+		"intro": "Nữ sinh trung học cơ sở của trường Tokiwadai.\n\nTrong \"Thành phố Học viện\" có rất nhiều người mang siêu năng lực, cô là một trong bảy \"Level 5\" đứng đầu. Năng lực của cô là \"Electromaster\", điều khiển dòng điện cực mạnh theo ý muốn. Tuy nhiên từ khi dịch chuyển tới Kivotos, có vẻ cô không phát huy được năng lực như ý. Cô nói chuyện thoải mái với mọi người và có tấm lòng dịu dàng nên được các học sinh khác quý mến. Cô là người hâm mộ của \"Gekota\", một nhân vật ếch.",
+		"quote": "Thiệt tình... tới đây rồi mà vẫn phải làm đủ thứ chuyện y như cũ nhỉ",
+		"hobby": "Đọc ké tạp chí ở cửa hàng tiện lợi, sưu tầm đồ Gekota",
+		"weaponName": "Gun Bolt",
+		"weaponDesc": "Khẩu súng chuyên dụng Câu lạc bộ Kỹ sư chế tạo cho Misaka Mikoto.\nNó còn có chức năng \"đặc biệt\" dành cho người mang năng lực điện."
+	},
+	"shokuhou_misaki": {
+		"intro": "Nữ sinh trung học cơ sở đầy khí chất của trường Tokiwadai.\n\nCô là người có thực lực, dẫn dắt phe phái lớn nhất trong ngôi trường danh giá Tokiwadai, và là một trong bảy \"Level 5\" của Thành phố Học viện. Năng lực của cô là \"Mental Out\", điều khiển tinh thần người khác. Tuy nhiên từ khi dịch chuyển tới Kivotos, có vẻ cô không phát huy được năng lực như ý. Thật ra cô hơi ngại Misaka Mikoto, cũng là Level 5 và là người mà năng lực của cô không có tác dụng.",
+		"quote": "Ừm~ làm sao đây ta? À, chuyện bên này thôi mà~",
+		"hobby": "Uống trà, ăn thực phẩm hữu cơ",
+		"weaponName": "Mental Pointer",
+		"weaponDesc": "Khẩu súng chuyên dụng Câu lạc bộ Kỹ sư chế tạo cho Shokuhou Misaki.\nKhẩu súng ngắn thanh thoát, rất hợp làm phụ kiện thời trang."
+	},
+	"saten_ruiko": {
+		"intro": "Nữ sinh trung học cơ sở vui tính của trường Sakugawa.\n\nLà bạn thân cùng lớp của Uiharu Kazari, nhờ bạn giới thiệu mà cô quen Misaka Mikoto, đàn chị ở Tokiwadai. Cô ở Level 0, không có năng lực, nhưng trực giác tốt và hay tìm ra manh mối quyết định. Cô thích truyền thuyết đô thị và đồ ngọt. Ngày nghỉ, cô thường đi khảo sát các món ngọt.",
+		"hobby": "Mạt chược qua mạng, khảo sát đồ ngọt",
+		"weaponName": "Bullet Swinger",
+		"weaponDesc": "Khẩu súng chuyên dụng Câu lạc bộ Kỹ sư chế tạo cho Saten Ruiko.\nBền tới mức cầm vung trực tiếp cũng không hỏng."
+	},
+	"yukari": {
+		"intro": "Học viện Liên hợp Hyakkiyako, học sinh năm nhất của Ủy ban Hòa giải Bách Hoa Liêu Loạn.\n\nNgười thừa kế của gia tộc Kadenokoji lâu đời. Thay vì nối nghiệp nhà, cô vào Bách Hoa Liêu Loạn mà mình ngưỡng mộ. Cô tự hào về điều đó và rất có tinh thần hành động. Đôi khi cũng nản lòng, nhưng cô đủ cứng cỏi để đứng dậy ngay. Cô kính trọng các đàn chị, đặc biệt quý mến Nagusa.",
+		"quote": "Yukari thẳng tiến như chẻ tre ạ~!",
+		"hobby": "Cầu nguyện, dạo các tiệm bánh kẹo",
+		"weaponName": "Súng trường Bách Hoa Liêu Loạn: Quyết tâm thiếu nữ",
+		"weaponDesc": "Khẩu súng trường tiêu chuẩn của Bách Hoa Liêu Loạn do Yukari sử dụng.\nTừng là biểu tượng của niềm ngưỡng mộ, và là minh chứng cho quyết tâm theo đuổi lý tưởng rồi nỗ lực giành lấy. Tấm lòng gửi trong đó không ai bẻ gãy nổi."
+	},
+	"renge": {
+		"intro": "Học viện Liên hợp Hyakkiyako, mũi nhọn xung phong của Ủy ban Hòa giải Bách Hoa Liêu Loạn.\n\nGiàu tinh thần chính nghĩa và tình nghĩa. Cô quý đàn em, nhưng khi dạy dỗ với tư cách Bách Hoa Liêu Loạn thì không nương tay, nên đôi lúc thành huấn luyện viên ác quỷ. Cô không hối hận vì đã vào đây, song thấp thỏm rằng có khi mình chưa tận hưởng được tuổi thanh xuân. Có lẽ vì vậy mà cô theo đuổi thứ thanh xuân như trong truyện tranh và tiểu thuyết. Hôm nay, cô gái mơ mộng ấy lại vừa háo hức chờ cuộc gặp định mệnh vừa miệt mài luyện tập.",
+		"quote": "Câu chuyện thanh xuân của tớ, bắt đầu nào!",
+		"hobby": "Đọc light novel, rèn luyện",
+		"weaponName": "Súng trường Bách Hoa Liêu Loạn: Tia lửa thanh xuân",
+		"weaponDesc": "Khẩu súng trường Renge hay dùng.\nRenge tự cải tiến từ súng trường tiêu chuẩn của Bách Hoa Liêu Loạn. Với cô, nó là người cộng sự đáng tin mỗi khi xung phong. Kỹ thuật bắn của Bách Hoa Liêu Loạn dùng khẩu súng này không ai theo kịp.",
+		"gearName": "Ruy băng trắng thanh xuân",
+		"gearDesc": "Dải ruy băng của nhân vật chính trong cuốn tiểu thuyết thanh xuân Renge thích.\nNó gửi gắm mong ước tuổi thanh xuân cũng sẽ tới với mình."
+	},
+	"kikyou": {
+		"intro": "Học viện Liên hợp Hyakkiyako, tham mưu tác chiến của Ủy ban Hòa giải Bách Hoa Liêu Loạn.\n\nCô gái coi trọng lẽ thường, logic và lý trí. Là tham mưu, cô đặt nặng chiến thắng, nhưng điều cô quý hơn cả là sự an toàn của đồng đội. Trông có vẻ tàn nhẫn, mà lại là một cô gái dịu dàng.",
+		"quote": "Hãy chứng minh rằng phán đoán của Sensei không sai đi",
+		"hobby": "Chơi dây, đọc binh pháp, tắm nắng",
+		"weaponName": "Súng trường Bách Hoa Liêu Loạn: Trí tuệ xanh thẳm",
+		"weaponDesc": "Khẩu súng trường Kikyou không bao giờ rời người.\nVì làm tham mưu tác chiến nên cô ít khi thật sự dùng tới. Nhưng để thắng hoàn hảo, Kikyou không ngại tự mình làm mồi nhử, và nghe nói cô đã nhiều lần được khẩu súng này cứu."
+	},
+	"eimi_swimsuit": {
+		"intro": "Trường Khoa học Millennium, thành viên Đội Điều tra Hiện tượng Dị thường.\n\nKhó đoán cô đang nghĩ gì, nhưng từ khi tới vùng cực lạnh, cô có vẻ háo hức hơn thường ngày đôi chút. Nói vậy chứ gu ăn mặc của cô thì vẫn y như mọi khi.",
+		"quote": "Ra biển thì phải mặc đồ bơi chứ",
+		"hobby": "Ngồi thẫn thờ, nghe nhạc",
+		"weaponName": "Multi-Tactical",
+		"weaponDesc": "Khẩu shotgun thiết kế bình thường Eimi hay dùng.\nĐúng như tên gọi, ngay ở vùng cực lạnh nó vẫn dùng được cho đủ việc."
+	},
+	"kotama_camp": {
+		"intro": "Thành viên Veritas thay đồ ấm cho hợp với mùa đông lạnh giá.\n\nVốn không định ra ngoài, nhưng cô đã đổi sang nghĩ tích cực rằng đây là cơ hội thu những âm thanh môi trường bình thường khó ghi được. Cô thích mọi âm thanh thu được giữa thiên nhiên, nhưng thích nhất vẫn là giọng của Sensei.",
+		"quote": "Em vẫn đang chờ tiếng bước chân của Sensei tới gần",
+		"hobby": "Liên lạc vô tuyến, nghe lén",
+		"weaponName": "Echo Link",
+		"weaponDesc": "Khẩu súng ngắn Kotama lúc nào cũng mang theo.\nTiếng súng được giảm tới mức tối đa, nên ngay giữa núi rừng yên tĩnh cũng có thể làm nhiệm vụ mà không khiến thú hoang cảnh giác."
+	},
+	"hare_camp": {
+		"intro": "Thành viên Veritas thay đồ ấm cho hợp với mùa đông lạnh giá.\n\nLâu lắm mới phải ra ngoài, lại còn tới khu cắm trại gần như không có sóng, nên tinh thần cô xuống thấp hơn mọi khi. Những bất tiện ngoài trời thì cô chịu được gần hết, chỉ riêng chuyện uống nước tăng lực là không thể bỏ.",
+		"quote": "Lạnh cỡ nào cũng được, riêng Yokai MAX nguội thì em không chấp nhận nổi",
+		"hobby": "Chơi game, xem phim",
+		"weaponName": "Auto Aimer",
+		"weaponDesc": "Khẩu súng trường kiểu bullpup của Hare.\nNó có chức năng đánh lửa dễ dàng ngoài trời, và thiết bị ngắm tự động hỗ trợ khi thú dữ xuất hiện. Có điều khi gấu thật sự xuất hiện thì Hare cuống lên, nên chưa từng dùng được chức năng đó cho ra hồn."
+	},
+	"ako_dress": {
+		"intro": "Học viện Gehenna, quan hành chính của Ban Kỷ luật, như thư ký của trưởng ban Hina.\n\nĐể trợ giúp Hina cả ở bữa tiệc của Gehenna, cô phải mặc váy dạ hội. Nhờ làm việc cẩn thận, thường ngày cô được nhiều thành viên trong ban kính trọng. Lần này cô dự định tỏa sáng như một đặc vụ hoàn hảo... Ako nói đầy tự tin như thế.",
+		"quote": "Nhiệm vụ lần này không có lấy một kẽ hở đâu ạ",
+		"hobby": "Trưởng ban Hina",
+		"weaponName": "Hot Shot",
+		"weaponDesc": "Khẩu súng ngắn Ako mang theo.\nĐây là minh chứng cho năng lực của một quan hành chính. Khẩu súng vẫn được Ako giữ gìn cẩn thận này, giờ còn là vũ khí bí mật của đặc vụ đặc biệt Gehenna... cốt truyện đã được thêm vào như thế."
+	},
+	"ibuki": {
+		"intro": "Học viện Gehenna, nghị viên và là linh vật của \"Vạn Ma Điện\".\n\nVốn thuộc bậc tiểu học của Gehenna, nhưng được công nhận năng lực nên cô bé gia nhập \"Vạn Ma Điện\", nơi chỉ những học sinh ưu tú của Gehenna mới vào được. Nhỏ tuổi nhất ở đây, cô bé được mọi người yêu quý vì sự đáng yêu hết mình. Cũng vì thế, để không làm phiền các đàn chị, cô bé ngoan ngoãn này hôm nay vẫn cố gắng.",
+		"hobby": "Soạn bài và ôn bài, sưu tầm thú bông",
+		"weaponName": "Bang Bang-chan!",
+		"weaponDesc": "Khẩu súng Ibuki rất quý.\nIbuki dán những nhãn dán yêu thích và gắn phụ kiện lên khẩu súng tiêu chuẩn được các đàn chị ở Vạn Ma Điện truyền lại. Với Ibuki, đây là báu vật không gì thay thế được."
+	},
+	"makoto": {
+		"intro": "Học viện Gehenna, chủ tịch của \"Vạn Ma Điện\".\n\nMuốn thứ gì là không ngại bất cứ mưu kế nào, cô là kẻ tham vọng và mưu mô sống thật với ham muốn. Vì thái độ ấy mà cô hay chuốc khổ rồi nản, nhưng lại đứng dậy được ngay, một cô gái cứng cỏi. Cô cưng Ibuki như em gái, và cũng sai vặt Iroha như em gái.",
+		"quote": "Nào Sensei!\nĐã tới lúc cùng \"Vạn Ma Điện\" chúng ta tiến lên!",
+		"hobby": "Bày mưu, tính kế xấu, chơi với Ibuki",
+		"weaponName": "Duy ngã độc tôn",
+		"weaponDesc": "Khẩu súng bắn tỉa của Makoto.\nĐể thể hiện uy quyền, cô đặt làm trực tiếp từ một nghệ nhân nổi tiếng ở Gehenna, một tuyệt phẩm đích thực. Nhưng vì Makoto thích đứng sau ra lệnh hơn là ra mặt nên hiếm khi thật sự dùng tới."
+	},
+	"hina_dress": {
+		"intro": "Học viện Gehenna, trưởng Ban Kỷ luật thay váy dạ hội để dự tiệc.\n\nVề cơ bản cô là người ngại phiền phức, nhưng nghe nói Sensei đang mong chờ bữa tiệc của Gehenna nên cô hăng hái hơn thường ngày một chút. Từ ngày quyết định sẽ biểu diễn trước Sensei, cô luyện piano, thứ vốn không giỏi, chăm hơn mọi khi.",
+		"quote": "Vì Sensei, em sẽ cố gắng",
+		"hobby": "Ngủ, nghỉ ngơi",
+		"weaponName": "Màn cuối: Destroyer",
+		"weaponDesc": "Khẩu súng máy được Hina điều khiển như tay chân của mình.\nThường ngày nó không thương tiếc những kẻ vi phạm nội quy hay phá rối kỷ luật, nhưng riêng lần này, cô nâng niu nó thật cẩn thận vì một người."
+	},
+	"kayoko_dress": {
+		"intro": "Học viện Gehenna, trưởng phòng của Benriya 68 thâm nhập nhà hát opera.\n\nCô nói là không quen mặc đồ này, nhưng hoàn toàn chẳng thấy dấu hiệu gì. Cô không để tâm tới ánh mắt xung quanh, cứ thế lặng lẽ làm việc cần làm.",
+		"quote": "Em có lo, nhưng...\nkhông sao đâu. Mọi chuyện sẽ ổn cả",
+		"hobby": "Sưu tầm đĩa nhạc",
+		"weaponName": "Demon's Roar",
+		"weaponDesc": "Khẩu súng ngắn Kayoko thường mang theo.\nCó ống giảm thanh nên cũng hữu dụng trong những nhiệm vụ thâm nhập bí mật."
+	},
+	"aru_dress": {
+		"intro": "Học viện Gehenna, giám đốc của Benriya 68 nhận ủy thác thâm nhập.\n\nĐây là kiểu trang phục hiếm khi mặc, nhưng cô diện hoàn hảo. Nhận được công việc hard-boiled mơ còn không thấy, trong lòng cô rộn ràng, song không để lộ ra mặt.",
+		"quote": "Cuối cùng ngày này cũng tới.\nCứ xem em thể hiện nhé",
+		"hobby": "Học kinh doanh",
+		"weaponName": "Wine Red Admirer",
+		"weaponDesc": "Khẩu súng bắn tỉa Aru không rời tay cả trong nhiệm vụ đặc biệt.\nGiữa khung cảnh lộng lẫy, vẻ đẹp của nó lại càng tỏa sáng."
+	},
+	"akari_newyear": {
+		"intro": "Học viện Gehenna, Akari của Hội Nghiên cứu Ẩm thực mặc kimono đón năm mới.\n\nCô vẫn luôn mỉm cười như mọi khi, nhưng hình như có hơi háo hức một chút. Là vì đang rộn ràng chờ năm mới tới, hay là...",
+		"quote": "Năm mới thì phải nghĩ xem ăn gì trước đã.\nDĩ nhiên là cả ăn bao nhiêu nữa",
+		"hobby": "Ăn thật nhiều",
+		"weaponName": "Bottomless",
+		"weaponDesc": "Khẩu súng trường Akari hay dùng.\nAi cản trở chuyến đi và bữa ăn của cô thì trước hết sẽ phải nói chuyện với khẩu súng này."
+	},
+	"umika": {
+		"intro": "Học viện Liên hợp Hyakkiyako, học sinh năm nhất của Ban Tổ chức Lễ hội.\n\nXuất thân ở quê, từ xưa cô đã say mê những lễ hội tổ chức trên thành phố. Cô là chuyên gia nhớ hết mọi lễ hội diễn ra khắp Kivotos. Cứ mở miệng là bắn liên thanh về những lễ hội ít người biết, nên hay bị nói là im lặng thì đúng là mỹ nhân.",
+		"quote": "Nghe nói có lễ hội nên em chạy tới liền!\nỦa... không phải ạ?",
+		"hobby": "Trải nghiệm lễ hội, sưu tầm đồ lễ hội (tờ giới thiệu)",
+		"weaponName": "Không khí lễ hội",
+		"weaponDesc": "Khẩu súng trường Umika hay dùng.\nLúc báo hiệu lễ hội bắt đầu, lúc giải quyết rắc rối nho nhỏ ở lễ hội, lúc nào nó cũng là món đồ lễ hội hoàn hảo, cô khẳng định như thế.",
+		"gearName": "Búp bê lễ hội cũ",
+		"gearDesc": "Búp bê Umika mua ở lễ hội đầu tiên cô tham gia.\nChúng đi thành một đôi."
+	},
+	"tsubaki_guide": {
+		"intro": "Học viện Liên hợp Hyakkiyako, trưởng Câu lạc bộ Tu hành, người tu luyện giấc ngủ mọi lúc mọi nơi.\n\nNhân chuyến tham quan của trường, cô nhận vai hướng dẫn viên giới thiệu Hyakkiyako, nhưng cũng không bỏ việc tu luyện giấc ngủ. Lúc thì ngủ gật, lúc lại nói trúng phóc trọng tâm, cô cứ thế âm thầm làm tròn cả hai.",
+		"quote": "Mọi người ơi... bên này nè...\nxếp hàng nào, xếp hàng...",
+		"hobby": "Ngủ trưa",
+		"weaponName": "Bạn đồng hành của giấc ngủ II",
+		"weaponDesc": "Khẩu tiểu liên của Tsubaki.\nKhẩu súng nhỏ không cản trở việc tu luyện hằng ngày này cũng giúp ích nhiều khi cô làm hướng dẫn viên."
+	},
+	"kazusa_band": {
+		"intro": "Học viện Tổng hợp Trinity, thành viên Câu lạc bộ Đồ ngọt Sau giờ học, giọng ca chính kiêm bass của ban nhạc lập vội \"Sugar Rush\".\n\nVì lỡ miệng mà cô phải nhận vai hát chính. Nhưng với tính cách của mình, cô không bỏ chạy. Giờ cô đã quá quen với những chuyện ồn ào chạy cùng mọi người, nên ban nhạc cũng được cô đón nhận một cách bình thản.",
+		"quote": "Thiệt tình, ngày nào cũng không biết chán",
+		"hobby": "Ăn đồ ngọt \"một cách bình thường\"",
+		"weaponName": "Mabinogion",
+		"weaponDesc": "Khẩu súng máy cùng Kazusa viết nên trang sử mới.\nNó cũng là nhân chứng gần gũi nhất, ghi nhớ mọi dáng vẻ của Kazusa.",
+		"gearName": "Đĩa than Sugar Rush đặt riêng",
+		"gearDesc": "Đĩa LP thu lại lần đầu chơi trọn vẹn cả bài. Còn non tay nhưng rất ra dáng cô. Hình như ngoài bài hát, trong đó còn thu cả thứ gì đó bất ngờ...?"
+	},
+	"yoshimi_band": {
+		"intro": "Học viện Tổng hợp Trinity, thành viên Câu lạc bộ Đồ ngọt Sau giờ học, tay guitar của ban nhạc lập vội \"Sugar Rush\".\n\nCô chơi trong ban nhạc vì bị không khí lúc đó cuốn theo, nhưng luôn giữ tinh thần \"đã làm thì làm cho ra trò\". Cô còn lo cả phần hình ảnh như biểu tượng và trang phục của ban nhạc.",
+		"quote": "Nhìn cho kỹ vô đó!\nKhông có lần sau đâu!",
+		"hobby": "Dự sự kiện, săn món ngọt giới hạn",
+		"weaponName": "Sweets Driver",
+		"weaponDesc": "Khẩu súng trường Yoshimi luôn mang theo.\nBình thường nó là vũ khí để thắng trong những cuộc tranh giành đồ ngọt. Tiếng súng của nó giòn giã chẳng kém tiếng guitar của Yoshimi."
+	},
+	"airi_band": {
+		"intro": "Học viện Tổng hợp Trinity, thành viên Câu lạc bộ Đồ ngọt Sau giờ học, trưởng ban nhạc lập vội \"Sugar Rush\".\n\nMuốn thay đổi con người mờ nhạt của mình, cô dẫn mọi người tham gia sự kiện âm nhạc. Thật ra cô là nhân vật chính gắn kết cả câu lạc bộ, chỉ có mình cô là không nhận ra.",
+		"hobby": "Tìm món ngọt ngon, tiệc trà",
+		"weaponName": "Sô-cô-la bạc hà mát lành",
+		"weaponDesc": "Khẩu tiểu liên Airi rất quý.\nVẻ ngoài được trang trí như mọi khi gợi lại điều mà chính Airi cũng đã bỏ quên."
+	},
+	"kirara": {
+		"intro": "Học viện Gehenna, nữ sinh có tính cách tươi sáng.\n\nCô luôn mong chờ những điều mới mẻ và hồi hộp. Rất giỏi giao tiếp, cô có thể tám chuyện vui vẻ với cả người mới gặp lần đầu.",
+		"quote": "Hôm nay sẽ có điều gì làm tim đập rộn ràng đây ta~?",
+		"hobby": "Tám chuyện",
+		"weaponName": "Chocolate & Strawberry",
+		"weaponDesc": "Khẩu súng Kirara lúc nào cũng mang theo.\nĐược trang trí theo sở thích của Kirara, trông nó giống phụ kiện thời trang hơn là súng. Tên của nó lấy từ loại bánh crepe cô thích nhất trong thực đơn.",
+		"gearName": "Cuốn vở đầy kỷ niệm",
+		"gearDesc": "Cuốn sổ lò xo của Kirara. Trang nào cũng kín dấu vết học hành. Chỉ có điều hình như còn có cả nét chữ của người khác...?"
+	},
+	"momoi_maid": {
+		"intro": "Trường Khoa học Millennium, người viết kịch bản của Câu lạc bộ Làm game.\n\nVì một chuyện tình cờ, cô bị hiểu lầm là người của C&C và phải mặc cả đồ hầu gái. Rồi còn bị cuốn vào một vụ việc, nhưng cô đương đầu với nghịch cảnh bằng thái độ tươi sáng, đường hoàng rất riêng của mình.",
+		"quote": "Hầu gái đỉnh nhất đã xuất hiện! Vậy Sensei, chơi game trước đã nha!",
+		"hobby": "Chơi game",
+		"weaponName": "Unique Idea",
+		"weaponDesc": "Khẩu súng trường của Momoi.\nCô khẳng định muốn làm hầu gái thì phải có súng, nhưng tại sao thì chính cô cũng không rõ lắm."
+	},
+	"midori_maid": {
+		"intro": "Trường Khoa học Millennium, họa sĩ minh họa của Câu lạc bộ Làm game... đang giả làm người của C&C.\n\nCô khăng khăng rằng mình mặc đồ hầu gái là bất đắc dĩ, nhưng với nhiệm vụ thì có vẻ rất nghiêm túc.",
+		"quote": "Nếu cần, em sẽ trở thành một hầu gái hoàn hảo. Xin hãy dõi theo em, chủ nhân.",
+		"hobby": "Vẽ tranh",
+		"weaponName": "Fresh Inspiration",
+		"weaponDesc": "Khẩu súng bắn tỉa của Midori.\nCô cho rằng để thành một hầu gái hoàn hảo thì cũng cần có súng."
+	},
+	"serika_swimsuit": {
+		"intro": "Trường Trung học Abydos, thủ quỹ của Ủy ban Đối sách Abydos tới khu nghỉ dưỡng để có kỳ nghỉ tuyệt nhất.\n\nThất bại bao lần cũng không chịu khuất phục, cô đối diện với kỳ nghỉ nghiêm túc chẳng kém gì đi làm thêm. Nhìn qua cứ như đang bị thứ gì rượt đuổi, nhưng cô đang có khoảng thời gian vui vẻ cùng mọi người trong ủy ban.",
+		"quote": "Kỳ nghỉ này! Em nhất định sẽ chơi cho thật vui!",
+		"hobby": "Tiết kiệm tiền, làm thêm",
+		"weaponName": "Sincerity",
+		"weaponDesc": "Khẩu súng trường Serika không quên mang theo cả khi tới khu nghỉ dưỡng.\nĐang nghỉ cũng không lơ là. Trái lại, cô giữ nó ở trạng thái tốt nhất để tận hưởng một kỳ nghỉ trọn vẹn nhất."
+	},
+	"kanna_swimsuit": {
+		"intro": "Trường Cảnh sát Valkyrie, cục trưởng Cục Công an được cử đi làm nhân viên cứu hộ.\n\nKỹ năng bơi, khả năng nhận ra nguy hiểm và phán đoán tình hình đều tốt, nhưng có lẽ vì ấn tượng cứng nhắc vốn có nên cô đang chật vật với việc tiếp người dân.",
+		"quote": "Đã nhận yêu cầu khẩn cấp. Xuất phát ngay.",
+		"hobby": "Đọc sách, xem phim (thể loại trinh thám)",
+		"weaponName": "Súng lục chế thức Valkyrie số 17",
+		"weaponDesc": "Khẩu súng ngắn tiêu chuẩn do Trường Cảnh sát Valkyrie cấp.\nĐã được gia công chống nước để dùng được ở nơi có nước."
+	},
+	"fubuki_swimsuit": {
+		"intro": "Trường Cảnh sát Valkyrie, cô học sinh lười biếng của Cục An toàn Sinh hoạt được cử đi làm nhân viên cứu hộ.\n\nTưởng là sẽ được trốn việc nên cô nhận nhiệm vụ ở công viên nước rất thoải mái. Tới nơi, cô vẫn luôn bày mưu tính kế sao cho trốn được việc.",
+		"quote": "Phiền ghê... em cũng phải làm hả~?",
+		"hobby": "Giải ô chữ, nghe đài",
+		"weaponName": "Súng trường chế thức Valkyrie số 14",
+		"weaponDesc": "Khẩu súng trường tiêu chuẩn Fubuki được Trường Cảnh sát Valkyrie cấp.\nBản thân người dùng thì mong nó không có dịp ra trận."
+	},
+	"kirino_swimsuit": {
+		"intro": "Trường Cảnh sát Valkyrie, học sinh nhiệt huyết của Cục An toàn Sinh hoạt được cử đi làm nhân viên cứu hộ.\n\nTinh thần thì không chê vào đâu được, khổ nỗi thực lực không theo kịp. Nhưng cô không nản, vẫn dốc toàn lực cho nhiệm vụ cứu hộ.",
+		"hobby": "Vừa đi vừa ăn",
+		"weaponName": "Súng lục chế thức Valkyrie số 3",
+		"weaponDesc": "Khẩu súng ngắn tiêu chuẩn Kirino được Trường Cảnh sát Valkyrie cấp.\nCó lẽ nhờ tinh thần trách nhiệm của nhân viên cứu hộ mà cô bắn khá hơn mọi khi?"
+	},
+	"moe_swimsuit": {
+		"intro": "Học viện Đặc biệt SRT, điều phối viên của Tiểu đội RABBIT tới làng chài để thực hiện nhiệm vụ thâm nhập.\n\nCô đang phấn khích vì được thử vũ khí trong môi trường khác thường ngày. Không giống các đội viên khác, cô mặc bộ đồ bơi thiết kế táo bạo, và khăng khăng rằng đây cũng là một phần của sự hủy diệt.",
+		"quote": "RABBIT 3 đây.\nBắn tên lửa được chưa~?",
+		"hobby": "Pháo hoa bắn lên trời",
+		"weaponName": "Súng lục RABBIT kiểu 224",
+		"weaponDesc": "Khẩu súng ngắn tiêu chuẩn Moe được Học viện Đặc biệt SRT cấp.\nKhung súng làm bằng hợp kim molypden bền chắc, bắn nhanh liên tục được ngay cả ở bờ biển nóng ẩm."
+	},
+	"hoshino_battle_tank": {
+		"intro": "Trường Trung học Abydos, cựu hội phó Hội học sinh Abydos, hiện là hội trưởng Ủy ban Đối sách, một cô gái lười biếng.\n\nCô mang lại những vũ khí từng cất đi và chuyển sang phong thái hợp với chiến đấu hơn. Ngoài điều đó ra thì vẫn là Hoshino thường ngày, nhưng khi đã vũ trang, đôi lúc lại thoáng thấy ánh mắt nghiêm túc của cô.",
+		"quote": "Ông chú này sẽ nghiêm túc một chút nha.\nUhe~ cũng hơi ngượng đó",
+		"hobby": "Ngủ trưa, nằm lăn lóc",
+		"weaponName": "Eye of Horus",
+		"weaponDesc": "Khẩu shotgun thiết kế đơn giản Hoshino hay dùng.\nĐây là phần cốt lõi trong trang bị của Hoshino."
+	},
+	"hoshino_battle_dealer": {
+		"intro": "Trường Trung học Abydos, cựu hội phó Hội học sinh Abydos, hiện là hội trưởng Ủy ban Đối sách, một cô gái lười biếng.\n\nCô mang lại những vũ khí từng cất đi và chuyển sang phong thái hợp với chiến đấu hơn. Ngoài điều đó ra thì vẫn là Hoshino thường ngày, nhưng khi đã vũ trang, đôi lúc lại thoáng thấy ánh mắt nghiêm túc của cô.",
+		"quote": "Ông chú này sẽ nghiêm túc một chút nha.\nUhe~ cũng hơi ngượng đó",
+		"hobby": "Ngủ trưa, nằm lăn lóc",
+		"weaponName": "Eye of Horus + súng lục phụ",
+		"weaponDesc": "Khẩu shotgun Hoshino hay dùng kết hợp với khẩu súng ngắn được cất giữ cẩn thận bấy lâu.\nBảo bối gia truyền cô chỉ dùng khi đổi khỏi phong cách chiến đấu thường ngày để chuyển sang tấn công."
+	},
+	"shiroko_terror": {
+		"intro": "Shiroko từ dòng thế giới khác, người đã tới đây cùng Phrenapates.\n\nCô là cùng một người với Shiroko ở thế giới này, nhưng mang dáng vẻ trưởng thành hơn một chút. Cô quý Abydos, vì sự phục hưng của trường và khu tự trị thì cách nào cũng không từ, song thỉnh thoảng lại có những hành động bất ngờ.",
+		"quote": "Ừm, nên là vẫn...\nchưa sao đâu",
+		"hobby": "Chạy bộ, rèn thể lực, đạp xe đường trường",
+		"weaponName": "BLACK FANG 465",
+		"weaponDesc": "Khẩu súng trường Shiroko hay dùng.\nĐây đó có dấu vết sửa chữa, nhưng được chăm sóc thường xuyên nên vẫn dùng tốt."
+	},
+	"atsuko_swimsuit": {
+		"intro": "Thành viên Arius Squad ra bãi biển chơi.\n\nBiển hay lễ hội đều là lần đầu nên cô vui hơn mọi khi. Cô định dùng chiếc máy ảnh kỹ thuật số mua ở Chợ Đen để lưu lại kỷ niệm về biển.",
+		"hobby": "Chăm sóc hoa",
+		"weaponName": "Scorpius",
+		"weaponDesc": "Khẩu tiểu liên của Atsuko.\nNó góp phần bảo vệ mùa hè của cả đội."
+	},
+	"saori_swimsuit": {
+		"intro": "Thủ lĩnh của Arius Squad, người vẫn đang đi tìm chính mình.\n\nVì không rành chuyện đời nên đôi khi cô làm những việc bất ngờ, nhưng công việc đã nhận thì luôn làm một cách thành thật.",
+		"quote": "Nhiệm vụ tiếp theo là gì?",
+		"hobby": "Không có",
+		"weaponName": "Súng trường tấn công của Arius",
+		"weaponDesc": "Khẩu súng trường của Saori.\nGiữa đủ loại việc làm thêm, nó vẫn được chăm sóc kỹ lưỡng để phát huy đúng tính năng."
+	},
+	"hiyori_swimsuit": {
+		"intro": "Thành viên Arius Squad ra bãi biển chơi.\n\nNhờ kiến thức đọc được trên tạp chí mà cô rất mong chờ bãi biển, nhưng với tính hay nghĩ tiêu cực thì khó lòng vui trọn 100%.",
+		"quote": "C-chỗ tổ chức lễ hội... là ở đây ạ?",
+		"hobby": "Sưu tầm tạp chí",
+		"weaponName": "Identity",
+		"weaponDesc": "Khẩu súng bắn tỉa của Hiyori.\nGiờ thứ được nhắm tới là giải thưởng chứ không phải kẻ địch, nhưng độ chính xác thì vẫn không đổi."
+	},
+	"marina_qipao": {
+		"intro": "Học viện Liên bang Red Winter, trưởng ban bảo an Marina mặc sườn xám trong buổi giao lưu với Shanhaijing.\n\nBị gấu trúc dễ thương hớp hồn, cảm động trước sự tiếp đãi của Shanhaijing, cô đang vô cùng tận hưởng buổi giao lưu.\nCô bối rối vì bộ đồ khác hẳn ở Red Winter, nhưng ai cũng khen là hợp.",
+		"quote": "C-có ổn không... nhỉ?\nMặc thế này mà được sao?",
+		"hobby": "Đi dạo, xung phong",
+		"weaponName": "Balalaika",
+		"weaponDesc": "Khẩu tiểu liên gắn băng đạn trống Marina hay dùng.\nDù ở đâu, dù mặc gì, nó vẫn trút xuống không thương tiếc những kẻ nghi ngờ uy quyền của Red Winter."
+	},
+	"tomoe_qipao": {
+		"intro": "Học viện Liên bang Red Winter, trưởng phòng thư ký Tomoe mặc sườn xám trong buổi giao lưu với Shanhaijing.\n\nTuy bỡ ngỡ trước môi trường khác Red Winter, cô vẫn tận hưởng buổi giao lưu. Bộ trang phục mới cũng được cô khoác lên với vẻ rất hứng thú.\nTrong buổi giao lưu lần này, tài ăn nói khéo léo và con mắt tinh tường của cô vẫn nguyên phong độ.",
+		"quote": "Vùng đất mới, trang phục mới...\nVậy, nên bắt đầu câu chuyện từ đâu nhỉ?",
+		"hobby": "Diễn thuyết kích động",
+		"weaponName": "Vernost",
+		"weaponDesc": "Khẩu súng bắn tỉa của Tomoe.\nCô nói không muốn dùng tới nó trong buổi giao lưu, nhưng cái đó cũng còn tùy lúc."
+	},
+	"reijo": {
+		"intro": "Trường Trung học Shanhaijing, quản lý cửa hàng chính của \"Thương hội Huyền Vũ\", kiêm trợ lý của Rumi và nhân viên bảo vệ.\n\nCô là tín đồ kung fu chính hiệu, bất kể đâu cũng bắt chước câu nói và động tác của một võ sư nổi tiếng nọ. Bề ngoài trông lạnh lùng điềm tĩnh, nhưng đôi khi cô cũng để lộ nhiệt huyết nóng bỏng.",
+		"quote": "Sensei có hứng thú với kungfu hay võ thuật không?",
+		"hobby": "Luyện kungfu, thưởng thức món ngon",
+		"weaponName": "Minh kính chỉ thủy",
+		"weaponDesc": "Khẩu súng trường của Reijo.\nCô đã cải tiến theo cách của mình để súng và quyền hòa làm một. Tài bắn súng thì... nhờ luyện tập không ngừng, nghe nói cũng khá lên chút ít."
+	},
+	"kisaki": {
+		"intro": "Trường Trung học Shanhaijing, môn chủ của hội học sinh \"Huyền Long Môn\".\n\nLời lẽ cổ kính uy nghiêm cộng với ấn tượng có phần thần bí khiến cô toát lên vẻ khó gần. Bản thân cô thì lại tận dụng chính hình ảnh ấy cho công việc. Thỉnh thoảng cô \"vi hành\" xuống phố, ít ai nhận ra, nhưng những người biết chuyện thì mỉm cười dõi theo.",
+		"quote": "Nào, định cho bổn tọa xem điều gì đây?",
+		"hobby": "Trà đạo, vi hành",
+		"weaponName": "Tri bỉ tri kỷ",
+		"weaponDesc": "Khẩu tiểu liên Kisaki hay dùng.\nBiết người biết ta là khởi đầu của mọi chuyện, cô nghĩ như vậy."
+	},
+	"mari_idol": {
+		"intro": "Học viện Tổng hợp Trinity, nữ tu của Sisterhood và là trưởng nhóm nhạc thần tượng \"Antique Seraphim\".\n\nBắt đầu chỉ vì muốn giúp người, vậy mà khi nhận ra thì cô đã đứng trên sân khấu như một thần tượng thực thụ. Có lẽ mong muốn \"làm cho mọi người hạnh phúc\" của Mari vốn đã hợp để làm thần tượng.",
+		"quote": "Thật ra... em vẫn luôn ngưỡng mộ các thần tượng.",
+		"hobby": "Cầu nguyện, suy ngẫm",
+		"weaponName": "Piety",
+		"weaponDesc": "Khẩu súng ngắn luôn ở bên cô cả khi mặc đồ thần tượng.\nThiết kế trang nhã nên phối với trang phục cũng không lạc lõng."
+	},
+	"sakurako_idol": {
+		"intro": "Học viện Tổng hợp Trinity, nữ tu của Sisterhood và là thành viên nhóm nhạc thần tượng \"Antique Seraphim\".\n\nĐể xóa bỏ định kiến và hiểu lầm về Sisterhood, cô tình nguyện tham gia sự kiện thần tượng. Cô lo rằng mình không hợp, nhưng trong nội bộ Sisterhood thì được khen hết lời, còn có cả người hâm mộ cuồng nhiệt.",
+		"quote": "Chắc chắn mọi người cũng sẽ nhận ra thôi.",
+		"hobby": "Cầu nguyện",
+		"weaponName": "Người dệt nên thanh tẩy",
+		"weaponDesc": "Dù thay bộ đồ nào đi nữa, thiết kế của khẩu súng vẫn không đổi.\nCũng giống như Sakurako một lòng một dạ."
+	},
+	"mine_idol": {
+		"intro": "Học viện Tổng hợp Trinity, đoàn trưởng Hiệp sĩ đoàn Cứu hộ và là thành viên nhóm nhạc thần tượng \"Antique Seraphim\".\n\nVì muốn trở thành \"đoàn trưởng cứu hộ dễ gần\", cô tình nguyện tham gia sự kiện thần tượng. Mặc đồ thần tượng rồi mà tính nghiêm túc, cứng đầu vẫn không đổi, nhưng có vẻ cô đã thành thật hơn một chút với việc mình thích đồ dễ thương.",
+		"hobby": "Sưu tầm đồ y tế",
+		"weaponName": "Minh chứng cứu hộ",
+		"weaponDesc": "Khẩu shotgun Mine hay dùng.\nCũng như hoạt động thần tượng nối tiếp công việc của Hiệp sĩ đoàn Cứu hộ, có lẽ khẩu súng này cũng là một món phụ kiện của thần tượng."
+	},
+	"chiaki": {
+		"intro": "Học viện Gehenna, nghị viên kiêm thư ký của \"Vạn Ma Điện\".\n\nCô gái lúc nào cũng tươi vui, cởi mở. Vì sở thích, cô phát hành \"Tuần san Vạn Ma Điện\". Để nhiều học sinh hơn biết Ibuki dễ thương thế nào, ngày đêm cô không ngừng viết bài.",
+		"quote": "Nhìn vào đây! Nào, cười lên!",
+		"hobby": "Phát hành tuần san, kết bạn",
+		"weaponName": "Camera Blitz",
+		"weaponDesc": "Khẩu súng trường dành riêng cho Chiaki.\nBộ phận che lửa đầu nòng đã được chỉnh lại nên khi bắn sẽ phun lửa rất hoành tráng."
+	},
+	"satsuki": {
+		"intro": "Học viện Gehenna, nghị viên kiêm trưởng ban tình báo của \"Vạn Ma Điện\".\n\nVì một kế hoạch nọ, cô học đủ loại thuật thôi miên, nhưng số lần thành công chỉ đếm trên đầu ngón tay. Thất bại liên tiếp vẫn không bỏ cuộc mà tiến lên, một cô gái lì đòn. Tính thong thả, thích gì làm nấy. Cực kỳ sợ côn trùng và những thứ đáng sợ.",
+		"quote": "Sensei dần dần muốn thề trung thành với Vạn Ma Điện nào~",
+		"hobby": "Nghiên cứu điều khiển tâm trí, mua sắm",
+		"weaponName": "NK Delta",
+		"weaponDesc": "Khẩu súng ngắn Satsuki hay dùng.\nTrái với cái tên đao to búa lớn, nó không mạnh lắm mà chú trọng vào sự dễ dùng, rất đúng với Satsuki vốn sợ đau."
+	},
+	"yuuka_pajama": {
+		"intro": "Trường Khoa học Millennium, thủ quỹ của Seminar thay đồ ngủ để nghỉ ngơi thong thả.\n\nNgày ngày cô làm việc hoàn hảo, nhưng vì căng thẳng từ những rắc rối không dứt và chứng mất ngủ nên khó mà nói là được nghỉ ngơi đầy đủ.\nCô đã chuẩn bị chiếc gối êm và bộ đồ ngủ mềm mại... nhưng vì ai đó cứ khuấy đảo Millennium bất kể ngày đêm, ngày được ngủ say xem ra còn xa.",
+		"quote": "Chuẩn bị cho giấc ngủ ngon cũng hoàn hảo~",
+		"hobby": "Tính toán",
+		"weaponName": "Logic & Reason",
+		"weaponDesc": "Hai khẩu tiểu liên của Yuuka.\nChúng vẫn luôn thay cô nói lên sự hợp lý và lý trí, nhưng riêng chứng mất ngủ thì đành chịu."
+	},
+	"noa_pajama": {
+		"intro": "Trường Khoa học Millennium, thư ký của Seminar thay đồ ngủ để tận hưởng giờ nghỉ yên bình.\n\nCô em khóa dưới dễ thương và cô bạn cùng khóa tốt bụng cứ chồng hiểu lầm lên hiểu lầm rồi gây ra chuyện, còn Noa thì lặng lẽ dõi theo. Dĩ nhiên là không quên mỉm cười và ghi chép.",
+		"quote": "Sắc màu của bóng đêm thì nên diễn tả bằng lời thế nào nhỉ?",
+		"hobby": "Đọc sách, đọc thuộc lòng",
+		"weaponName": "Phán quyết của thư ký",
+		"weaponDesc": "Khẩu súng ngắn kèm bộ chuyển đổi của Noa.\nThu báng lại, nó có kích cỡ vừa đẹp để làm chặn giấy. Cô hay dùng nó làm bạn đọc sách trước khi ngủ."
+	},
+	"seia": {
+		"intro": "Học viện Tổng hợp Trinity, thủ lĩnh của \"Sanctus\", một trong các phái học sinh tạo nên Trinity.\n\nCô nói năng ra vẻ học thuật và khó nắm bắt. Là mọt sách nên cô hay ở trong đại thư viện. Từ khi vết thương lành lại, cô đôi lúc trẻ con hơn trước.",
+		"quote": "Rồi một ngày... con đường sẽ nối liền.",
+		"hobby": "Giải đố, đọc sách",
+		"weaponName": "Tia sáng sắc bén",
+		"weaponDesc": "Khẩu súng ngắn Seia hay dùng.\nThiết kế toát lên khí chất xứng với một thành viên Tea Party. Giống chủ nhân đôi khi độc miệng, lúc nào nó cũng nạp sẵn đạn."
+	},
+	"asuna_uniform": {
+		"intro": "Trường Khoa học Millennium, đặc vụ \"C&C\" nhận vai hướng dẫn viên của Millennium EXPO.\n\nCô mặc đồng phục để làm hướng dẫn viên, nhưng nghe nói còn kiêm cả việc vệ sĩ. Nhờ tính vui tươi vốn có mà cô rất được yêu thích.",
+		"quote": "Mình làm thật nhiều trò vui nha!",
+		"hobby": "Tập kích",
+		"weaponName": "Surprise Party",
+		"weaponDesc": "Khẩu súng trường của Asuna.\nVẫn như cũ, nó mang cái tên thể hiện đúng tính cách của cô."
+	},
+	"karin_uniform": {
+		"intro": "Trường Khoa học Millennium, đặc vụ \"C&C\" nhận vai hướng dẫn viên của Millennium EXPO.\n\nVì vừa hướng dẫn trong hội trường vừa bảo vệ khách quan trọng nên cô mặc đồng phục. Do đặc thù câu lạc bộ, thường ngày cô toàn mặc đồ hầu gái, nên không giấu được rộn ràng trước dịp hiếm có này. Ôn hòa và dễ gần, cô cũng rất được tin cậy khi làm hướng dẫn viên.",
+		"hobby": "Dọn dẹp",
+		"weaponName": "Hawkeye",
+		"weaponDesc": "Khẩu súng bắn tỉa chống vật liệu dành riêng cho Karin.\nDù là mục tiêu nào, nó vẫn bắn hạ chính xác tuyệt đối."
+	},
+	"neru_uniform": {
+		"intro": "Trường Khoa học Millennium, thủ lĩnh \"C&C\" nhận vai hướng dẫn viên của Millennium EXPO.\n\nBình thường thì cô nhất định từ chối, nhưng lần này đành miễn cưỡng nhận lời. Công việc chính là bảo vệ và hướng dẫn. Hình như cô còn đang ngầm thực hiện một nhiệm vụ bí mật...?",
+		"quote": "Hầy... mặc hoài vẫn không quen nổi.",
+		"hobby": "Chiến thắng",
+		"weaponName": "Twin Dragon",
+		"weaponDesc": "Hai khẩu tiểu liên của Neru.\nTrang phục có thay đổi, nhưng tia lửa phun ra từ họng súng thì vẫn vậy."
+	},
+	"rio": {
+		"intro": "Trường Khoa học Millennium, hội trưởng của hội học sinh \"Seminar\".\n\nLà người theo chủ nghĩa duy lý, vì sự an toàn của Millennium và thế giới, cô không từ thủ đoạn nào. Kết quả là cô bị gọi bằng cái tên \"Big Sister\". Cô có gu thẩm mỹ rất riêng, và \"Avant-Garde-kun\" cho thấy một phần của gu ấy.",
+		"quote": "Chúng ta sẽ gặp lại nhau ở nơi không có ánh sáng.",
+		"hobby": "Thiết kế",
+		"weaponName": "Người lập kế hoạch",
+		"weaponDesc": "Khẩu súng ngắn phòng thân của Rio.\nCô bắn súng kém, nhưng vẫn mang theo vì ở Kivotos mà không có súng thì thật phi lý."
+	},
+	"maki_camp": {
+		"intro": "Thành viên Veritas thay đồ ấm cho hợp với mùa đông lạnh giá.\n\nCô không hào hứng với chuyến leo núi bỗng dưng diễn ra, nhưng rồi khung cảnh mới cho cô cảm hứng nên cũng vui theo cách của mình. Chỉ tiếc là không chia sẻ được lên mạng.",
+		"quote": "Có chỗ nào làm toan vẽ ngon không ta...?",
+		"hobby": "Graffiti, chơi game",
+		"weaponName": "Auto Lacquer",
+		"weaponDesc": "Khẩu súng máy Maki cũng hay dùng khi vẽ graffiti.\nMang đi cắm trại hay leo núi thì hơi nặng, nhưng tâm hồn nghệ thuật rực cháy đâu kén chọn nơi chốn."
+	},
+	"sena_casual": {
+		"intro": "Học viện Gehenna, trưởng Câu lạc bộ Y học Cấp cứu mặc thường phục để tận hưởng ngày nghỉ.\n\nNgày nghỉ cô vẫn không quên sứ mệnh của một trưởng câu lạc bộ cấp cứu. Nhưng trong lòng thì hình như đang mong \"chuyện gì đó\" xảy ra để ngày nghỉ thêm vui. Vì vậy trông cô tò mò hơn hẳn mọi khi.",
+		"quote": "Hôm nay em được nghỉ.",
+		"hobby": "Trực chờ, sắp xếp thuốc men",
+		"weaponName": "Bộ đột nhập cấp cứu",
+		"weaponDesc": "Khẩu súng phóng lựu nòng ngắn của Sena.\nDù là ngày nghỉ, tính năng của nó cũng chẳng có gì thay đổi."
+	},
+	"juri_parttime": {
+		"intro": "Học viện Gehenna, thành viên Câu lạc bộ Nhà ăn mặc đồng phục chỗ làm thêm.\n\nTưởng đâu cuối cùng cũng nấu xong một món bình thường... rồi Juri lại nhận kết quả y như mọi lần. Dù vậy, cô không quên niềm vui ở những khoảnh khắc thành công hiếm hoi, và hôm nay vẫn chăm chỉ tập nấu ăn.",
+		"quote": "Em bắt đầu đi làm thêm rồi!",
+		"hobby": "Nghiên cứu nấu ăn theo kiểu riêng",
+		"weaponName": "Súng tự vệ Câu lạc bộ Nhà ăn loại B",
+		"weaponDesc": "Khẩu shotgun của Juri.\nNgay cả khi làm thêm, đây vẫn là trang bị không thể thiếu... nghe đâu là vậy."
+	},
+	"izumi_newyear": {
+		"intro": "Học viện Gehenna, thành viên Hội Nghiên cứu Ẩm thực mặc đồ lễ hội đón năm mới.\n\nNăm mới tới, dù thay bộ đồ nào đi nữa, hành trình thử thách và khám phá đồ ăn của Izumi vẫn tiếp diễn. Đó chính là động lực và cũng là con người cô.",
+		"quote": "Năm nay em cũng sẽ tìm ra những hương vị mới~!",
+		"hobby": "Ăn và nấu những món kỳ dị",
+		"weaponName": "Daily Cutlery",
+		"weaponDesc": "Khẩu súng máy hạng nặng của Izumi.\nTìm tới chân trời ẩm thực mới, hôm nay cô vẫn mở đường bằng khẩu súng yêu quý."
+	},
+	"rei": {
+		"intro": "Trường Khoa học Millennium, tay đánh số 4 mê bóng chày hết mực.\n\nCô ôm chí lớn cải tổ \"Câu lạc bộ Bóng chày Millennium\", nơi mọi người chỉ toàn nghiên cứu vật lý và động lực học. Cô lạ lùng hợp cạ với Sumire, người giải quyết mọi thứ bằng cơ bắp... tưởng thế, chứ vào trận thật thì đôi khi lại lệch nhịp.",
+		"quote": "Tập như thi đấu, thi đấu như tập!",
+		"hobby": "Xem thể thao, phân tích niên giám",
+		"weaponName": "Moonshot!",
+		"weaponDesc": "Khẩu súng không giật của Rei, gửi gắm ước mơ đánh home run.\nMột ngày nào đó tôi sẽ đánh bóng bay tới mặt trăng...! Cô mạnh miệng tuyên bố như vậy."
+	},
+	"sumire_parttime": {
+		"intro": "Trường Khoa học Millennium, trưởng Câu lạc bộ Thể hình.\n\nNhân một dịp nọ mà Sumire đi làm thêm bán hàng rong ở sân bóng, nhưng bộ đồ dồn trọng lượng lên toàn thân cũng kiêm luôn việc tập luyện, nên xem ra cô cũng khá ưng.",
+		"quote": "Bổ sung nước và dinh dưỡng là nền tảng của mọi thứ.",
+		"hobby": "Tập thể hình, làm vườn",
+		"weaponName": "Tạ tay đời mới nhất của Millennium",
+		"weaponDesc": "Khẩu shotgun Sumire dùng cả khi tập thể dục.\nNghe nói nó cũng phát huy tác dụng khi vừa tập tạ vừa làm thêm."
+	},
+	"saori_dress": {
+		"intro": "Phân hiệu Arius, thủ lĩnh của Arius Squad phải mặc váy dạ hội vì công việc.\n\nMặc chỉ vì hoàn cảnh đưa đẩy, vậy mà có vẻ cô lại thích chiếc váy. Niềm khao khát được làm đẹp vô thức lộ ra, song bản thân cô vẫn chưa nhận thấy.",
+		"quote": "K-không vấn đề gì. Vì công việc mà...",
+		"hobby": "Không có",
+		"weaponName": "Súng trường tấn công của Arius",
+		"weaponDesc": "Khẩu súng trường của Saori.\nTrang phục khác đi, nhưng khẩu súng quen tay thì vẫn như cũ."
+	},
+	"hikari": {
+		"intro": "Học viện Đường sắt Highlander, cán bộ của CCC (Trung tâm Điều khiển Trung ương).\n\nCô có tài lái tàu vượt trội nên được chọn làm cán bộ cùng em song sinh Nozomi. Thế nhưng cô cực kỳ kém khoản giấy tờ và quản lý. Sống thật với ham muốn nhất thời, chẳng bận tâm ánh mắt người khác, cô thích gì làm nấy và gây ra đủ thứ chuyện.",
+		"quote": "Tuyển thủ Hikari, ra sân~",
+		"hobby": "Tập lái (rất kỳ quái), quan sát kiến",
+		"weaponName": "Ticket Punch",
+		"weaponDesc": "Khẩu súng ngắn Hikari hay dùng.\nCực kỳ hiệu quả với những hành khách \"phiềnnn\" hay làm loạn. Nói gì thì nói, có vẻ cô vẫn chăm chút nó đều đặn."
+	},
+	"nozomi": {
+		"intro": "Học viện Đường sắt Highlander, cán bộ của CCC (Trung tâm Điều khiển Trung ương).\n\nVui tính, hoạt bát và không để ý chuyện nhỏ nhặt. Có lẽ vì thế mà cô thường xuyên gây rắc rối cùng chị song sinh Hikari. Thấy gì có vẻ hay là nhảy vào đã, nhưng riêng việc vận hành tàu thì cô làm rất có trách nhiệm.",
+		"quote": "Pahyahya! Để mọi người chờ rồi!",
+		"hobby": "Phá kỷ lục tốc độ",
+		"weaponName": "Deadly Switch",
+		"weaponDesc": "Khẩu súng ngắn Nozomi hay dùng.\nBình thường ít dùng, nhưng nó luôn được bảo dưỡng kỹ để loại bỏ bất cứ lúc nào những thứ làm rối giờ tàu."
+	},
+	"aoba": {
+		"intro": "Học viện Đường sắt Highlander, kỹ sư của Ban Quản lý Vận tải Hàng hóa.\n\nCô hướng nội và nhát gan, nhưng cũng có lúc buông lời cay độc rất tỉnh. Vì nói lí nhí nên hơi khó phân biệt lời cô nói có phải đang nói xấu hay không. Lúc nào cũng ngập đầu trong việc và hay gặp chuyện vô lý, cô ôm nỗi bất mãn lớn với cuộc đời này.",
+		"hobby": "Tưởng tượng, buông lời cay độc như không",
+		"weaponName": "Kỳ vọng nửa vời",
+		"weaponDesc": "Khẩu shotgun Aoba hay dùng.\nNó thể hiện một cách nghịch lý quan niệm \"không kỳ vọng\" của cô. Nghe nói rất hợp để thổi bay những thứ ngứa mắt..."
+	},
+	"pina_guide": {
+		"intro": "Học viện Liên hợp Hyakkiyako, cô gái nhận vai hướng dẫn viên nhân chuyến tham quan của trường.\n\nLàm hướng dẫn viên rồi mà sự vui tươi hoạt bát của cô vẫn không mất đi. Trái lại, nhờ tính cách ấy mà cô say mê công việc hướng dẫn hơn ai hết. Có điều có lẽ cần để mắt một chút, xem cô có lẫn lộn giữa trải nghiệm làm hiệp khách với chuyến tham quan hay không...",
+		"quote": "Hiệp khách, có mặt tại ĐÂY!",
+		"hobby": "Xem phim giang hồ nghĩa hiệp",
+		"weaponName": "Cuộc đấu súng vô nghĩa vô tình",
+		"weaponDesc": "Khẩu súng máy của Pina.\nNhiệt huyết cháy không ngừng của nó nóng bỏng như trái tim cô."
+	},
+	"nagusa": {
+		"intro": "Học viện Liên hợp Hyakkiyako, cô gái của Ủy ban Hòa giải Bách Hoa Liêu Loạn.\n\nVốn là phó ủy viên trưởng, sau khi ủy viên trưởng đời trước là Ayame biến mất, cô được truyền lại khẩu Bách Liên. Cô nhát gan, tự ti và thiếu quyết đoán, nhưng vì người quan trọng với mình, trong cô vẫn ẩn chứa sức mạnh để vượt qua nỗi sợ mà tiến lên.",
+		"quote": "Ngóng trông giây phút trăm hoa đua nở",
+		"hobby": "Thiền, đọc sách",
+		"weaponName": "Bách Liên",
+		"weaponDesc": "Khẩu súng trường cũ kỹ toát lên vẻ thần bí.\nKhẩu súng được truyền qua nhiều đời từ đại tiên tri Kuzunoha, ai dùng được khẩu Bách Liên này là minh chứng cho người kế thừa chính thống của Bách Hoa Liêu Loạn. Vô số vết xước và dấu sửa chữa kể lại lịch sử cùng những nỗi niềm được nối tiếp."
+	},
+	"niya": {
+		"intro": "Học viện Liên hợp Hyakkiyako, trưởng Câu lạc bộ Âm dương.\n\nNgười ngoài biết tới cô như hội trưởng hội học sinh, nhưng do cách học viện liên hợp hình thành mà cô bị ràng buộc bởi nhiều chuyện phức tạp hơn. Vì vậy cô mới bị xem là \"trưởng câu lạc bộ không chịu làm việc\"... cô biện minh thế, chứ tính lười việc là trời sinh. Trông cô như lúc nào cũng gây chuyện chỉ vì hứng thú, nhưng đằng sau hình như có những lời thật lòng không nói với ai.",
+		"quote": "Nyaha, vẫn phải làm hả ta~?\nDạ dạ em làm đây~",
+		"hobby": "Cưng chiều đàn em, âm mưu",
+		"weaponName": "Khẩu mật phúc kiếm",
+		"weaponDesc": "Khẩu súng ngắn Niya luôn mang theo.\nTuy vậy, nghe nói hầu như chưa ai thấy cô bắn."
+	},
+	"natsu_band": {
+		"intro": "Học viện Tổng hợp Trinity, thành viên Câu lạc bộ Đồ ngọt Sau giờ học, tay trống kiêm người quản lý lịch trình của ban nhạc lập vội \"Sugar Rush\".\n\nCô có vẻ thấu hiểu sâu sắc tinh thần \"rock\", nhưng chính cô cũng không chịu giải thích đàng hoàng. Theo lời cô, đem nó ra giải thích thì đâu còn là rock.",
+		"quote": "A... cùng tiến bước nào. Trên con đường của \"Rock\"!",
+		"hobby": "Những điều lãng mạn, suy tưởng",
+		"weaponName": "Beyond the Rumination",
+		"weaponDesc": "Khẩu tiểu liên của Natsu.\n\"Biện pháp cuối cùng\" cho những vấn đề mà chỉ suy ngẫm thì không giải quyết được. Trong xã hội hiện đại phức tạp, đôi khi còn cần giải pháp vượt qua cả nó..."
+	},
+	"yukari_swimsuit": {
+		"intro": "Học viện Liên hợp Hyakkiyako, học sinh năm nhất của Ủy ban Hòa giải Bách Hoa Liêu Loạn thay đồ bơi đón hè.\n\nNghe nói được dự Lễ hội Nước Bách Dạ cùng các đàn chị mà mình rất quý, cô phấn khích hơn thường ngày. Sự tươi sáng và tinh thần hành động vốn có thì ra biển vẫn vẹn nguyên.",
+		"quote": "Ở biển em cũng sẽ cho thấy một Yukari hoàn hảo ạ!",
+		"hobby": "Cầu nguyện, dạo các tiệm bánh kẹo",
+		"weaponName": "Súng trường Bách Hoa Liêu Loạn: Quyết tâm thiếu nữ",
+		"weaponDesc": "Khẩu súng trường tiêu chuẩn của Bách Hoa Liêu Loạn do Yukari sử dụng.\nVới cô, đây là bảo vật không gì thay thế được. Nó được chống nước thật kỹ để khỏi bị ướt."
+	},
+	"renge_swimsuit": {
+		"intro": "Học viện Liên hợp Hyakkiyako, mũi nhọn xung phong của Ủy ban Hòa giải Bách Hoa Liêu Loạn thay đồ bơi đón hè.\n\nĐể tận hưởng tuổi thanh xuân mùa hè cùng mọi người, cô tham gia Lễ hội Nước Bách Dạ. Ý chí rực cháy và nhiệt huyết nóng bỏng ấy không ai ngăn nổi.",
+		"hobby": "Đọc light novel, rèn luyện",
+		"weaponName": "Súng trường Bách Hoa Liêu Loạn: Tia lửa thanh xuân",
+		"weaponDesc": "Khẩu súng trường Renge hay dùng.\nCó đồng đội đáng tin bên cạnh thì chức vô địch không phải là mơ."
+	},
+	"kikyou_swimsuit": {
+		"intro": "Học viện Liên hợp Hyakkiyako, tham mưu tác chiến của Ủy ban Hòa giải Bách Hoa Liêu Loạn thay đồ bơi đón hè.\n\nNhững mặt trước giờ chưa từng cho ai thấy đã dần lộ ra, nhưng chuyện không biết bơi thì cô vẫn giữ kín trong lòng. Cô tham gia Lễ hội Nước Bách Dạ vì bị mọi người cuốn theo.",
+		"quote": "Sao tôi lại phải ra biển chứ...",
+		"hobby": "Chơi dây, đọc binh pháp, tắm nắng",
+		"weaponName": "Súng trường Bách Hoa Liêu Loạn: Trí tuệ xanh thẳm",
+		"weaponDesc": "Khẩu súng trường Kikyou không bao giờ rời người.\nNgay cả khi đánh trên biển vốn bất lợi, cô vẫn chuẩn bị vẹn toàn để giành chiến thắng hoàn hảo."
+	},
+	"seia_swimsuit": {
+		"intro": "Học viện Tổng hợp Trinity, thủ lĩnh của \"Sanctus\", một trong các phái học sinh tạo nên Trinity, đang ung dung tận hưởng kỳ nghỉ hè.\n\nĐã chuyển sang chế độ nghỉ mát, cô sẵn sàng tận hưởng mùa hè. Vốn đã thích gì làm nấy, nay lại càng thấp thoáng vẻ tự do phóng khoáng hơn.",
+		"quote": "Vạn vật luôn đổi thay... không chỉ ở vẻ bề ngoài đâu.",
+		"hobby": "Giải đố, đọc sách",
+		"weaponName": "Tia sáng sắc bén",
+		"weaponDesc": "Khẩu súng ngắn Seia hay dùng.\nQuần áo nhẹ nhàng hơn, nhưng cả lối nói chuyện rất riêng lẫn hỏa lực đều không cùn đi chút nào. Giống như bộ trang phục mới may, cô dùng súng cũng thật táo bạo."
+	},
+	"hasumi_swimsuit": {
+		"intro": "Học viện Tổng hợp Trinity, phó ủy viên trưởng Ủy ban Thực thi Chính nghĩa ra bãi biển để hộ tống Tea Party.\n\nĐể phân biệt rõ việc công việc tư nên cô không lộ ra mặt, nhưng thật lòng rất vui vì được ra biển thế này. Có khi người tận hưởng kỳ nghỉ lần này nhất lại chính là cô. Nhờ thành quả của nỗ lực bền bỉ, mặc đồ bơi cũng chẳng có gì phải lo... chắc vậy.",
+		"quote": "V-với em thì bộ này... có dễ thương quá không ạ?",
+		"hobby": "Đọc sách, quan sát con người",
+		"weaponName": "Impalement",
+		"weaponDesc": "Khẩu súng bắn tỉa Hasumi yêu thích.\nNòng súng lúc nào cũng sáng bóng phản chiếu tinh thần không bao giờ lơ là của cô trong mọi tình huống."
+	},
+	"ichika_swimsuit": {
+		"intro": "Học viện Tổng hợp Trinity, thành viên Ủy ban Thực thi Chính nghĩa đang vật lộn để giữ vẻ ung dung cả khi ở biển.\n\nCô nổi tiếng là thành viên gương mẫu của Ủy ban, luôn tươi cười và tử tế, nhưng cuộc tái ngộ với khắc tinh tệ nhất đời đang thử thách sức chịu đựng của cô hơn bao giờ hết. Bản thân cô không nhận ra, song cảm xúc dạo này dễ lộ lên mặt hơn mọi khi.",
+		"hobby": "Giúp người, đang thử đủ thứ",
+		"weaponName": "Red Dragon",
+		"weaponDesc": "Khẩu súng trường đã cùng Ichika trải qua mọi gian khổ.\nTrái với vẻ ngoài được chăm sóc cẩn thận, dấu vết sử dụng thô bạo vẫn còn khắp nơi."
+	},
+	"nagisa_swimsuit": {
+		"intro": "Học viện Tổng hợp Trinity, thủ lĩnh của \"Filius\", một trong các phái học sinh tạo nên Trinity, và là chủ trì hội học sinh \"Tea Party\".\n\nGần như bị kéo ra bãi biển nên cô vẫn canh cánh chuyện công việc bỏ lại. Nói vậy chứ trong lòng, có vẻ cô cũng không ghét tình huống này.",
+		"quote": "Hà... nghỉ ngơi thong thả hóa ra cũng khó thật đấy.",
+		"hobby": "Sưu tầm trà, làm bánh, chăm sóc vườn",
+		"weaponName": "Royal Blend",
+		"weaponDesc": "Khẩu súng ngắn Nagisa hay dùng.\nDưới cái nóng thiêu đốt, giữa gió biển và cát bay, vẻ thanh lịch của nó vẫn không hề mất đi."
+	},
+	"mika_swimsuit": {
+		"intro": "Học viện Tổng hợp Trinity, một thành viên của Tea Party và là cô gái chủ trương kế hoạch đi nghỉ mát.\n\nCô đang cố hết sức để bạn mình được vui với biển, nhưng hơi công cốc. Kế hoạch mãi không suôn sẻ nên dạo này có khá nhiều đêm cô không ngủ được.",
+		"quote": "Để Sensei chờ rồi. Hihi, trông em thế nào?",
+		"hobby": "Tám chuyện, sưu tầm phụ kiện",
+		"weaponName": "Quis ut Deus",
+		"weaponDesc": "Khẩu tiểu liên Mika hay dùng.\nĐược chăm sóc bằng cả tấm lòng, ở bờ biển nó vẫn tỏa sáng như một vì sao."
+	},
+	"eri": {
+		"intro": "Học viện Nghệ thuật Wild Hunt, hội trưởng Hội Nghiên cứu Huyền bí, nơi tìm hiểu sự huyền bí ẩn trong nghệ thuật.\n\nCô đội chiếc mũ to và chuyện gì cũng ví von với phép thuật. Cô tin chắc rằng nhờ sức mạnh huyền bí, mình có thể nâng cả thành tích lẫn tay nghề vẽ.",
+		"quote": "Nyuhuhu, có cần phép thuật của em không?",
+		"hobby": "Bói tarot, mê mải đọc sách huyền bí",
+		"weaponName": "Arcana: Đũa phép",
+		"weaponDesc": "Khẩu súng trường mà Eri khăng khăng là gậy phép.\nXét ở điểm phun ra tia lửa từ đầu gậy thì có lẽ cũng giống.",
+		"gearName": "Chiếc mũ phép thuật cũ",
+		"gearDesc": "Chiếc mũ phép thuật như phân thân của Eri.\n\nChính nhờ có chiếc mũ này mà mới có Eri của hôm nay."
+	},
+	"kanoe": {
+		"intro": "Học viện Nghệ thuật Wild Hunt, thành viên Hội Nghiên cứu Huyền bí, nơi tìm hiểu sự huyền bí ẩn trong nghệ thuật.\n\nCô là học sinh năm ba duy nhất của hội, nhưng không làm hội trưởng mà ở vai trò hỗ trợ các thành viên khác. Vì ngoại hình và hành động đáng ngờ, có lời đồn rằng chính cô mới là hiện tượng huyền bí...",
+		"quote": "Em đã nhìn theo suốt đó... từ kiếp trước rồi.",
+		"hobby": "Tưởng tượng",
+		"weaponName": "Trismegistus",
+		"weaponDesc": "Khẩu shotgun Kanoe hay dùng.\nNghe nói đạn được bắn ra không phải nhờ thuốc súng mà nhờ phản ứng hóa học của thuật giả kim..."
+	},
+	"misaki_swimsuit": {
+		"intro": "Phân hiệu Arius, cô gái của Arius Squad nhìn mọi thứ bằng ánh mắt lạnh nhạt và buông xuôi.\n\nThế nhưng trong đôi mắt ấy lại có niềm rung động lặng lẽ không giấu nổi trước lần đầu thấy biển. Nghe nói nếu ai chỉ ra điều đó, cô sẽ đỏ mặt và nổi giận.",
+		"quote": "Đây là... biển mùa hè à...",
+		"hobby": "Ở một mình",
+		"weaponName": "Saint Predator",
+		"weaponDesc": "Khẩu súng phóng rocket của Misaki.\nHè đã tới, có lẽ nên thử tìm cho nó một công dụng khác."
+	},
+	"miyo": {
+		"intro": "Học viện Nghệ thuật Wild Hunt, trưởng nhóm không chính thức Câu lạc bộ Giao dịch Đặc biệt.\n\nMục tiêu của cô là giải tán câu lạc bộ. Vì yếu đuối, không ngăn nổi các thành viên khác nên cứ lần lữa hoạt động tiếp. Xem ra còn lâu mới đạt được mục tiêu.",
+		"quote": "Em cũng... có thể trở thành tiểu thuyết gia tình cảm thật chứ ạ?",
+		"hobby": "Sưu tầm máy đánh chữ",
+		"weaponName": "Kivotos Typewriter",
+		"weaponDesc": "Khẩu súng trường Miyo lúc nào cũng mang theo.\nVì tính cách của cô mà khẩu súng này hầu như không được dùng. Nó chỉ được xem như phương tiện để viết nên thứ văn bản gọi là vết đạn."
+	},
+	"fuyu": {
+		"intro": "Học viện Nghệ thuật Wild Hunt, phụ trách kinh doanh và kỹ thuật của nhóm không chính thức Câu lạc bộ Giao dịch Đặc biệt.\n\nCô là đầu mối của câu lạc bộ, nhận ủy thác và trực tiếp thương lượng với khách hàng. Lúc nào trông cũng tràn đầy tự tin và ung dung... nhưng gặp tình huống ngoài dự tính thì sốc và mềm yếu ngay.",
+		"quote": "Có món gì mọi người cần không ạ?",
+		"hobby": "Xem tivi, cải tạo đồ điện gia dụng",
+		"weaponName": "Lời mời tử tế",
+		"weaponDesc": "Khẩu súng ngắn liên thanh khả nghi, không rõ hãng sản xuất, của Fuyu.\nChỉ cần đưa nó ra là hầu hết khách hàng đều nghe theo lời khuyên của Fuyu."
+	},
+	"ritsu": {
+		"intro": "Học viện Nghệ thuật Wild Hunt, phụ trách thực hiện của nhóm không chính thức Câu lạc bộ Giao dịch Đặc biệt.\n\nCô là người lập ra Câu lạc bộ Giao dịch Đặc biệt như hiện nay, và nhờ sức khỏe phi thường mà lo những việc nặng của câu lạc bộ. Lạc quan và trong sáng, cô đơn giản là thích hoạt động cùng mọi người.",
+		"quote": "Tớ tới chơi nè!",
+		"hobby": "Buôn lậu, khai thác đá",
+		"weaponName": "Máy khoan cầm tay",
+		"weaponDesc": "Khẩu tiểu liên Ritsu luôn mang theo.\nNghe nói cô hay bóp cò vào đá để đục lỗ."
+	},
+	"reisa_magical": {
+		"intro": "Học viện Tổng hợp Trinity, cô gái phải mặc trang phục thiếu nữ phép thuật để làm nhiệm vụ thâm nhập của Đội Tự vệ.\n\nCó lẽ vì từ nhỏ đã mê thể loại thiếu nữ phép thuật nên cô đang vô cùng phấn khích.",
+		"quote": "Đội Tự vệ phép thuật, tham kiến!",
+		"hobby": "Thách đấu, tự giới thiệu",
+		"weaponName": "Shooting☆Star",
+		"weaponDesc": "Khẩu shotgun quý giá của Reisa.\nCó âm thanh, có ánh sáng, lại có hỏa lực nên nó là gậy phép, cô khẳng định như thế."
+	},
+	"suzumi_magical": {
+		"intro": "Học viện Tổng hợp Trinity, cô gái phải mặc trang phục thiếu nữ phép thuật để làm nhiệm vụ thâm nhập của Đội Tự vệ.\n\nCô không rành thể loại thiếu nữ phép thuật và cũng không hiểu bộ trang phục này lắm. Đứng trước đám đông cũng không phải sở trường, nhưng với sự thành thật vốn có, cô quyết đương đầu với nghịch cảnh.",
+		"quote": "S-Sensei...!\nB-bộ đồ này... là... không phải như vậy đâu ạ!",
+		"hobby": "Đi tuần, tản bộ",
+		"weaponName": "Safety",
+		"weaponDesc": "Khẩu súng trường của Suzumi.\nĐược trang trí dễ thương cho nhiệm vụ thâm nhập. Với Suzumi, nó là người cộng sự quý giá."
+	},
+	"rabu": {
+		"intro": "Đội trưởng băng Mũ bảo hiểm Jabujabu.\n\nCó dáng dấp chị cả, được đàn em rất tin tưởng. Chỉ có điều vận may thì không được tốt cho lắm.",
+		"hobby": "Lau mũ bảo hiểm, mò tiền dưới máy bán hàng",
+		"weaponName": "Pinch Hitter",
+		"weaponDesc": "Khẩu shotgun của Rabu.\nHay bị dùng như gậy bóng chày, nhưng vẫn được chăm sóc cẩn thận."
+	},
+	"subaru": {
+		"intro": "Phân hiệu Arius, cô gái dẫn dắt những học sinh còn ở lại Arius.\n\nDịu dàng, tử tế với mọi người và dễ gần, cô được các em khóa dưới rất tin tưởng. Vì đàn em, cô luôn sẵn sàng bóp cò không nương tay.",
+		"quote": "Chào mừng tới Arius.",
+		"hobby": "Thổi harmonica",
+		"weaponName": "Anomoios",
+		"weaponDesc": "Khẩu súng trường của Subaru.\nSubaru tự tùy chỉnh, ưu tiên mặt tính năng. Thoạt nhìn không khác biệt nhiều, nhưng đâu đâu cũng thấy những chi tiết được để tâm kỹ lưỡng."
+	},
+	"takane": {
+		"intro": "Học viện Liên bang Red Winter, thành viên Câu lạc bộ Xuất bản.\n\nMột tiểu thư thanh lịch, tao nhã, coi trọng lễ nghi. Tay nghề phê bình của cô thì chắc chắn, nhưng vì quá chủ quan nên cũng hay thành ra rắc rối. \"Mặt trận Giải phóng Tri thức\" là đối thủ của cô.",
+		"quote": "Xin kính chào.\nEm có một tác phẩm muốn giới thiệu, Sensei đọc thử nhé?",
+		"hobby": "Đọc sách, chụp ảnh, xem khúc côn cầu trên băng",
+		"weaponName": "Shvibzik",
+		"weaponDesc": "Khẩu súng ngắn do Takane trang trí.\nNghe nói nó không chỉ dùng để chiến đấu mà còn để Takane bày tỏ cơn giận..."
+	},
+	"yakumo": {
+		"intro": "Học viện Liên bang Red Winter, trưởng Câu lạc bộ Xuất bản.\n\nCô kiêm luôn tổng biên tập của tờ \"Red Bear\". Cô cứng đầu, đã quyết là không lay chuyển, và vì lợi ích của câu lạc bộ thì không từ thủ đoạn, hành động như vô địch. Nhưng một người như vậy hình như cũng có mặt hết lòng tận tụy...?",
+		"quote": "Sensei có hứng thú... với sách không ạ~?\nThôi nào đừng nói vậy, cứ nghe em kể trước đã.",
+		"hobby": "Viết kế hoạch kinh doanh, phân tích tuyến đường sắt",
+		"weaponName": "Pravda",
+		"weaponDesc": "Khẩu súng ngắn Yakumo luôn mang theo.\nCâu cửa miệng của Yakumo là \"súng có nhiều cách dùng\". Nghe nói trong đó có cả việc bắt những tác giả lười biếng \"giữ đúng hạn nộp bài\"."
+	},
+	"tsukuyo_dress": {
+		"intro": "Học viện Liên hợp Hyakkiyako, thành viên Câu lạc bộ Nghiên cứu Nhẫn thuật.\n\nĐược thuê làm bảo vệ cho buổi trình diễn thời trang, ai ngờ cô lại ra mắt với tư cách người mẫu. Chiều cao từng khiến cô mặc cảm lại là thế mạnh lớn trong nghề. Hiện cô đang đau đầu cân bằng giữa làm người mẫu và sinh hoạt câu lạc bộ.",
+		"quote": "E-em mà làm người mẫu thật ạ...?",
+		"hobby": "Thuật thế thân, nín thở ẩn mình",
+		"weaponName": "Tiểu liên Tsukuyo lưu",
+		"weaponDesc": "Khẩu tiểu liên Tsukuyo rất quý.\nKhi mang lên sân khấu, cô cũng không trang trí gì thêm. Chắc vì với Tsukuyo, dáng vẻ được Michiru và Izuna trang trí ngày trước đã là tuyệt nhất rồi."
+	},
+	"michiru_dress": {
+		"intro": "Học viện Liên hợp Hyakkiyako, trưởng Câu lạc bộ Nghiên cứu Nhẫn thuật.\n\nĐược thuê làm bảo vệ ngầm cho buổi trình diễn thời trang nên cô phải mặc váy dạ hội. Giữa nhiều trải nghiệm lần đầu, cô vẫn nghĩ xem làm sao cho ra dáng một ninja.",
+		"quote": "Nhiệm vụ thâm nhập cũng là sở trường của ninja mà!\nDiện váy vào rồi lên đường thôi!",
+		"hobby": "Nghĩ ra nhẫn thuật mới, làm video",
+		"weaponName": "Shotgun Overflow Michiru lưu",
+		"weaponDesc": "Khẩu shotgun Michiru hay dùng.\nLần này không hiểu sao trông nó cũng dịu dàng hơn một chút, giống như chủ nhân."
+	},
+	"rio_battle": {
+		"intro": "Trường Khoa học Millennium, hội trưởng của hội học sinh \"Seminar\".\n\nĐể ứng phó với cuộc khủng hoảng chưa từng có, cô khoác lên bộ đồ đặc biệt. Bộ đồ được thiết kế hợp lý tới tận cùng, dùng được từ hỗ trợ phía sau tới xử lý tại hiện trường.",
+		"quote": "Tác chiến điện tử thì cứ giao cho tôi.\nTôi sẽ cho thấy lời giải hợp lý nhất.",
+		"hobby": "Thiết kế",
+		"weaponName": "Người lập kế hoạch",
+		"weaponDesc": "Khẩu súng ngắn phòng thân của Rio.\nNhờ tính năng hỗ trợ của bộ đồ đặc biệt mà giờ cô bắn chính xác hơn."
+	},
+	"toki_battle": {
+		"intro": "Trường Khoa học Millennium, đặc vụ của C&C kiêm phụ trách hiện trường của Đội Điều tra Hiện tượng Dị thường.\n\nĐây là trang phục cho nhiệm vụ trinh sát. Theo lời cô, đây là \"Asuma Toki tái sinh với khả năng cơ động vượt trội\". Ngoài ra, tuy chỉ là tạm thời, hình như cô đã tìm được sở thích của mình.",
+		"hobby": "Xem livestream (tạm), chơi game (tạm), truyện tranh (tạm)",
+		"weaponName": "Search & Recon",
+		"weaponDesc": "Khẩu súng ngắn năng lượng dành riêng cho Toki.\nTheo lời cô, cả ý tưởng lẫn không khí đều đã đổi mới. Chắc đây cũng là món không thể thiếu của Asuma Toki tái sinh."
+	},
+	"himari_battle": {
+		"intro": "Trường Khoa học Millennium, cựu trưởng nhóm hacker \"Veritas\", hiện là trưởng Đội Điều tra Hiện tượng Dị thường.\n\nĐể ứng phó với cuộc khủng hoảng chưa từng có, cô khoác lên bộ đồ đặc biệt. Nhờ chiếc \"xe lăn\" mới, giờ cô có thể phóng đi khắp nơi.\n\nBản thân cô khăng khăng đó là xe lăn, nhưng nhìn kiểu gì cũng là xe máy.",
+		"quote": "Việc của mỹ thiếu nữ thiên tài thanh khiết ốm yếu thì vẫn vậy thôi.\nThanh nhã và điềm tĩnh, xử lý từng việc một nhé.",
+		"hobby": "Xem vận may hôm nay, mọi chuyện huyền bí",
+		"weaponName": "Đóa hoa trên đỉnh cao",
+		"weaponDesc": "Khẩu súng ngắn của Himari.\nVì cô đã chuyển sang đi xe lăn, à không, xe máy, nên có lẽ sẽ được thấy cô dùng súng nhiều hơn trước."
+	},
+	"aris_battle": {
+		"intro": "Trường Khoa học Millennium, thành viên Câu lạc bộ Làm game.\n\nCô gái mê game và có phần khác người. Giờ đây cô đang gánh trên vai vận mệnh của thế giới.",
+		"quote": "Aris muốn nhìn thấy thế giới nhiều hơn nữa!",
+		"hobby": "Chơi game (nhất là RPG)",
+		"weaponName": "Thanh kiếm ánh sáng: Supernova for Abi-Eshuh",
+		"weaponDesc": "Khẩu súng trường được làm nhẹ từ railgun và tùy chỉnh để bắn liên tục.\nCầm thanh kiếm huyền thoại trong tay, cô gái trở thành dũng sĩ. Phải, cuộc phiêu lưu của Aris cũng bắt đầu từ đây."
+	},
+	"kei": {
+		"intro": "Kei trong cơ thể mới.\n\nCô có vẻ phấn khích hơn thường ngày một chút, nhưng bản thân thì không nhận ra.",
+		"quote": "G-gì ạ...?\nCó gì thì nói ra đi chứ!",
+		"hobby": "Chăm sóc Aris, làm đẹp, chơi game (chính chủ phủ nhận)",
+		"weaponName": "Luminous Nova",
+		"weaponDesc": "Khẩu railgun dành riêng cho Kei.\nMột món tuyệt phẩm xứng với cô, người vừa bước một bước mới."
+	},
+	"eimi_battle": {
+		"intro": "Trường Khoa học Millennium, chuyên gia của Đội Điều tra Hiện tượng Dị thường.\n\nCô thay trang phục để hỗ trợ từ phía sau với vai trò xạ thủ thiện xạ. Cô nghĩ càng ít để lộ da thì càng hợp cho việc hỗ trợ... nhưng có lẽ vì không chịu nổi nóng nên đã cởi áo choàng buộc quanh hông.\n\nGiống Toki, cô đổi vũ khí chính sang súng trường năng lượng. Vì đeo thêm kính hỗ trợ bắn tỉa nên ba lô của cô cũng lớn hơn của Toki rất nhiều.",
+		"quote": "Izumimoto Eimi, báo cáo từ hiện trường.",
+		"hobby": "Ngồi thẫn thờ, nghe nhạc",
+		"weaponName": "Multi-Support",
+		"weaponDesc": "Khẩu súng trường năng lượng mới được chế tạo cho Eimi.\nVũ khí dành cho chuyên gia, chuẩn bị cho việc hỗ trợ từ phía sau."
+	},
+	"yuzu_battle": {
+		"intro": "Trường Khoa học Millennium, trưởng Câu lạc bộ Làm game.\n\nĐể chuẩn bị cho tình huống chưa từng có, cô mặc bộ đồ đặc biệt. Nghe nói thiết kế của bộ đồ được quyết định theo yêu cầu mạnh mẽ của Rio. Còn chính cô thì xấu hổ tới mức chỉ muốn tìm lỗ mà chui xuống.",
+		"quote": "Không được... chạy trốn...!",
+		"hobby": "Làm game",
+		"weaponName": "Nyan's Dash",
+		"weaponDesc": "Khẩu súng phóng lựu Yuzu luôn mang theo.\nNhiều thứ đã thay đổi, chỉ riêng nó là mãi không đổi."
+	},
+	"koyuki_pajama": {
+		"intro": "Trường Khoa học Millennium, cô gái thiên tài kiêm cây gây rối của hội học sinh \"Seminar\".\n\nBộ đồ ngủ là quà Yuuka tặng. Có thay đồ thì Kurosaki Koyuki vẫn là Kurosaki Koyuki. Như thường lệ, cô lại trốn khỏi phòng kiểm điểm và tự do làm điều mình thích.",
+		"quote": "Hành động trước, chuyện lặt vặt để sau!",
+		"hobby": "Thử vận may, đào thoát",
+		"weaponName": "Mari Gun",
+		"weaponDesc": "Khẩu súng máy đã cùng Koyuki vượt qua mọi khổ nạn.\nKhác với chủ nhân hay gây rắc rối, nó là người cộng sự đáng tin lặng lẽ hỗ trợ... thật ra có khi chỉ là chẳng nghĩ gì cả."
+	},
+	"konoka": {
+		"intro": "Trường Cảnh sát Valkyrie, phó cục trưởng Cục Công an.\n\nVì vẻ ngoài mà đôi khi cô bị nhầm là nghi phạm, nhưng thật ra là một cảnh sát giỏi. Cô nắm bắt tâm lý và hành động của tội phạm giỏi hơn bất cứ ai trong cục, song trông không có vẻ gì là cố ý làm vậy.\n\nNghe nói cô cũng là người được thăng chức nhiều nhất và bị giáng chức nhiều nhất Cục Công an.",
+		"quote": "Chào cả nhà~ nhờ mọi người nha~!",
+		"hobby": "Ngồi ghế mát-xa, giải ô chữ trên báo",
+		"weaponName": "Công cụ",
+		"weaponDesc": "Khẩu súng Konoka hay dùng.\nKhông chỉ trong công việc, nó còn có đủ công dụng, chẳng hạn làm gối ngủ trưa."
+	},
+	"rena": {
+		"intro": "Học viện Nghệ thuật Wild Hunt, thành viên Hội Nghiên cứu Huyền bí, nơi nghiên cứu sự huyền bí ẩn trong nghệ thuật.\n\nTình cờ được xếp vào phòng 404, ký túc xá số 4, thế là cô phải tham gia hoạt động của hội. Cô khăng khăng rằng chuyện huyền bí là trò lừa bịp, nhưng hình như không biết từ lúc nào chính mình cũng đã bị nhiễm.",
+		"quote": "Tớ sẽ trở thành nhà thiết kế thời trang số một Kivotos cho coi!",
+		"hobby": "May trang phục, làm phụ kiện",
+		"weaponName": "Súng máy may tự vệ",
+		"weaponDesc": "Khẩu súng ngắn nhỏ nhắn vừa khít tay Rena.\nCô tự tùy chỉnh cho dễ thương, nhưng trúng đạn thì vẫn đau như mọi khẩu súng khác."
+	},
+	"akane_uniform": {
+		"intro": "Trường Khoa học Millennium, đặc vụ \"C&C\" nhận vai hướng dẫn viên của Millennium EXPO.\n\nCô mặc đồng phục cho chiến dịch thâm nhập. Được hành động như một học sinh bình thường, không phải hầu gái hay đặc vụ, cô toát lên vẻ dịu dàng hơn nữa.\n\nNhưng không có nghĩa là cô đã quên cách \"dọn dẹp\".",
+		"quote": "Nếu được, chúng ta cùng dạo quanh Millennium nhé?",
+		"hobby": "Dọn dẹp",
+		"weaponName": "Silent Solution",
+		"weaponDesc": "Khẩu súng ngắn Akane luôn mang theo.\nNếu muốn cô \"yên lặng\" thì tốt nhất đừng làm những hành động thừa thãi."
+	},
+	"niko": {
+		"intro": "Học viện Đặc biệt SRT, phó tiểu đội trưởng Tiểu đội FOX. Mật danh \"FOX 2\".\n\nTính tình dịu dàng, điềm đạm, với ai cô cũng thân được ngay. Vì vậy ở SRT, nhiều đàn em ngoài tiểu đội cũng tìm tới nhờ cậy cô. Cô giỏi thâm nhập và ngụy trang, kiêm luôn việc quản lý tiểu đội.\n\nTài lẻ của cô là làm sushi đậu phụ chiên. Cô hay làm để cả tiểu đội mang theo ăn trưa, ngon tới mức được khen khắp SRT.",
+		"quote": "FOX 2, đã sẵn sàng tiếp tế.",
+		"hobby": "Nấu ăn (nhất là sushi inari)",
+		"weaponName": "Shotgun FOX kiểu 870",
+		"weaponDesc": "Khẩu shotgun tiêu chuẩn do Học viện Đặc biệt SRT cấp.\nKiểu lên đạn bằng tay bơm, phá cửa đột nhập cũng rất tốt."
+	},
+	"kurumi": {
+		"intro": "Học viện Đặc biệt SRT, người đi đầu của Tiểu đội FOX. Mật danh \"FOX 3\".\n\nCó thể chất xuất sắc và khả năng ứng biến tại hiện trường cao, cô là người đi đầu chuyên về chiến đấu. Cảm xúc lên xuống mạnh, tính tình thẳng thắn, nhưng không biết bao lần chính điều đó đã giúp chiến dịch thành công.\n\nCô ít nói ra, nhưng vẫn mặc cảm về vóc dáng của mình.",
+		"quote": "Chói lắm đó, đừng nhìn vào khiên của tớ thì hơn!",
+		"hobby": "Sưu tầm nhãn dán, dọn dẹp",
+		"weaponName": "Tiểu liên FOX kiểu 45",
+		"weaponDesc": "Khẩu tiểu liên tiêu chuẩn do Học viện Đặc biệt SRT cấp.\nNhẹ, ổn định cao và dùng được cùng với khiên.\nÊm tiếng hơn các khẩu tiểu liên khác nên cũng hợp để âm thầm xử lý địch."
+	},
+	"otogi": {
+		"intro": "Học viện Đặc biệt SRT, xạ thủ bắn tỉa của Tiểu đội FOX. Mật danh \"FOX 4\".\n\nTrong giới bắn tỉa vốn nhiều sói cô độc, cô là trường hợp hiếm hoi thân được ngay cả với người mới gặp. Ở tiểu đội, cô là người khuấy động không khí.\nTrên chiến trường, cô còn có nhiệm vụ làm sụt sĩ khí của địch.\n\nCô rành đồ điện tử, thiết bị thông thường thì sửa cũng được.",
+		"hobby": "Xếp hình, mơ mộng",
+		"weaponName": "Súng bắn tỉa FOX kiểu 82",
+		"weaponDesc": "Khẩu súng bắn tỉa tiêu chuẩn do Học viện Đặc biệt SRT cấp.\nSức xuyên cao nên bắn được cả địch nấp sau vật che chắn. Nhờ đạn bay nhanh, nó còn bắn tỉa được ở cự ly cực xa. Nhược điểm là rất nặng, nghe nói Otogi khổ vì mỏi vai."
+	},
+	"erika": {
+		"intro": "Học viện Gehenna, nữ sinh có tính cách dịu dàng.\n\nTrái với ấn tượng trí thức và lạnh lùng, cô dễ gần, dịu dàng và thân được với mọi người. Cùng Kirara, người bạn thân không gì thay thế được, ngày ngày cô đi khắp nơi tìm những điều vui vẻ.",
+		"quote": "Xin lỗi xin lỗi, để Sensei chờ lâu chưa?",
+		"hobby": "Ngắm hàng qua tủ kính, sưu tầm catalogue mua sắm",
+		"weaponName": "Jung Leopard",
+		"weaponDesc": "Khẩu shotgun Erika mang theo.\nNó được chăm sóc cẩn thận. Kiểu trang trí da báo rực rỡ nên ở đâu cũng dễ tìm thấy."
+	},
+	"haruka_dress": {
+		"intro": "Học viện Gehenna, nhân viên quèn của Benriya 68.\n\nTheo quy định trang phục, cô đã thay váy dạ hội, nhưng nghĩ là không hợp với mình nên hơi co rúm lại. Trừ chính cô ra, ai cũng thấy là rất hợp.",
+		"quote": "H-hợp với em ạ...? Th-thật không ạ...?",
+		"hobby": "Trồng cỏ dại",
+		"weaponName": "Blow Away",
+		"weaponDesc": "Khẩu shotgun Haruka dùng để diệt sâu bọ, diệt địch và những việc tương tự.\nHai thứ đó không khác nhau mấy."
+	},
+	"mutsuki_dress": {
+		"intro": "Học viện Gehenna, đội trưởng hành động kiêm đội trưởng xung kích của Benriya 68.\n\nCô thay váy dạ hội cho nhiệm vụ thâm nhập, nhưng không giấu nổi tính tinh nghịch vốn có. Mà có khi cô cũng chẳng định giấu.",
+		"quote": "Quậy hoành tráng hơn nữa nào!",
+		"hobby": "Sưu tầm bom",
+		"weaponName": "Trick or Trick",
+		"weaponDesc": "Khẩu súng máy Mutsuki lúc nào cũng mang theo.\nĐể nghịch được mọi lúc, mặc váy dạ hội cô vẫn xách nó đi."
+	},
+	"nagusa_swimsuit": {
+		"intro": "Học viện Liên hợp Hyakkiyako, ủy viên trưởng Ủy ban Hòa giải Bách Hoa Liêu Loạn thay đồ bơi đón hè.\n\nĐể gắn kết mọi người, cô tham gia Lễ hội Nước Bách Dạ. Khả năng dẫn dắt của cô như đóa hoa nở kiều diễm, tượng trưng cho sự hồi sinh của Bách Hoa Liêu Loạn.",
+		"quote": "Phong ấn tay phải, giải mất rồi... đùa thôi.",
+		"hobby": "Thiền, đọc sách",
+		"weaponName": "Bách Liên",
+		"weaponDesc": "Khẩu súng trường cũ kỹ toát lên vẻ thần bí.\nMinh chứng của người đứng đầu Bách Hoa Liêu Loạn, truyền lại từ đại tiên tri Kuzunoha, vẫn lặng lẽ tỏa sáng giữa biển xanh."
+	},
+	"shun_swimsuit": {
+		"intro": "Trường Trung học Shanhaijing, người dạy ở ban hỗ trợ giáo dục \"Mai Hoa Viên\" thay đồ bơi đón hè.\n\nKhông hiểu sao cô lại ở phía người dẫn đoàn cùng Sensei. Cô ung dung hơn thường ngày và toát lên vẻ người lớn. Có lẽ đằng sau đó là một khía cạnh khác với mọi khi.",
+		"quote": "Có chuyện gì thì cứ gọi em nhé?",
+		"hobby": "Chơi với trẻ con",
+		"weaponName": "Roi yêu thương",
+		"weaponDesc": "Khẩu súng bắn tỉa của Shun.\nDạy dỗ, đôi khi đi kèm với đau đớn."
+	},
+	"shunling_swimsuit": {
+		"intro": "Cô bé (?) đầy bí ẩn của Mai Hoa Viên.\n\nĐừng tìm hiểu quá nhiều.",
+		"hobby": "Ăn đồ ngọt",
+		"weaponName": "Roi yêu thương",
+		"weaponDesc": "Khẩu súng bắn tỉa của Shun.\nDạy dỗ, đôi khi đi kèm với đau đớn."
+	},
+	"kisaki_swimsuit": {
+		"intro": "Trường Trung học Shanhaijing, môn chủ của hội học sinh \"Huyền Long Môn\" thay đồ bơi đón hè.\n\nNhờ những người xung quanh giúp đỡ, cô được đi nghỉ hè. Sức khỏe cũng tốt hơn thường ngày nên cô càng thấy được giải phóng. Thời gian tự do thế này rất hiếm, nên cô \"định sẽ tận hưởng\" nhiều thứ.",
+		"quote": "Cái nóng này, bổn tọa thật không ưa nổi.",
+		"hobby": "Trà đạo, vi hành",
+		"weaponName": "Tri bỉ tri kỷ",
+		"weaponDesc": "Khẩu tiểu liên Kisaki hay dùng.\nNgay cả khi tận hưởng kỳ nghỉ hè, cô cũng không rời nó."
+	},
+	"makoto_swimsuit": {
+		"intro": "Học viện Gehenna, chủ tịch của \"Vạn Ma Điện\".\n\nViệc gì cô cũng không làm nửa vời. Đích đến của sức đẩy áp đảo ấy chỉ có thể là thành công vĩ đại hoặc thất bại hoành tráng. Cộng với tính đãng trí bẩm sinh, thường thì là vế sau. Kỳ nghỉ hè này xem ra cũng không ngoại lệ.",
+		"quote": "Ta nghe thấy ở đâu đó có người đang cần tới Makoto đại nhân...",
+		"hobby": "Bày mưu, tính kế xấu, chơi với Ibuki",
+		"weaponName": "Duy ngã độc tôn",
+		"weaponDesc": "Khẩu súng bắn tỉa của Makoto.\nBình thường nó được dùng để thể hiện uy nghiêm, nhưng vì tình thế bắt buộc nên hiếm hoi lắm mới được dùng đúng nghĩa. Có khi đây là lần nó được ra trận nhiều nhất."
+	},
+	"satsuki_swimsuit": {
+		"intro": "Học viện Gehenna, nghị viên kiêm trưởng ban tình báo của \"Vạn Ma Điện\".\n\nNghe nói là chuyến du thuyền sang trọng nên cô chuẩn bị trang phục đúng quy định... nhưng giờ thì đang vật lộn để phát huy hết năng lực trưởng ban tình báo giữa vùng biển nguy hiểm.",
+		"quote": "Hãy hứa sẽ hợp tác tới ngàn năm nhé?",
+		"hobby": "Nghiên cứu điều khiển tâm trí, mua sắm",
+		"weaponName": "NK Delta",
+		"weaponDesc": "Khẩu súng ngắn Satsuki hay dùng.\nDễ mang theo, ra biển cũng yên tâm. Ít khi dùng tới, nhưng nó được chăm sóc cẩn thận."
+	},
+	"chiaki_swimsuit": {
+		"intro": "Học viện Gehenna, nghị viên kiêm thư ký của \"Vạn Ma Điện\".\n\nMùa hè tới, cô hớn hở hơn mọi khi. Nghe nói cô đang chạy khắp nơi tìm đề tài cho \"Tuần san Vạn Ma Điện\".",
+		"quote": "Mùa hè! Biển! Thư ký dễ thương! Sensei thích cái nào nhất?",
+		"hobby": "Phát hành tuần san, kết bạn",
+		"weaponName": "Camera Blitz",
+		"weaponDesc": "Khẩu súng trường dành riêng cho Chiaki.\nVì sợ nước biển nên nó được lau khô cẩn thận khi bảo quản."
+	},
+	"iroha_swimsuit": {
+		"intro": "Học viện Gehenna, một trong các nghị viên của \"Vạn Ma Điện\" và là chỉ huy xe tăng.\n\nCô là quản lý cấp trung, lần nào cũng bị những vụ ồn ào của Makoto quay như chong chóng. Chuyến đi này cũng không ngoại lệ, cô lại thành nạn nhân. Bình thường cô chỉ thở dài một cái là cho qua, nhưng giữa mớ hỗn loạn không thấy điểm dừng, cô dần tự hỏi sao mình vẫn còn ở lại Vạn Ma Điện...",
+		"quote": "Cả hai ta đều vất vả nhỉ.",
+		"hobby": "Đọc sách, trốn việc",
+		"weaponName": "Súng lục chế thức Vạn Ma Điện",
+		"weaponDesc": "Khẩu súng ngắn Iroha mang theo.\nIroha bảo mình là chỉ huy xe tăng nên ít có dịp dùng, nhưng tư thế bắn của cô đẹp tới mức đưa vào giáo trình làm mẫu được."
+	},
+	"ibuki_swimsuit": {
+		"intro": "Cô bé tài năng làm nghị viên của \"Vạn Ma Điện\", tổ chức đầu não của Học viện Gehenna.\n\nĐây là lần đầu cô bé ra biển nên trong lòng rộn ràng háo hức. Chuyến đi lần này cũng là món quà mọi người ở Vạn Ma Điện chuẩn bị cho Ibuki. Cô bé được các đàn chị cưng chiều hết mực, nhưng không vì thế mà ỷ lại, hôm nay vẫn chăm học để làm tròn vai trò của mình.",
+		"quote": "Từ đây tới kia tất~ cả là nước hết hả!?",
+		"hobby": "Soạn bài và ôn bài, sưu tầm thú bông",
+		"weaponName": "Bang Bang-chan!",
+		"weaponDesc": "Khẩu súng Ibuki rất quý.\nBáu vật được các đàn chị ở Vạn Ma Điện tặng. Sợ bị ướt rồi hỏng nên cô bé chống nước cho nó thật kỹ. Nhờ vậy có dính chút nước biển cũng chẳng sao."
+	},
+	"kokoro": {
+		"intro": "Trường Trung học Hàng hải Odyssey, trưởng Câu lạc bộ Lặn.\n\nĐúng với chức danh trưởng câu lạc bộ, cô lặn rất giỏi. Vì thế hễ có sự cố dưới nước như trục vớt đồ thất lạc hay sửa cáp ngầm, học sinh Odyssey nhất định tìm tới Kokoro. Có điều cô hay lo tới mức cực đoan, chưa đủ trang bị hoàn hảo thì không chịu xuống nước.\n\nCô thích hát nhưng hát lạc điệu kinh khủng. Hễ cô cất tiếng là cả câu lạc bộ chạy hết.",
+		"quote": "Chuyện dưới nước cứ giao cho em.",
+		"hobby": "Lặn, nấu ăn, hát (một mình)",
+		"weaponName": "Súng trường lưỡng dụng kiểu 91",
+		"weaponDesc": "Khẩu súng trường lưỡng cư hình dáng đặc biệt Kokoro dùng từ khi nhập học.\nMột khẩu bắn được cả đạn súng trường thường lẫn đạn mũi tên dưới nước, tùy tình huống mà ứng phó. Vì dùng hai loại đạn nên việc quản lý khá phức tạp, nhưng với người kỹ tính như Kokoro thì không phải vấn đề lớn."
+	},
+	"kotone": {
+		"intro": "Trường Trung học Hàng hải Odyssey, phó trưởng Câu lạc bộ Lặn.\n\nMắt kém nên thường ngày cô đeo kính độ cao. Bù cho thị lực rất thấp, thính giác và trực giác của cô lại vượt trội. Khi tầm nhìn dưới nước xấu, cô dựa vào tai nghe để dẫn đường cho cả đội.\n\nSở thích của cô là liên lạc với đất liền bằng radio nghiệp dư. Nhờ vậy mà cô cũng quen biết học sinh trên đất liền.",
+		"quote": "Mắt em không tốt lắm nên...\nchắc phải mất một lúc mới nhớ mặt được.",
+		"hobby": "Lặn, đọc sách, liên lạc vô tuyến",
+		"weaponName": "Súng trường tự động dưới nước kiểu 75",
+		"weaponDesc": "Khẩu súng trường dưới nước Kotone dùng từ khi nhập học.\nNhờ dùng đạn mũi tên chuyên cho dưới nước nên ngay trong môi trường nhiều lực cản vẫn nhắm mục tiêu ổn định. Nhược điểm là trên cạn thì tầm bắn ngắn hơn hẳn súng trường khác, nhưng Kotone có vẻ không để tâm lắm."
+	},
+	"kasumi_swimsuit": {
+		"intro": "Học viện Gehenna, trưởng Câu lạc bộ Khai thác Suối nước nóng.\n\nBất kể mùa nào, ở đâu, chủ nghĩa khai thác là trên hết của cô hôm nay vẫn y nguyên. Người đời coi cô là kẻ khác thường, nhưng ngay cả hình ảnh đó cô cũng biến thành vũ khí để đạt mục đích.",
+		"quote": "Haaa hahahaha!\nThế giới sẽ kết thúc bằng một tiếng BÙM!",
+		"hobby": "Cho nổ, khai thác suối nước nóng",
+		"weaponName": "Red Lecter",
+		"weaponDesc": "Khẩu súng ngắn Kasumi mang theo.\nBình thường tiếng của nó hay bị tiếng khoan và tiếng nổ lấn át, nhưng công trình của Câu lạc bộ Khai thác Suối nước nóng luôn bắt đầu bằng tiếng súng này."
+	},
+	"anna": {
+		"intro": "Học viện Liên bang Red Winter, nhưng đang bị kỷ luật ở Lớp Đặc biệt số 183 trong khu trường cũ. Ở lớp 183, cô làm lớp trưởng.\n\nTừng là nhà nghiên cứu tinh anh đầy triển vọng, nhưng vì nghiên cứu ép quá mà gây tai nạn nên cô bị chuyển vào lớp 183. Chuyên môn của cô là kỹ thuật cơ khí, giữ vai trò chủ nhiệm. Cô thích được người khác công nhận và khen ngợi, tới giờ vẫn nâng niu đeo tấm huân chương được trao ngày trước. Trong lòng, cô mong có ai hỏi về lai lịch của nó.",
+		"quote": "Tới lượt thiên tài ra tay rồi!",
+		"hobby": "Tái chế, làm khung bằng khen",
+		"weaponName": "Súng bắn đinh thuốc nổ",
+		"weaponDesc": "Kết tinh từ toàn bộ kỹ thuật cơ khí của Anna.\nNó được dùng thay máy khoan, để đục lỗ lên đối tượng."
+	},
+	"erina": {
+		"intro": "Học viện Liên bang Red Winter, nhưng đang bị kỷ luật ở Lớp Đặc biệt số 183 trong khu trường cũ. Ở lớp 183, cô làm lớp phó.\n\nTính cẩu thả, vì tai nạn trong lúc nghiên cứu mà cô bị chuyển vào lớp 183. Giỏi tới mức làm chủ nhiệm mảng hóa học, nhưng cô cực ghét học, ngại phiền và hay gây rắc rối. Lớp 183 ở nơi hẻo lánh, không được tự do ra ngoài nên ngày nào cô cũng bứt rứt, chỉ mong từng ngày tới lúc hết kỷ luật.",
+		"quote": "Trừ chuyện học ra thì gì cũng mời vô~!",
+		"hobby": "Nấu ăn, nhặt tạp chí thời trang",
+		"weaponName": "Súng tự vệ vùng hẻo lánh số 73",
+		"weaponDesc": "Khẩu súng Erina hay dùng để đuổi gấu.\nLần nào cũng chỉ làm gấu nổi giận, nhưng cô tin rồi sẽ có ngày thành công."
+	},
+	"tsumugi": {
+		"intro": "Học viện Nghệ thuật Wild Hunt, phó hội trưởng Hội Nghiên cứu Huyền bí, nơi nghiên cứu sự huyền bí ẩn trong nghệ thuật.\n\nKhông hẳn là cô thật sự tin chuyện huyền bí, cô ở trong hội vì khoảng thời gian bên mọi người rất vui. Sở thích của cô là diễn trên đường phố, đi hết nơi này tới nơi khác để chơi nhạc.",
+		"quote": "Người đẹp ngủ trong rừng... \"Shiina Tsumugi\" đây ạ.",
+		"hobby": "Du lịch ngẫu hứng, hát rong",
+		"weaponName": "Love and Peace",
+		"weaponDesc": "Khẩu tiểu liên gập được, dễ mang theo của Tsumugi.\nNó tấu lên khúc nhạc của lửa và mang hòa bình tới khắp nơi."
+	},
+	"hifumi_racing": {
+		"intro": "Học viện Tổng hợp Trinity, cô gái giàu tình cảm của Lớp Phụ đạo. Lần này cô tham gia đua xe tăng cùng những người bạn quý.\n\nĐể được miễn thi lại, cô phải dự Gehenna Cup. Hifumi vẫn tự nhận mình bình thường hiền lành, không nổi bật, vậy mà không hiểu sao ánh mắt khán giả nhìn cô lại nóng bỏng...?",
+		"quote": "Mục tiêu là về đích, và phải an toàn!",
+		"hobby": "Sưu tầm đồ Peroro, sưu tầm đồ dễ thương, mua sắm, lắng nghe tâm sự",
+		"weaponName": "My Necessity",
+		"weaponDesc": "Khẩu súng trường Hifumi mang theo. Kích cỡ vừa phải để không vướng khi lên xuống xe tăng.\nVì chủ nhân yêu hòa bình nên nó không được dùng mấy."
+	},
+	"azusa_racing": {
+		"intro": "Học viện Tổng hợp Trinity, phù thủy băng giá của Lớp Phụ đạo. Lần này cô ăn mặc hơi khác mọi khi.\n\nBản thân cô nghĩ đây là trang phục mang tính chiến thuật, vừa hòa lẫn tự nhiên vào trường đua, vừa tản nhiệt tốt. Nhưng trong mắt mọi người thì chỉ thấy một Azusa ăn mặc dễ thương.",
+		"quote": "Nếu em có thể góp sức.",
+		"hobby": "Sắp quyết định xong... chắc vậy",
+		"weaponName": "Et Omnia Vanitas",
+		"weaponDesc": "Khẩu súng trường của Azusa.\nNó vẫn luôn bảo vệ chủ nhân như trước."
+	},
+	"rana": {
+		"intro": "Học viện Liên bang Red Winter, nhưng đang bị kỷ luật ở Lớp Đặc biệt số 183 trong khu trường cũ. Ở lớp 183, cô làm phó lớp phó.\n\nVì tự điền thẳng số điểm lên phiếu trắc nghiệm của bài thi đầu vào nên cô bị chuyển vào lớp 183. Cô phụ trách quản lý máy tính, cứ hành động theo trí tò mò rồi đôi khi gây ra đủ chuyện. Với cô, bạn bè và Sensei quan trọng hơn tất cả.",
+		"hobby": "Đan len, leo núi đá",
+		"weaponName": "Special Referee",
+		"weaponDesc": "Khẩu shotgun Rana hay dùng. Rất được việc mỗi khi phán xử.\nCô còn dùng nó khi tiêu hủy thẻ đục lỗ."
+	},
+	"manami": {
+		"intro": "Học viện Nghệ thuật Wild Hunt, chủ tịch Nghị viện Nghệ thuật.\n\nCô còn là một nhà sưu tầm tham lam. Theo lời cô thì không hề có ác ý, nhưng vì tính cách khó nắm bắt nên rất khó đoán được ý thật.",
+		"quote": "Khoảnh khắc này hẳn cũng có thể gọi là nghệ thuật của cảm giác.\nĐể em chuẩn bị quà lưu niệm nhé.",
+		"hobby": "Sưu tầm tác phẩm mỹ thuật",
+		"weaponName": "Rothbart",
+		"weaponDesc": "Khẩu tiểu liên Manami hay dùng.\nNghe nói trong số nhiều món sưu tầm, đây là khẩu hợp phong cách của Manami nhất. Cô đổi cò súng theo tâm trạng và quay kẻ cản đường như chong chóng."
+	},
+	"urara": {
+		"intro": "Học viện Nghệ thuật Wild Hunt, phó chủ tịch Nghị viện Nghệ thuật.\n\nVới vai trò trợ lý của chủ tịch, cô tham gia điều hành học viện. Nhờ tính tình ôn hòa mà cô được nhiều học sinh quý mến, song cũng có không ít điều bí ẩn.",
+		"quote": "Cứ ở cạnh Sensei là...\nbí mật lại nhiều thêm mất rồi.",
+		"hobby": "Sưu tầm kịch bản",
+		"weaponName": "Dramaturgie",
+		"weaponDesc": "Khẩu súng ngắn phòng thân của Urara.\nNhư diễn xuất của diễn viên, cô chuyển giữa bán tự động và tự động tùy theo tình huống."
+	},
+	"shimiko_magical": {
+		"intro": "Học viện Tổng hợp Trinity, thủ thư của Ủy ban Thư viện.\n\nCô gái yêu sách tha thiết. Để hợp tác với cuộc điều tra ngầm của Đội Tự vệ Trinity, cô nhận vai cán bộ phe ác. Cô luôn cố gắng dốc hết sức cho mọi việc. ... Đúng nghĩa đen là \"mọi việc\".",
+		"quote": "Hỡi hiệp sĩ đoàn bóng tối, đứng lên!",
+		"hobby": "Đọc sách, làm kẹp sách",
+		"weaponName": "Library Ruler",
+		"weaponDesc": "Khẩu súng trường của Shimiko.\nỞ những nơi ngoài thư viện, nó cũng rất hữu ích để chấn chỉnh kỷ luật."
+	},
+	"ikumi": {
+		"intro": "Học viện Tổng hợp Trinity, trưởng Câu lạc bộ Làm vườn.\n\nCô phụ trách cây cảnh cho toàn Trinity, am hiểu sâu về việc làm vườn và rất có trách nhiệm. Tử tế, ôn hòa, làm việc lại nhanh nhẹn. Nhưng hình như cô đang ôm một điều mà không ai tưởng tượng nổi...",
+		"quote": "Mọi người có hứng thú với làm vườn không ạ~?",
+		"hobby": "Chăm sóc cây, dạo các quán thịt nướng",
+		"weaponName": "Mary",
+		"weaponDesc": "Khẩu tiểu liên được Ikumi đặt tên là \"Mary\" và rất quý.\nMỗi ngày cô chăm sóc nó tận tâm như chăm cây cỏ. Theo lời dạy của trưởng câu lạc bộ đời trước, \"đạn là hạt giống của bạo lực\", hôm nay cô vẫn thành thật gieo hạt."
+	},
+	"mami": {
+		"intro": "Học viện Tổng hợp Trinity, thành viên mới của Câu lạc bộ Làm vườn.\n\nVì hay xù lông nên cô hầu như không có bạn. Nhưng với người đã thân thì cô thành thật nói lòng mình và rất tận tình. Cô ham tiền, lại có phần không tin ai, nhưng đang cố thoát ra từng chút một.",
+		"quote": "Có việc gì? À... gì ạ.",
+		"hobby": "Tiết kiệm, nghi ngờ mọi thứ",
+		"weaponName": "Khó đối phó",
+		"weaponDesc": "Khẩu súng máy hạng nhẹ Mami mua với giá rẻ bèo ở sạp hàng trong ngõ.\nChỉ một chút chuyện là nó đã khó bắn. Tiếc tiền sửa nên cô tự sửa lấy mà dùng, lâu dần thành ra rất quý nó."
+	}
+}
