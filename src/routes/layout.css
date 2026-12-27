@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+/* Không tìm tên lớp trong mô hình 3D và ảnh: đọc gần 500 file .glb làm mỗi lần build lâu thêm mấy phút */
+@source not '../../static';
 
 @custom-variant dark (&:where(.dark, .dark *));
 

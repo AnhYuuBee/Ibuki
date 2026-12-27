@@ -52,7 +52,7 @@
 	<div class="skill">
 		{#if unit.exIcon}<img src={getSkillIconUrl(unit.exIcon)} alt="" style:background={BULLET_META[unit.student.bulletType].solid} />{/if}
 		<div>
-			<h3>{unit.ex}</h3>
+			<h3>{unit.ex} <span class="ex-cost">{entry.ex.cost} Cost</span></h3>
 			<p>{tx(skillText(entry, star, num))}</p>
 		</div>
 	</div>
@@ -169,6 +169,18 @@
 		font-size: 15px;
 		font-weight: 800;
 		line-height: 1.3;
+	}
+	.ex-cost {
+		display: inline-block;
+		margin-left: 4px;
+		padding: 0 8px;
+		border-radius: 99px;
+		background: #2f9be8;
+		color: #fff;
+		font-size: 14px;
+		line-height: 1.5;
+		white-space: nowrap;
+		vertical-align: 1px;
 	}
 	.hearts {
 		display: inline-flex;

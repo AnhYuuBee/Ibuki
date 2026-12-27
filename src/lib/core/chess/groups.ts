@@ -103,7 +103,7 @@ export const GROUPS: readonly Group[] = [
 		lore: x('Khẩu hiệu “Tự do và hỗn loạn”, những vụ nổ của CLB Phát triển suối nước nóng, và xe tăng Toramaru của Iroha.', '校風「自由と混沌」、温泉開発部の爆破騒ぎ、そしてイロハの戦車「虎丸」。'),
 		how: x('Học sinh Gehenna gây thêm sát thương. EX của các em châm Cháy Nổ: địch mất dần HP trong 4 giây và hồi máu ít đi 35%. Cháy Nổ không cộng dồn, trúng lại thì cháy lại từ đầu.', 'ゲヘナ生の与ダメージが増加。EXが命中した敵は「炎上」し、4秒かけてHPを失い、受ける回復も35%減る。炎上は重複せず、再び受けると時間が更新される。'),
 		steps: [2, 4, 6, 8, 10],
-		rows: [row(DAMAGE, UP, 10, 20, 28, 45, 65), row(x('Cháy Nổ, theo HP của địch', '炎上（敵の最大HP比）'), PART, 7, 9, 11, 17, 22), row(x('Toramaru nã pháo', '虎丸の砲撃'), EVERY, null, null, 6, 5, 4)],
+		rows: [row(DAMAGE, UP, 10, 18, 25, 38, 54), row(x('Cháy Nổ, theo HP của địch', '炎上（敵の最大HP比）'), PART, 6, 7, 8, 11, 15), row(x('Toramaru nã pháo', '虎丸の砲撃'), EVERY, null, null, 6, 5, 4)],
 		extras: [
 			{ name: x('Đủ 4 em: Nổ dây chuyền', '4人：連鎖爆発'), text: x('Địch gục khi đang cháy thì phát nổ, lửa lan sang những địch đứng cạnh.', '炎上中の敵が倒れると爆発し、隣の敵にも炎上が広がる。') },
 			{ name: x('Đủ 6 em: Toramaru xuất kích', '6人：虎丸出撃'), text: x('Xe tăng nã pháo từ sau hàng quân vào chỗ địch đứng đông nhất và châm lửa tại đó. Đủ 8 em thì bắn dồn dập hơn.', '戦車が後方から敵の最も密集した場所を砲撃し、炎上させる。8人で砲撃の間隔が短くなる。') },
@@ -118,10 +118,10 @@ export const GROUPS: readonly Group[] = [
 		how: x('Học sinh Millennium nạp năng lượng nhanh hơn. Đầu trận, CLB Kỹ thuật gắn cho mỗi em một Mod hợp với cách đánh, kèm chức năng Bluetooth mà không ai cần.', 'ミレニアム生のEXゲージ上昇量が増加。開始時、エンジニア部が戦い方に合ったModを1人に1つ取り付ける。誰も頼んでいないBluetooth機能付き。'),
 		steps: [2, 4, 6, 8, 10],
 		rows: [
-			row(x('Tốc độ nạp năng lượng', 'EXゲージ上昇量'), UP, 15, 30, 36, 40, 70),
-			row(x('Giáp Nanotech: giảm sát thương', 'ナノ装甲：被ダメージ'), DOWN, 10, 18, 21, 23, 40),
-			row(x('Lõi Tản Nhiệt: tốc độ bắn', '冷却コア：攻撃速度'), UP, 14, 30, 36, 40, 70),
-			row(x('Chip Dự Đoán: sức mạnh EX', '予測チップ：EXの威力'), UP, 18, 36, 44, 48, 90),
+			row(x('Tốc độ nạp năng lượng', 'EXゲージ上昇量'), UP, 15, 25, 30, 33, 55),
+			row(x('Giáp Nanotech: giảm sát thương', 'ナノ装甲：被ダメージ'), DOWN, 10, 16, 18, 21, 36),
+			row(x('Lõi Tản Nhiệt: tốc độ bắn', '冷却コア：攻撃速度'), UP, 14, 25, 30, 34, 60),
+			row(x('Chip Dự Đoán: sức mạnh EX', '予測チップ：EXの威力'), UP, 18, 30, 36, 40, 75),
 			row(x('Laser Avant-Garde', 'アバンギャルド君のレーザー'), EVERY, null, null, 6, 5, 4)
 		],
 		extras: [
@@ -139,8 +139,8 @@ export const GROUPS: readonly Group[] = [
 		how: x('Học sinh Trinity có thêm giáp. Cứ 5 giây, Tiệc trà gọi một loạt pháo vào chỗ địch đứng đông nhất, rồi đem bánh cuộn hồi máu cho 2 đồng đội yếu nhất.', 'トリニティ生の防御力が上昇。5秒ごとにティーパーティーが敵の最も密集した場所を砲撃し、HPの低い味方2人にロールケーキを届けて回復する。'),
 		steps: [2, 4, 6, 8, 10],
 		rows: [
-			row(x('Giáp', '防御力'), GAIN, 6, 16, 30, 36, 60),
-			row(x('Pháo, theo sức bắn của trường', '砲撃（学園の攻撃力比）'), PART, 35, 85, 120, 130, 160),
+			row(x('Giáp', '防御力'), GAIN, 6, 14, 27, 33, 56),
+			row(x('Pháo, theo sức bắn của trường', '砲撃（学園の攻撃力比）'), PART, 35, 75, 105, 112, 140),
 			row(x('Bánh cuộn: hồi HP', 'ロールケーキ：HP回復'), PART, 3, 7, 11, 11, 15)
 		],
 		extras: [
@@ -159,7 +159,7 @@ export const GROUPS: readonly Group[] = [
 		rows: [
 			row(x('Số ô Đèn Lồng', '提灯のマス数'), CELLS, 4, 5, 7, 9, 28),
 			row(HP, UP, 4, 7, 10, 14, 25),
-			row(RATE, UP, 4, 8, 12, 15, 28),
+			row(RATE, UP, 4, 8, 11, 13, 24),
 			row(x('Pháo hoa, theo sức bắn', '花火（攻撃力比）'), PART, 60, 100, 150, 190, 320)
 		],
 		extras: [
@@ -176,9 +176,9 @@ export const GROUPS: readonly Group[] = [
 		steps: [3, 5, 7, 9],
 		rows: [
 			row(x('Tàu chạy', '列車の間隔'), EVERY, 5, 4, 3, 2),
-			row(x('Toa Highlander, theo sức bắn', 'ハイランダー（攻撃力比）'), PART, 115, 225, 270, 380),
+			row(x('Toa Highlander, theo sức bắn', 'ハイランダー（攻撃力比）'), PART, 115, 200, 235, 330),
 			row(x('Toa Odyssey: cả đội hồi HP', 'オデュッセイア：全員回復'), PART, 6, 14, 15, 22),
-			row(x('Toa Khách mời, theo HP của địch', 'ゲスト（敵の最大HP比）'), PART, 15, 28, 32, 44)
+			row(x('Toa Khách mời, theo HP của địch', 'ゲスト（敵の最大HP比）'), PART, 15, 25, 28, 38)
 		],
 		extras: [
 			{ name: x('Toa Highlander', 'ハイランダー車両'), text: x('Hikari, Nozomi, Aoba. Tàu lao ngang hàng có đông địch nhất, gây sát thương và choáng 0,8 giây.', 'ヒカリ、ノゾミ、アオバ。敵が最も多い列を列車が駆け抜け、ダメージと0.8秒の気絶を与える。') },
@@ -194,7 +194,7 @@ export const GROUPS: readonly Group[] = [
 		how: x('Bạn phong một em Red Winter làm Hội Trưởng. Em đó mạnh vượt trội, và được dâng pudding hồi máu mỗi khi có em Red Winter tung EX. Hội Trưởng gục thì cách mạng nổ ra: em khác lên thay và hồi 25% HP.', 'レッドウィンター生1人を会長に任命する。会長は大幅に強化され、レッドウィンター生がEXを使うたびにプリンを献上されて回復する。会長が倒れると革命が起き、別の生徒が会長を継いでHPを25%回復する。'),
 		steps: [2, 4, 6],
 		rows: [
-			row(x('HP và sát thương của Hội Trưởng', '会長のHPと与ダメージ'), UP, 20, 40, 62),
+			row(x('HP và sát thương của Hội Trưởng', '会長のHPと与ダメージ'), UP, 20, 32, 54),
 			row(x('Địch trúng đòn bắn chậm lại', '命中した敵の攻撃速度'), DOWN, null, 15, 25),
 			row(x('Pudding: hồi HP', 'プリン：HP回復'), PART, 3, 5, 7),
 			row(x('Trúng đủ 5 đòn thì đóng băng', '5回命中で凍結'), SECONDS, null, null, 1)
@@ -236,7 +236,7 @@ export const GROUPS: readonly Group[] = [
 		lore: x('Tiểu đội RABBIT và FOX phối hợp theo lệnh. Miyu thì mờ nhạt tới mức đồng đội cũng quên mất.', '連携して動くRABBIT小隊とFOX小隊。存在感が薄すぎて味方にも忘れられるミユ。'),
 		how: x('Cả tiểu đội đánh dấu địch nguy hiểm nhất trong tầm bắn, dồn hỏa lực vào đó và gây thêm sát thương. Hạ xong, mỗi em được nạp năng lượng rồi chuyển sang mục tiêu kế tiếp.', '射程内で最も危険な敵を目標に指定し、小隊全員で集中攻撃。目標への与ダメージも増える。倒すと全員のEXゲージが上昇し、次の目標へ移る。'),
 		steps: [2, 4],
-		rows: [row(x('Sát thương lên mục tiêu', '目標への与ダメージ'), UP, 32, 44), row(x('Năng lượng khi hạ mục tiêu', '目標撃破時のEXゲージ'), GAIN, 14, 20)],
+		rows: [row(x('Sát thương lên mục tiêu', '目標への与ダメージ'), UP, 32, 44), row(x('Năng lượng khi hạ mục tiêu', '目標撃破時のEXゲージ'), GAIN, 12, 17)],
 		extras: [{ name: x('Đủ 4 em: Mờ nhạt như Miyu', '4人：ミユ並みの存在感'), text: x('2,5 giây đầu trận, địch không để ý tới các em SRT mà ngắm người khác.', '最初の2.5秒間、敵はSRT生の存在に気づかず、他の生徒を狙う。') }]
 	},
 	{
@@ -256,7 +256,7 @@ export const GROUPS: readonly Group[] = [
 		lore: x('Học viện nghệ thuật của Kivotos, nơi chiến trường cũng là khung tranh.', '戦場さえもキャンバスにする、キヴォトスの芸術学院。'),
 		how: x('Học sinh Wild Hunt có cơ hội chí mạng, gây 170% sát thương. Mỗi đòn trúng vẽ một nét lên địch, giữ 6 giây, tối đa 5 nét. Càng nhiều nét, địch chịu càng nhiều sát thương từ cả đội.', 'ワイルドハント生の攻撃は一定確率で会心になり、ダメージが170%になる。命中するたびに敵に1筆描き込み（6秒間、最大5筆）、筆数が多いほど敵が味方全員から受けるダメージが増える。'),
 		steps: [2, 4, 6],
-		rows: [row(x('Cơ hội chí mạng', '会心率'), PART, 18, 28, 36), row(x('Địch chịu thêm, mỗi nét', '1筆ごとの被ダメージ'), UP, 2.5, 4, 5), row(x('Hoàn thành kiệt tác, theo HP địch', '傑作の完成（敵の最大HP比）'), PART, null, null, 6)],
+		rows: [row(x('Cơ hội chí mạng', '会心率'), PART, 18, 28, 36), row(x('Địch chịu thêm, mỗi nét', '1筆ごとの被ダメージ'), UP, 2.5, 4.5, 6), row(x('Hoàn thành kiệt tác, theo HP địch', '傑作の完成（敵の最大HP比）'), PART, null, null, 6)],
 		extras: [{ name: x('Đủ 6 em: Hoàn thành kiệt tác', '6人：傑作の完成'), text: x('Vẽ đủ 5 nét thì bức tranh nổ tung, gây sát thương bỏ qua giáp, rồi vẽ lại từ đầu.', '5筆そろうと作品が炸裂し、防御力を無視するダメージを与える。その後また最初から描き始める。') }]
 	},
 	{
@@ -277,7 +277,7 @@ export const GROUPS: readonly Group[] = [
 		lore: x('Ra trận là phải tìm chỗ nấp: các em luôn chiến đấu sau vật che chắn.', '戦場ではまず遮蔽物。生徒たちはいつも物陰に身を隠して戦う。'),
 		how: x('Vừa vào giao chiến, mỗi em Phòng thủ dựng một vật che chắn ngay chỗ đứng. Nó hứng đạn thay cho em đó và mọi đồng đội đứng sát bên, tới khi vỡ.', '交戦を始めると、防衛科の生徒はその場に遮蔽物を設置する。壊れるまで、自分と隣にいる味方への攻撃を代わりに受け止める。'),
 		steps: [2, 4, 6],
-		rows: [row(x('Độ bền, theo HP của em dựng', '耐久力（設置者の最大HP比）'), PART, 20, 38, 40)],
+		rows: [row(x('Độ bền, theo HP của em dựng', '耐久力（設置者の最大HP比）'), PART, 18, 30, 33)],
 		extras: [{ name: x('Đủ 6 em: Gia cố trận địa', '6人：陣地の補強'), text: x('Vật che chắn vỡ thì mỗi em dựng thêm được một cái nữa.', '遮蔽物が壊れても、1人1回まで新しく設置し直せる。') }]
 	},
 	{
@@ -287,7 +287,7 @@ export const GROUPS: readonly Group[] = [
 		lore: x('Những em luôn chạy lên đầu tiên, và những khẩu súng chỉ đáng sợ khi áp sát.', '真っ先に飛び出す生徒たちと、近づいてこそ真価を発揮する銃。'),
 		how: x('Đầu trận, các em Xung kích lao thẳng tới địch gần nhất và nhận khiên trong 6 giây. Đứng sát địch thì bắn đau hơn; cách 2 ô thì chỉ được một nửa.', '開始直後、突撃科は最も近い敵の目の前へ飛び込み、6秒間シールドを得る。敵に密着しているほど与ダメージが上がり、2マス離れると半分になる。'),
 		steps: [2, 3, 4],
-		rows: [row(x('Khiên khi xung phong', '突撃時のシールド'), OF_HP, 15, 19, 23), row(x('Sát thương khi đứng sát địch', '密着時の与ダメージ'), UP, 20, 28, 37)],
+		rows: [row(x('Khiên khi xung phong', '突撃時のシールド'), OF_HP, 11, 14, 18), row(x('Sát thương khi đứng sát địch', '密着時の与ダメージ'), UP, 14, 20, 28)],
 		extras: [{ name: x('Đủ 4 em: Xông lên nữa!', '4人：もう一度突撃！'), text: x('Hạ được một địch thì lao tiếp tới địch gần nhất và nhận khiên mới.', '敵を倒すたびに次の敵へ突撃し、新しいシールドを得る。') }]
 	},
 	{
@@ -306,7 +306,7 @@ export const GROUPS: readonly Group[] = [
 		lore: x('Súng máy, súng phóng lựu và ống phóng rốc két: nấp sau vật che chắn cũng vô ích.', '機関銃、グレネード、ロケットランチャー。遮蔽物に隠れても無駄。'),
 		how: x('Đòn thường nổ lan sang những địch đứng kế bên mục tiêu. Khiên và vật che chắn vỡ nhanh hơn trước hỏa lực của các em.', '通常攻撃の爆発が、対象に隣接する敵も巻き込む。シールドと遮蔽物には、さらに大きなダメージを与える。'),
 		steps: [2, 4, 6],
-		rows: [row(x('Sát thương lan', '範囲ダメージ'), PART, 26, 48, 80), row(x('Lên khiên và vật che chắn', 'シールド・遮蔽物へのダメージ'), UP, 50, 75, 100)]
+		rows: [row(x('Sát thương lan', '範囲ダメージ'), PART, 34, 50, 76), row(x('Lên khiên và vật che chắn', 'シールド・遮蔽物へのダメージ'), UP, 50, 75, 100)]
 	},
 	{
 		key: 'sniper', kind: 'job', name: x('Bắn tỉa', '狙撃科'), lead: 10000, color: '#c58bff',
@@ -315,7 +315,7 @@ export const GROUPS: readonly Group[] = [
 		lore: x('Nằm yên từ xa, chờ đúng một khoảnh khắc.', '遠くで息を潜め、一瞬の隙を待つ。'),
 		how: x('Đứng càng xa bắn càng đau. Địch còn quá ít máu thì hạ luôn bằng phát đó.', '対象から離れているほど与ダメージが増加。HPがわずかになった敵は、その一発で仕留める。'),
 		steps: [2, 4, 6],
-		rows: [row(x('Sát thương mỗi ô khoảng cách', '1マスごとの与ダメージ'), UP, 2.5, 4.5, 5.5), row(x('Hạ ngay khi địch còn dưới', '即撃破するHP'), OF_HP, 6, 10, 12)],
+		rows: [row(x('Sát thương mỗi ô khoảng cách', '1マスごとの与ダメージ'), UP, 2.5, 4, 4.5), row(x('Hạ ngay khi địch còn dưới', '即撃破するHP'), OF_HP, 6, 9, 10)],
 		extras: [{ name: x('Đủ 6 em: Mục tiêu kế tiếp', '6人：次の標的'), text: x('Hạ được một địch thì lên đạn bắn ngay phát nữa vào địch yếu máu nhất, dù ở bất cứ đâu.', '敵を倒すと、どこにいてもHPの最も低い敵へ即座にもう1発撃ち込む。') }]
 	},
 	{
@@ -346,7 +346,7 @@ export const GROUPS: readonly Group[] = [
 		lore: x('Những mùa hè ở biển của Kivotos.', 'キヴォトスの夏と海。'),
 		how: x('Sóng biển từ phía bạn liên tục tràn qua sân: gây sát thương, cuốn địch lùi 1 ô và làm chúng ướt sũng, bắn chậm đi trong 4 giây. Các em Đồ bơi được nước mát hồi máu.', '味方側から次々と波が押し寄せる。敵にダメージを与えて1マス押し流し、4秒間ずぶ濡れにして攻撃速度を下げる。水着科の生徒は波でHPを回復する。'),
 		steps: [2, 4, 6],
-		rows: [row(x('Cứ bao lâu một đợt sóng', '波の間隔'), EVERY, 9, 7, 6), row(x('Sát thương theo HP của địch', '敵の最大HPに対するダメージ'), PART, 3, 4.5, 6), row(x('Địch bị ướt: tốc độ bắn', 'ずぶ濡れの敵の攻撃速度'), DOWN, 10, 15, 20), row(x('Hồi HP cho Đồ bơi', '水着科のHP回復'), PART, 4, 5, 7)],
+		rows: [row(x('Cứ bao lâu một đợt sóng', '波の間隔'), EVERY, 9, 7, 6), row(x('Sát thương theo HP của địch', '敵の最大HPに対するダメージ'), PART, 2.5, 4, 5.5), row(x('Địch bị ướt: tốc độ bắn', 'ずぶ濡れの敵の攻撃速度'), DOWN, 10, 15, 20), row(x('Hồi HP cho Đồ bơi', '水着科のHP回復'), PART, 4, 5, 7)],
 		extras: [{ name: x('Đủ 6 em: Sóng thần', '6人：大津波'), text: x('Mỗi đợt sóng cuốn trôi luôn khiên và vật che chắn của địch.', '波が敵のシールドと遮蔽物もまとめて押し流す。') }]
 	},
 	{
@@ -356,7 +356,7 @@ export const GROUPS: readonly Group[] = [
 		lore: x('Những bộ trang bị quyết chiến như của Aris, Toki và Hoshino.', 'アリス、トキ、ホシノたちの決戦装備。'),
 		how: x('Sau 7 giây, hoặc ngay khi một đồng đội gục, các em vào trạng thái Lâm chiến tới hết trận: đánh mạnh hơn và không bị choáng.', '開始7秒後、または味方が倒れた瞬間に臨戦状態へ。戦闘終了まで与ダメージが増加し、気絶しなくなる。'),
 		steps: [2, 3, 4],
-		rows: [row(x('Sát thương khi Lâm chiến', '臨戦状態の与ダメージ'), UP, 25, 36, 40)],
+		rows: [row(x('Sát thương khi Lâm chiến', '臨戦状態の与ダメージ'), UP, 24, 32, 34)],
 		extras: [{ name: x('Đủ 4 em: Toàn vũ trang khai hỏa', '4人：全武装展開'), text: x('Vừa vào trạng thái Lâm chiến, tất cả các em cùng tung EX ngay lập tức.', '臨戦状態に入った瞬間、臨戦科の全員が一斉にEXを発動する。') }]
 	},
 	{
@@ -390,7 +390,7 @@ export const GROUPS: readonly Group[] = [
 		lore: x('Ban nhạc của CLB Đồ ngọt sau giờ học và nhóm idol Trinity.', '放課後スイーツ部のバンドと、トリニティのアイドルたち。'),
 		how: x('Bạn tự đặt một sân khấu lên bàn cờ. Ai đứng trên đó lúc vào trận được bắn nhanh hơn; mỗi lần một em Sân khấu tung EX, tất cả đang ở trên sân khấu được nạp năng lượng.', '盤面の好きな場所にステージを設置できる。開始時にその上にいる味方は攻撃速度が上昇し、ステージ科がEXを使うたびに、ステージ上の全員のEXゲージが上昇する。'),
 		steps: [2, 3, 5],
-		rows: [row(x('Độ rộng sân khấu', 'ステージの広さ'), CELLS, 2, 3, 4), row(RATE, UP, 20, 26, 42), row(x('Năng lượng mỗi lần EX', 'EXごとのゲージ'), GAIN, 7, 9, 12)]
+		rows: [row(x('Độ rộng sân khấu', 'ステージの広さ'), CELLS, 2, 3, 4), row(RATE, UP, 24, 28, 42), row(x('Năng lượng mỗi lần EX', 'EXごとのゲージ'), GAIN, 7, 9, 12)]
 	},
 	{
 		key: 'sport', kind: 'outfit', name: x('Thể thao', 'スポーツ科'), lead: 10053, color: '#8fe06a',
@@ -409,7 +409,7 @@ export const GROUPS: readonly Group[] = [
 		lore: x('Hầu gái, cô thỏ của C&C và các em đi làm thêm.', 'C&Cのメイドとバニー、アルバイトに励む生徒たち。'),
 		how: x('Cứ 5 giây, mỗi em Phục vụ bưng một món ra cho đồng đội yếu máu nhất chưa có phần: hồi máu và nạp năng lượng. Mỗi lần được phục vụ, em đó bắn nhanh hơn tới hết trận, tối đa 5 lần.', '5秒ごとに、接客科の生徒がそれぞれHPの低い味方へ料理を運び、HPとEXゲージを回復する。もてなされるたびに攻撃速度が戦闘終了まで上がる（最大5回）。'),
 		steps: [2, 3, 5],
-		rows: [row(x('Mỗi món: hồi HP', '1皿ごとのHP回復'), PART, 5, 7, 8), row(x('Mỗi món: năng lượng', '1皿ごとのEXゲージ'), GAIN, 5, 7, 9), row(x('Mỗi lần được phục vụ: tốc độ bắn', 'もてなし1回ごとの攻撃速度'), UP, 4, 6, 8)],
+		rows: [row(x('Mỗi món: hồi HP', '1皿ごとのHP回復'), PART, 6, 7, 8), row(x('Mỗi món: năng lượng', '1皿ごとのEXゲージ'), GAIN, 6, 7, 8), row(x('Mỗi lần được phục vụ: tốc độ bắn', 'もてなし1回ごとの攻撃速度'), UP, 4, 6, 8)],
 		extras: [{ name: x('Đủ 5 em: Dọn dẹp gọn gàng', '5人：お掃除完了'), text: x('Cứ một địch bị hạ, một món nữa được bưng ra ngay.', '敵を1人倒すたびに、すぐに料理がもう1皿運ばれてくる。') }]
 	},
 	{

@@ -1,18 +1,27 @@
 import { TYPE_CHART } from '../type-chart';
-import {
-	amount, baseStats, COLS, countGroups, ENTRY, nextRandom, ROWS, skillPower, SKILLS, softMatchup, tierOf,
-	type Entry, type Facts, type GroupCount, type Rider, type Star, type UnitFacts
-} from './rules';
+import { actOf, brief, bulletGain, castEx, caught, finishMode, gain, launch, lowerShield, raging, ready, refit } from './cast';
+import { armorOf, castTime, COST_MANA, GROWN, HIT_AT, LAUNCH_SHOTS, LOOK, WALL_TIME, type Stats } from './ex';
+import { addBoons, cleanse, isGhost, modeOn, reachOf, sumOf, TRAITS, type Bomb, type Cover, type Fighter, type Shield, type Trait } from './fighter';
+import { around, cell, distance, fieldSpot, place, type Spot } from './grid';
+import { amount, baseStats, countGroups, ENTRY, nextRandom, softMatchup, tierOf, type Facts, type GroupCount, type Star } from './rules';
+
+export { isGhost, shieldOf, type Cover, type Fighter } from './fighter';
+export { fieldSpot, place, type Spot } from './grid';
 
 /** Trận đấu chạy theo nhịp cố định; cùng đội hình và cùng `seed` thì luôn ra cùng một kết quả. */
 export const TICK = 0.05;
 /** Thường ngày: số trái tim tối đa của một em; đủ thì mở kỷ niệm. */
 export const MAX_HEARTS = 10;
-/** Từ lúc bắt đầu tung EX tới lúc chiêu trúng, và tới lúc đánh tiếp được. */
-export const CAST_HIT = 1;
-export const CAST_TIME = 1.9;
 const STEP_TIME = 0.42;
+/** Chiêu tốn nhiều Cost thì vào trận đã nạp sẵn một phần, để em nào cũng kịp tung trước khi trận ngã ngũ. */
+const HEAD_START = 75;
+/** Các vùng tiếp sức lặp lại sau bấy nhiêu giây. */
+const PULSE = 0.5;
 const OVERTIME = 28;
+/** Chí mạng gây gấp bấy nhiêu lần. */
+const CRIT = 1.7;
+/** Bị phá giáp tới đâu cũng chỉ mỏng tới mức này. */
+const THINNEST = -45;
 /** Tấn công: một băng đạn có mấy phát; phát cuối băng thì xả ra cả loạt. */
 const MAGAZINE = 12;
 /** Hậu cần: đủ chừng này Cost thì thả một thùng tiếp tế. */
@@ -28,7 +37,6 @@ const WET_TIME = 4;
 /** Vừa tan băng thì chưa bị đóng băng lại ngay. */
 const THAW = 3;
 const TIME_LIMIT = 45;
-const FIELD_ROWS = ROWS * 2;
 /** Red Winter: trúng đủ số đòn này thì đóng băng. */
 const CHILL_HITS = 5;
 /** Abydos: số lần cộng dồn tối đa khi đồng đội gục. */
@@ -52,10 +60,6 @@ const WAGONS: readonly Wagon[] = ['highlander', 'odyssey', 'guest'];
 /** Giáp cộng thêm khi khiên lớn của dạng đỡ đòn còn đứng. */
 const WALL_ARMOR = 40;
 
-export interface Spot {
-	readonly c: number;
-	readonly r: number;
-}
 export interface Recruit extends Spot {
 	readonly uid: number;
 	readonly id: number;
@@ -78,40 +82,44 @@ export interface Team {
 /** Món trong ngày của Shanhaijing: mì cay, trà thảo mộc của Saya, bánh bao hoàng kim. */
 export type Dish = 0 | 1 | 2;
 
-/** Ô của một quân trên bàn chung 7×8; bên 1 là hình quay ngược của bên 0. */
-export const fieldSpot = ({ c, r }: Spot, side: 0 | 1): Spot => (side === 0 ? { c, r: ROWS + r } : { c: COLS - 1 - c, r: ROWS - 1 - r });
-
-export function distance(a: Spot, b: Spot): number {
-	const ax = a.c - (a.r - (a.r & 1)) / 2;
-	const bx = b.c - (b.r - (b.r & 1)) / 2;
-	const dx = ax - bx;
-	const dz = a.r - b.r;
-	return (Math.abs(dx) + Math.abs(dz) + Math.abs(dx + dz)) / 2;
-}
-/** Vị trí thật trên mặt bàn, một đơn vị là bề ngang một ô. */
-export const place = ({ c, r }: Spot) => ({ x: c + (r & 1) * 0.5 - (COLS - 0.5) / 2, z: (r - (FIELD_ROWS - 1) / 2) * 0.866 });
-
-function around({ c, r }: Spot): Spot[] {
-	const odd = r & 1;
-	return [
-		{ c: c - 1, r }, { c: c + 1, r },
-		{ c: c - 1 + odd, r: r - 1 }, { c: c + odd, r: r - 1 },
-		{ c: c - 1 + odd, r: r + 1 }, { c: c + odd, r: r + 1 }
-	].filter((s) => s.c >= 0 && s.c < COLS && s.r >= 0 && s.r < FIELD_ROWS);
-}
-const cell = ({ c, r }: Spot) => r * COLS + c;
-
 type Wagon = 'highlander' | 'odyssey' | 'guest';
-type Shape = 'ring' | 'line' | 'cone' | 'shot' | 'aura' | 'shell' | 'firework' | 'laser' | 'train' | 'blaze' | 'supply' | 'scan' | 'serve' | 'waltz';
+export type Shape =
+	| 'ring' | 'line' | 'cone' | 'arc' | 'band' | 'cross' | 'shot' | 'aura' | 'shell' | 'firework' | 'laser' | 'train' | 'blaze' | 'supply' | 'scan' | 'serve' | 'waltz';
+/** Vùng tác dụng nằm lại trên bàn: mưa pháo, màn khói, đám cháy, hào quang đi theo người và máy của Kei. */
+export interface Zone {
+	readonly kind: 'storm' | 'smoke' | 'fire' | 'aura' | 'device';
+	readonly from: Fighter;
+	spot: Spot;
+	readonly r: number;
+	until: number;
+	readonly stats?: Stats;
+	/** Chỉ số dành cho phe mình thay vì cho địch. */
+	readonly friendly?: boolean;
+	readonly follow?: boolean;
+	/** Phần trăm sức tấn công mỗi lần, và mấy giây một lần. */
+	readonly pct?: number;
+	readonly gap?: number;
+	/** Cất lại một phần sát thương đồng đội đứng trong vùng gây ra, hết giờ thì trút ra. */
+	readonly store?: number;
+	readonly cap?: number;
+	readonly end?: (stored: number) => void;
+}
+interface ZoneNow extends Zone {
+	stored: number;
+	next: number;
+}
 /** Điều vừa xảy ra với một em, để hiện chữ ngay trên đầu. */
 export type Note =
 	| 'chief' | 'revolution' | 'baton' | 'cuffed' | 'battle' | 'hymn' | 'backup' | 'focus'
 	| 'decoy' | 'masterpiece' | 'void' | 'ambush' | 'donut' | 'stand' | Wagon
-	| 'rush' | 'magazine' | 'supply' | 'memory';
+	| 'rush' | 'magazine' | 'supply' | 'memory' | 'duel' | 'charge' | 'suit' | 'stance' | 'vali' | 'store';
 export type BattleEvent =
 	| { readonly kind: 'shoot'; readonly from: Fighter; readonly to: Fighter; readonly period: number }
-	| { readonly kind: 'cast'; readonly from: Fighter; readonly to: Fighter | null }
-	| { readonly kind: 'effect'; readonly shape: Shape; readonly from: Fighter; readonly at: Spot; readonly size: number }
+	/** `act` là động tác EX thứ mấy, dành cho em có nhiều động tác. */
+	| { readonly kind: 'cast'; readonly from: Fighter; readonly to: Fighter; readonly seconds: number; readonly act: number }
+	/** Chiêu nã nhiều nhịp: đang ở nhịp thứ mấy. */
+	| { readonly kind: 'pose'; readonly from: Fighter; readonly step: number }
+	| { readonly kind: 'effect'; readonly shape: Shape; readonly from: Fighter; readonly at: Spot; readonly size: number; readonly deg?: number; readonly w?: number; readonly start?: Spot }
 	| { readonly kind: 'damage'; readonly to: Fighter; readonly from: Fighter; readonly amount: number; readonly crit: boolean; readonly factor: number; readonly skill: boolean }
 	| { readonly kind: 'dodge'; readonly to: Fighter }
 	| { readonly kind: 'heal'; readonly to: Fighter; readonly amount: number }
@@ -119,138 +127,15 @@ export type BattleEvent =
 	| { readonly kind: 'note'; readonly to: Fighter; readonly what: Note }
 	/** Quân biến hình đổi sang mô hình khác. */
 	| { readonly kind: 'form'; readonly to: Fighter }
-	/** Arius: một địch vừa gục đứng dậy đánh cho phe kia. */
+	/** Arius: một địch vừa gục đứng dậy đánh cho phe kia. Vật triệu hồi bằng EX cũng vào sân theo cách này. */
 	| { readonly kind: 'rise'; readonly to: Fighter }
 	/** Đồ bơi: sóng tràn từ phía đội này. */
 	| { readonly kind: 'wave'; readonly side: 0 | 1 }
 	/** Phòng thủ: vật che chắn vừa dựng lên hoặc vừa vỡ. */
-	| { readonly kind: 'cover'; readonly cover: Cover; readonly up: boolean };
-
-/** Phòng thủ: vật che chắn đứng yên tại chỗ, đỡ đạn cho cả những em đứng sát nó. */
-export interface Cover {
-	readonly side: 0 | 1;
-	readonly spot: Spot;
-	readonly max: number;
-	left: number;
-}
-
-interface Shield {
-	left: number;
-	until: number;
-}
-/** Sức mạnh nhận từ Trường - Khoa; 0 là không có. Phần trăm đã đổi ra số lẻ. */
-const TRAITS = [
-	'ex', 'blaze', 'backup', 'hymn', 'firework', 'decoy', 'slow', 'freeze', 'bond', 'zeal', 'stand', 'regen', 'crit', 'ink', 'finale', 'hunt', 'reload',
-	'leech', 'void', 'hollow', 'husk', 'raise', 'guard', 'charge',
-	'wall', 'rush', 'close', 'chase', 'pace', 'spray', 'splash', 'breach', 'reach', 'finish', 'follow', 'supply', 'scan', 'battle', 'full', 'encore', 'serve'
-] as const;
-type Trait = Record<(typeof TRAITS)[number], number>;
-
-export interface Fighter {
-	readonly uid: number;
-	readonly id: number;
-	readonly star: Star;
-	side: 0 | 1;
-	readonly entry: Entry;
-	readonly facts: UnitFacts;
-	maxHp: number;
-	readonly care: number;
-	armor: number;
-	range: number;
-	readonly atk: number;
-	readonly rate: number;
-	readonly maxMana: number;
-	hp: number;
-	mana: number;
-	spot: Spot;
-	/** Ô vừa rời đi và thời điểm bắt đầu bước, để vẽ trượt giữa hai ô. */
-	from: Spot;
-	moveStart: number;
-	moveEnd: number;
-	target: Fighter | null;
-	readonly shields: Shield[];
-	readyAt: number;
-	hitAt: number;
-	castAt: number;
-	stunUntil: number;
-	slowUntil: number;
-	slow: number;
-	frenzyUntil: number;
-	rallyUntil: number;
-	cheerUntil: number;
-	hasteUntil: number;
-	markUntil: number;
-	weakUntil: number;
-	restUntil: number;
-	dodgeUntil: number;
-	/** Vết cháy và phần hồi dần, tính theo mỗi giây. */
-	burn: { from: Fighter; each: number; until: number } | null;
-	tend: { from: Fighter; each: number; until: number } | null;
-	readonly trait: Trait;
-	/** Cộng thêm vào sát thương và tốc độ bắn từ mọi nguồn cố định. */
-	might: number;
-	tempo: number;
-	/** Số lần cộng dồn trong trận của Abydos; số phát đã bắn, dùng cho băng đạn của khoa Tấn công. */
-	bond: number;
-	shots: number;
-	/** Phòng thủ: còn dựng được mấy vật che chắn, và cái đang đứng. Xung kích: còn mấy lượt xung phong. */
-	builds: number;
-	cover: Cover | null;
-	rushes: number;
-	/** Hậu cần: đã nhận mấy thùng tiếp tế. Phục vụ: đã được phục vụ mấy lần. */
-	supplied: number;
-	served: number;
-	/** Đã dùng hiệu quả chỉ có một lần: Hư Vô, thế thân, tung lại EX. */
-	voided: boolean;
-	decoyed: boolean;
-	backed: boolean;
-	/** Arius: đang ở trạng thái Hư Vô tới lúc này. */
-	voidUntil: number;
-	/** SRT mai phục: địch chưa để ý tới. Hyakkiyako thế thân: biến mất hẳn, không trúng đòn. */
-	hiddenUntil: number;
-	goneUntil: number;
-	/** Gehenna: đang cháy, mất máu theo % HP mỗi giây. */
-	blaze: { from: Fighter; each: number; until: number } | null;
-	/** Wild Hunt: số nét vẽ trên người và mỗi nét làm đau thêm bao nhiêu. */
-	ink: number;
-	inkEach: number;
-	inkUntil: number;
-	/** Valkyrie: bị còng từ đầu trận. */
-	cuffed: boolean;
-	/** Red Winter: số đòn lạnh đã trúng, và lúc hết đóng băng. */
-	chill: number;
-	frozenUntil: number;
-	/** Đang cháy nên khó hồi máu. */
-	wound: number;
-	woundUntil: number;
-	/** Tình báo: đang lộ điểm yếu, loại đạn nào bắn vào cũng khắc giáp. Đồ bơi: đang ướt sũng nên bắn chậm. */
-	scannedUntil: number;
-	wetUntil: number;
-	/** Khiên lớn của dạng đỡ đòn (Hoshino); vỡ thì đổi dạng. */
-	wall: Shield | null;
-	/** Red Winter: đang là Hội Trưởng. Thể thao: đang cầm gậy, giá trị là độ mạnh của gậy. */
-	chief: boolean;
-	holding: number;
-	/** Lâm chiến: đã khai hỏa toàn phần. */
-	roused: boolean;
-	/** Dạ hội: bạn nhảy. */
-	partner: Fighter | null;
-	/** Mô hình đang hiện, và dạng thứ mấy với quân biến hình. */
-	look: number;
-	form: 0 | 1;
-	formAt: number;
-	turning: { form: 0 | 1; at: number } | null;
-	uses: number;
-	/** Mimesis: chỉ tồn tại tới lúc này; quân thật thì là vô hạn. */
-	fadeAt: number;
-	/** Tổng kết sau trận. */
-	dealt: number;
-	taken: number;
-	healed: number;
-}
-
-export const shieldOf = (it: Fighter) => it.shields.reduce((sum, s) => sum + s.left, 0);
-export const isGhost = (it: Fighter) => it.fadeAt !== Infinity;
+	| { readonly kind: 'cover'; readonly cover: Cover; readonly up: boolean }
+	| { readonly kind: 'zone'; readonly zone: Zone; readonly up: boolean }
+	/** Vali hoặc quả bom vừa gắn lên người, hoặc vừa nổ. */
+	| { readonly kind: 'bomb'; readonly to: Fighter; readonly bomb: Bomb; readonly up: boolean };
 
 interface Side {
 	readonly counts: readonly GroupCount[];
@@ -273,13 +158,6 @@ interface Side {
 	/** Để tính phần thưởng sau trận: địch do Abydos hạ. */
 	kills: number;
 }
-interface Barrage {
-	readonly from: Fighter;
-	readonly factor: number;
-	left: number;
-	next: number;
-}
-
 export class Battle {
 	readonly fighters: Fighter[];
 	time = 0;
@@ -290,11 +168,11 @@ export class Battle {
 	readonly #rng: { seed: number };
 	readonly #chiefs: readonly (number | null | undefined)[];
 	readonly #hearts: ReadonlyMap<number, number>;
-	readonly #barrages: Barrage[] = [];
-	readonly #echoes: { readonly from: Fighter; readonly at: number }[] = [];
-	/** Bắn tỉa: phát bắn nối sau khi vừa hạ một địch. */
-	readonly #follows: { readonly from: Fighter; readonly at: number }[] = [];
+	/** Những việc hẹn giờ: các phát nối tiếp, bản sao lưu của Millennium, phát bắn nối của Bắn tỉa. */
+	#later: { readonly at: number; readonly run: () => void }[] = [];
 	readonly covers: Cover[] = [];
+	zones: ZoneNow[] = [];
+	#calls = 0;
 	#events: BattleEvent[] = [];
 	#nextSecond = 1;
 	#nextTick = 0.5;
@@ -348,7 +226,7 @@ export class Battle {
 			const hearts = it.hearts ?? 0;
 			const grown = own('daily') * hearts;
 			const maxHp = Math.round(base.hp * (1 + grown + glow * all('Hyakkiyako', 1)));
-			const maxMana = SKILLS[entry.skill].mana;
+			const maxMana = (entry.ex.cost + (entry.ex.over?.[0] ?? 0)) * COST_MANA;
 			const trait: Trait = {
 				ex: (mod === 'chip' ? own('Millennium', 3) : 0) + (hearts >= MAX_HEARTS ? own('daily', 1) : 0), blaze: own('Gehenna', 1), backup: from('Millennium', 4), hymn: from('Trinity', 3),
 				firework: own('Hyakkiyako', 3), decoy: from('Hyakkiyako', 3),
@@ -365,25 +243,27 @@ export class Battle {
 			};
 			return [{
 				uid: it.uid, id: it.id, star: it.star, side, entry, facts: fact,
-				maxHp, care: base.care, armor: base.armor + own('Trinity') * 100, range: base.range, atk: base.atk, rate: base.rate, maxMana,
+				maxHp, exAtk: base.exAtk, care: base.care, armor: base.armor + own('Trinity') * 100, range: base.range, atk: base.atk, rate: base.rate, maxMana,
 				hp: maxHp,
-				// Quân đỡ đòn phải kịp dùng kỹ năng trước khi gục
-				mana: Math.min(maxMana, maxMana * (entry.job === 'tank' ? 0.4 : 0.15)),
+				// Đỡ đòn phải kịp dùng chiêu trước khi gục, Hỗ trợ phải kịp tiếp sức trước khi đồng đội tung EX
+				mana: Math.max(maxMana * (entry.job === 'tank' ? 0.4 : entry.job === 'support' ? 0.5 : 0.15), maxMana - HEAD_START),
 				spot, from: spot, moveStart: 0, moveEnd: 0,
 				target: null,
 				shields: [],
 				readyAt: 0.25 + nextRandom(this.#rng) * 0.35,
 				hitAt: 0, castAt: 0, stunUntil: 0,
 				// Tác dụng phụ của trà Saya: chóng mặt lúc mới vào trận
-				slowUntil: trait.regen ? 4 : 0, slow: trait.regen ? 0.2 : 0, frenzyUntil: 0, rallyUntil: 0, cheerUntil: 0, hasteUntil: 0,
-				markUntil: 0, weakUntil: 0, restUntil: 0, dodgeUntil: 0, burn: null, tend: null,
+				slowUntil: trait.regen ? 4 : 0, slow: trait.regen ? 0.2 : 0,
+				boons: [], drips: [], mendings: [], brands: [], bombs: [], mend: null, mode: null,
+				fearUntil: 0, confusedUntil: 0, taunt: null, calledUntil: 0, hurtAt: 0,
+				uses: 0, spent: 0, stage: 0, tokens: entry.ex.token?.start ?? 0, last: null, halves: 0, encore: 0, duel: null, seriesUntil: 0, tactical: null, blessing: 0,
 				trait, might: grown + own('Gehenna') + (served(0) ? all('Shanhaijing') : 0),
 				tempo: (podium.has(cell(spot)) ? all('stage', 1) : 0) + glow * all('Hyakkiyako', 2) + (mod === 'cooler' ? own('Millennium', 2) : 0) + (served(2) ? all('Shanhaijing', 2) : 0),
 				bond: 0, shots: 0, builds: trait.wall ? (tier('tank') === 3 ? 2 : 1) : 0, cover: null, rushes: trait.rush ? 1 : 0, supplied: 0, served: 0,
 				voided: false, decoyed: false, backed: false, voidUntil: 0, goneUntil: 0,
 				hiddenUntil: from('SRT', 2) ? AMBUSH : 0, blaze: null, ink: 0, inkEach: 0, inkUntil: 0, cuffed: false, chill: 0, frozenUntil: 0,
 				wound: 0, woundUntil: 0, scannedUntil: 0, wetUntil: 0, wall: null, chief: false, holding: 0, roused: false, partner: null,
-				look: it.id, form: 0, formAt: 0, turning: null, uses: 0, fadeAt: Infinity,
+				look: it.id, form: 0, formAt: 0, turning: null, fadeAt: Infinity, owner: null, fixed: false,
 				dealt: 0, taken: 0, healed: 0
 			}];
 		});
@@ -394,7 +274,7 @@ export class Battle {
 		const { value, tier } = this.sides[side];
 		const allies = this.alive(side);
 		if (tier('RedWinter')) this.#crown(side, false);
-		for (const it of allies) if (it.hiddenUntil) this.#note(it, 'ambush');
+		for (const it of allies) if (it.hiddenUntil) this.say(it, 'ambush');
 		if (tier('sport')) this.#pass(side);
 		if (tier('Valkyrie')) {
 			const rich = this.alive(side === 0 ? 1 : 0).sort((a, b) => b.entry.cost * b.star - a.entry.cost * a.star || b.maxHp - a.maxHp);
@@ -402,14 +282,14 @@ export class Battle {
 				foe.stunUntil = value('Valkyrie');
 				foe.cuffed = true;
 				foe.armor *= 1 - value('Valkyrie', 2) / 100;
-				this.#note(foe, 'cuffed');
+				this.say(foe, 'cuffed');
 			}
 		}
 		if (tier('dress')) this.#invite(allies);
-		if (tier('daily')) for (const it of allies) if (it.entry.groups.includes('daily') && this.#hearts.get(it.uid)! >= MAX_HEARTS) this.#note(it, 'memory');
-		for (const it of allies) if (it.entry.skill === 'grow') for (const ally of allies) this.#charge(ally, 2 * allies.length);
+		if (tier('daily')) for (const it of allies) if (it.entry.groups.includes('daily') && this.#hearts.get(it.uid)! >= MAX_HEARTS) this.say(it, 'memory');
+		for (const it of allies) if (it.entry.ex.shift === 'grow') for (const ally of allies) this.charge(ally, 2 * allies.length);
 	}
-	#note(to: Fighter, what: Note): void {
+	say(to: Fighter, what: Note): void {
 		this.#events.push({ kind: 'note', to, what });
 	}
 	/** Red Winter lập Hội Trưởng: đầu trận là em được phong, sau cách mạng là một em ngẫu nhiên. */
@@ -426,8 +306,8 @@ export class Battle {
 		chief.might += this.sides[side].value('RedWinter') / 100;
 		chief.maxHp += extra;
 		chief.hp += extra;
-		if (revolution) this.#heal(chief, chief.maxHp * 0.25, chief);
-		this.#note(chief, revolution ? 'revolution' : 'chief');
+		if (revolution) this.heal(chief, chief.maxHp * 0.25, chief);
+		this.say(chief, revolution ? 'revolution' : 'chief');
 	}
 	/** Thể thao chuyền gậy cho em kế tiếp trong khoa; từ mốc cao nhất thì chuyền cho em bắn mạnh nhất đội. */
 	#pass(side: 0 | 1, by?: Fighter): void {
@@ -441,7 +321,7 @@ export class Battle {
 		const next = line.find((it) => it.hp > 0 && it !== by) ?? (by && by.hp > 0 ? by : undefined);
 		if (!next) return;
 		next.holding = (value('sport') / 100) * (1 + 0.1 * this.sides[side].passes++);
-		this.#note(next, 'baton');
+		this.say(next, 'baton');
 	}
 	/** Dạ hội: em nào chưa có bạn nhảy thì mời một đồng đội đứng cạnh, ưu tiên bạn khác khoa để càng nhiều em được nhảy. */
 	#invite(allies: readonly Fighter[]): void {
@@ -455,15 +335,15 @@ export class Battle {
 	}
 	/** Hậu cần thả thùng tiếp tế cho em mạnh nhất, luân phiên để ai cũng có phần: đầy năng lượng và hồi máu. */
 	#supply(side: 0 | 1): void {
-		const list = this.alive(side).filter((it) => !isGhost(it) && !it.castAt && !it.wall && it.mana < it.maxMana && !(it.entry.skill === 'grow' && it.form));
+		const list = this.alive(side).filter((it) => !isGhost(it) && !it.castAt && !it.wall && it.mana < it.maxMana && !(it.entry.ex.shift === 'grow' && it.form));
 		if (!list.length) return;
 		const worth = (it: Fighter) => it.entry.cost * it.star - it.supplied * 6;
 		const to = list.reduce((best, it) => (worth(it) > worth(best) ? it : best));
 		to.supplied++;
 		to.mana = to.maxMana;
 		this.#events.push({ kind: 'effect', shape: 'supply', from: to, at: to.spot, size: 1 });
-		this.#note(to, 'supply');
-		this.#heal(to, (to.maxHp * this.sides[side].value('support', 1)) / 100, to);
+		this.say(to, 'supply');
+		this.heal(to, (to.maxHp * this.sides[side].value('support', 1)) / 100, to);
 	}
 	/** Phục vụ: mỗi em bưng một món tới cho đồng đội yếu máu nhất chưa có phần trong lượt này. */
 	#serve(side: 0 | 1, plates = Infinity): void {
@@ -476,16 +356,39 @@ export class Battle {
 			const [guest] = waiting.splice(i, 1);
 			guest.served = Math.min(MAX_SERVED, guest.served + 1);
 			this.#events.push({ kind: 'effect', shape: 'serve', from: by, at: guest.spot, size: 1 });
-			this.#heal(guest, (guest.maxHp * value('service')) / 100, by);
-			this.#charge(guest, value('service', 1));
+			this.heal(guest, (guest.maxHp * value('service')) / 100, by);
+			this.charge(guest, value('service', 1));
 		}
 	}
 
 	alive(side: 0 | 1): Fighter[] {
 		return this.fighters.filter((it) => it.side === side && it.hp > 0);
 	}
-	#foes(of: Fighter): Fighter[] {
+	foes(of: Fighter): Fighter[] {
 		return this.alive(of.side === 0 ? 1 : 0);
+	}
+	/** Đồng đội thật còn đứng, kể cả chính em này; Mimesis và vật triệu hồi không được chăm sóc. */
+	mates(of: Fighter): Fighter[] {
+		return this.alive(of.side).filter((it) => !isGhost(it));
+	}
+	/** Những ô chưa có ai đứng. */
+	free(): (spot: Spot) => boolean {
+		const taken = new Set(this.fighters.filter((it) => it.hp > 0).map((it) => cell(it.spot)));
+		return (spot) => !taken.has(cell(spot));
+	}
+	random(): number {
+		return nextRandom(this.#rng);
+	}
+	emit(event: BattleEvent): void {
+		this.#events.push(event);
+	}
+	show(shape: Shape, from: Fighter, at: Spot, size: number, more: { readonly deg?: number; readonly w?: number; readonly from?: Spot } = {}): void {
+		this.#events.push({ kind: 'effect', shape, from, at, size, deg: more.deg, w: more.w, start: more.from });
+	}
+	/** Hẹn làm việc này sau bấy nhiêu giây. */
+	after(seconds: number, run: () => void): void {
+		if (seconds <= 0) run();
+		else this.#later.push({ at: this.time + seconds, run });
 	}
 	#near(at: Spot, list: readonly Fighter[], radius: number): Fighter[] {
 		return list.filter((it) => distance(at, it.spot) <= radius);
@@ -500,16 +403,22 @@ export class Battle {
 		const now = this.time;
 		if (now >= this.#nextSecond) {
 			this.#nextSecond += 1;
-			for (const it of this.fighters) if (it.hp > 0 && it.trait.regen) this.#heal(it, it.maxHp * it.trait.regen, it);
+			for (const it of this.fighters) {
+				if (it.hp <= 0) continue;
+				if (it.trait.regen) this.heal(it, it.maxHp * it.trait.regen, it);
+				const { token } = it.entry.ex;
+				if (token?.every && !token.on && !isGhost(it)) gain(this, it, 1 / token.every);
+			}
 		}
 		if (now >= this.#nextTick) {
 			this.#nextTick += 0.5;
 			for (const it of this.fighters) {
-				if (it.hp > 0 && it.tend && it.tend.until >= now) this.#heal(it, it.tend.each / 2, it.tend.from);
-				if (it.hp > 0 && it.burn && it.burn.until >= now) this.#lose(it.burn.from, it, it.burn.each / 2, false, 1, true);
-				if (it.hp > 0 && it.blaze && it.blaze.until >= now) this.#lose(it.blaze.from, it, (it.maxHp * it.blaze.each) / 2, false, 1, true, true);
+				for (const o of it.mendings) if (it.hp > 0 && o.until >= now) this.heal(it, (o.each + o.lost * (it.maxHp - it.hp)) / 2, o.from);
+				for (const o of it.drips) if (it.hp > 0 && o.until >= now) this.lose(o.from, it, o.each / 2, false, 1, true);
+				if (it.hp > 0 && it.blaze && it.blaze.until >= now) this.lose(it.blaze.from, it, (it.maxHp * it.blaze.each) / 2, false, 1, true, true);
 			}
 		}
+		this.#simmer(now);
 		for (const side of [0, 1] as const) this.#sidework(side, now);
 		for (const it of this.fighters) {
 			if (it.hp <= 0) continue;
@@ -518,7 +427,12 @@ export class Battle {
 				this.#events.push({ kind: 'death', to: it });
 				continue;
 			}
-			if (it.restUntil > now) this.#heal(it, (it.maxHp * 0.35 * TICK) / 3, it, true);
+			for (const bomb of it.bombs) if (bomb.until <= now) this.blow(it, bomb);
+			if (it.hp <= 0) continue;
+			if (it.mode && (it.mode.until <= now || it.mode.shots <= 0)) finishMode(this, it);
+			if (it.tactical && (it.tactical.until <= now || it.tactical.shield.left <= 0)) lowerShield(this, it);
+			// Dạng lớn của Shunling: thanh năng lượng đếm tới lúc dồn sức
+			if (it.form && it.entry.ex.shift === 'grow') it.mana = Math.min(1, (now - it.formAt) / GROWN) * it.maxMana;
 			for (let i = it.shields.length - 1; i >= 0; i--) if (it.shields[i].until <= now || it.shields[i].left <= 0) it.shields.splice(i, 1);
 			if (it.wall && (it.wall.left <= 0 || it.wall.until <= now)) {
 				// Khiên lớn vỡ hoặc hết giờ: chuyển sang dạng tấn công
@@ -526,24 +440,11 @@ export class Battle {
 				it.armor -= WALL_ARMOR;
 				it.turning = { form: 1, at: now };
 			}
-			this.#act(it, now);
+			if (!it.fixed) this.#act(it, now);
 		}
-		for (const echo of this.#echoes) if (echo.from.hp > 0 && Math.abs(echo.at - now) < TICK / 2) this.#cast(echo.from, now, 0.5);
-		for (const shot of this.#follows) {
-			if (shot.from.hp <= 0 || Math.abs(shot.at - now) >= TICK / 2) continue;
-			const foes = this.#foes(shot.from);
-			if (!foes.length) continue;
-			const to = foes.reduce((best, foe) => (foe.hp / foe.maxHp < best.hp / best.maxHp ? foe : best));
-			this.#events.push({ kind: 'effect', shape: 'shot', from: shot.from, at: to.spot, size: 0.8 });
-			this.#hurt(shot.from, to, shot.from.atk * 1.5, false);
-		}
-		for (const wave of this.#barrages) {
-			if (wave.left <= 0 || wave.next > now) continue;
-			wave.left--;
-			wave.next = now + 0.28;
-			const foes = this.#foes(wave.from);
-			if (foes.length) this.#burst(wave.from, foes[Math.floor(nextRandom(this.#rng) * foes.length)].spot, wave.factor, 1);
-		}
+		const due = this.#later.filter((it) => it.at <= now);
+		this.#later = this.#later.filter((it) => it.at > now);
+		for (const { run } of due) run();
 		const home = this.alive(0).some((it) => !isGhost(it));
 		const away = this.alive(1).some((it) => !isGhost(it));
 		if (!home || !away || now >= TIME_LIMIT) {
@@ -577,12 +478,12 @@ export class Battle {
 			}
 			// Hàng xa nhất lùi trước để nhường chỗ cho hàng sau
 			for (const foe of foes.sort((a, b) => (side === 0 ? a.spot.r - b.spot.r : b.spot.r - a.spot.r))) {
-				this.#lose(from, foe, (foe.maxHp * team.value('swimsuit', 1)) / 100, false, 1, true);
+				this.lose(from, foe, (foe.maxHp * team.value('swimsuit', 1)) / 100, false, 1, true);
 				if (foe.hp <= 0) continue;
 				foe.wetUntil = now + WET_TIME;
-				this.#push(foe, side === 0 ? -1 : 1, now);
+				this.push(foe, side === 0 ? -1 : 1);
 			}
-			for (const it of allies) if (it.entry.groups.includes('swimsuit')) this.#heal(it, (it.maxHp * team.value('swimsuit', 3)) / 100, it);
+			for (const it of allies) if (it.entry.groups.includes('swimsuit')) this.heal(it, (it.maxHp * team.value('swimsuit', 3)) / 100, it);
 		}
 		if (team.tier('support')) {
 			team.cost += team.value('support') * TICK;
@@ -603,7 +504,7 @@ export class Battle {
 			for (const it of allies) {
 				if (it.hp <= 0 || !it.partner || it.partner.hp <= 0) continue;
 				this.#events.push({ kind: 'effect', shape: 'waltz', from: it, at: it.spot, size: 0.6 });
-				this.#heal(it, (it.maxHp * team.value('dress', 1)) / 100, it);
+				this.heal(it, (it.maxHp * team.value('dress', 1)) / 100, it);
 			}
 		}
 		if (team.tier('service') && now >= team.next.serve) {
@@ -617,7 +518,7 @@ export class Battle {
 			const threat = (it: Fighter) => it.atk * it.rate * (1 + it.might) * (1 + it.tempo);
 			const near = foes.filter((foe) => squad.some((it) => distance(it.spot, foe.spot) <= it.range));
 			team.focus = near.length ? near.reduce((best, foe) => (threat(foe) > threat(best) ? foe : best)) : null;
-			if (team.focus) this.#note(team.focus, 'focus');
+			if (team.focus) this.say(team.focus, 'focus');
 		}
 	}
 	/** Hỏa lực gọi từ ngoài bàn: Toramaru, laser Avant-Garde, pháo Tea Party và chuyến tàu liên trường. */
@@ -639,7 +540,7 @@ export class Battle {
 				const at = (i ? all[Math.floor(nextRandom(this.#rng) * all.length)] : densest(1)).spot;
 				this.#events.push({ kind: 'effect', shape: 'shell', from: gun.by, at, size: 1 });
 				for (const foe of this.#near(at, all, 1)) {
-					this.#hurt(gun.by, foe, gun.atk * SHELL_POWER, false);
+					this.hurt(gun.by, foe, gun.atk * SHELL_POWER, false);
 					this.#ignite(gun.by, foe);
 				}
 			}
@@ -654,7 +555,7 @@ export class Battle {
 				const lane = (at: Fighter) => foes().filter((it) => Math.abs(place(it.spot).x - place(at.spot).x) <= wide);
 				const best = foes().reduce((a, b) => (lane(b).length > lane(a).length ? b : a));
 				this.#events.push({ kind: 'effect', shape: 'laser', from: robot.by, at: best.spot, size: wide });
-				for (const foe of lane(best)) this.#hurt(robot.by, foe, robot.atk * LASER_POWER, false, { pierce: true });
+				for (const foe of lane(best)) this.hurt(robot.by, foe, robot.atk * LASER_POWER, false, { through: 1 });
 			}
 		}
 		if (team.tier('Trinity') && now >= team.next.tea && foes().length) {
@@ -665,11 +566,11 @@ export class Battle {
 				const hits = grand ? foes() : this.#near(densest(1).spot, foes(), 1);
 				for (const at of grand ? hits.slice(0, 4) : [densest(1)]) this.#events.push({ kind: 'effect', shape: 'shell', from: party.by, at: at.spot, size: 1 });
 				for (const foe of hits) {
-					this.#hurt(party.by, foe, (party.atk * team.value('Trinity', 1)) / 100, false);
-					if (team.tier('Trinity') >= 4) this.#stun(foe, 0.7);
+					this.hurt(party.by, foe, (party.atk * team.value('Trinity', 1)) / 100, false);
+					if (team.tier('Trinity') >= 4) this.stun(foe, 0.7);
 				}
 				const hungry = this.alive(side).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp).slice(0, 2);
-				for (const it of hungry) this.#heal(it, (it.maxHp * team.value('Trinity', 2)) / 100, party.by);
+				for (const it of hungry) this.heal(it, (it.maxHp * team.value('Trinity', 2)) / 100, party.by);
 			}
 		}
 		if (team.wagons.length && now >= team.next.train && foes().length) {
@@ -677,21 +578,21 @@ export class Battle {
 			const train = crewOf('Exchange');
 			if (!train) return;
 			const wagon = team.wagons[team.trains++ % team.wagons.length];
-			this.#note(train.crew.find((it) => wagonOf(it.id) === wagon) ?? train.by, wagon);
+			this.say(train.crew.find((it) => wagonOf(it.id) === wagon) ?? train.by, wagon);
 			if (wagon === 'highlander') {
 				const row = (at: Fighter) => foes().filter((it) => it.spot.r === at.spot.r);
 				const best = foes().reduce((a, b) => (row(b).length > row(a).length ? b : a));
 				this.#events.push({ kind: 'effect', shape: 'train', from: train.by, at: best.spot, size: 1 });
 				for (const foe of row(best)) {
-					this.#hurt(train.by, foe, (train.atk * team.value('Exchange', 1)) / 100, false);
-					this.#stun(foe, 0.8);
+					this.hurt(train.by, foe, (train.atk * team.value('Exchange', 1)) / 100, false);
+					this.stun(foe, 0.8);
 				}
 			} else if (wagon === 'odyssey') {
-				for (const it of this.alive(side)) this.#heal(it, (it.maxHp * team.value('Exchange', 2)) / 100, train.by);
+				for (const it of this.alive(side)) this.heal(it, (it.maxHp * team.value('Exchange', 2)) / 100, train.by);
 			} else {
 				const target = foes().reduce((a, b) => (b.hp > a.hp ? b : a));
 				this.#events.push({ kind: 'effect', shape: 'shot', from: train.crew.find((it) => wagonOf(it.id) === 'guest') ?? train.by, at: target.spot, size: 1.6 });
-				this.#lose(train.by, target, (target.maxHp * team.value('Exchange', 3)) / 100, false, 1, true);
+				this.lose(train.by, target, (target.maxHp * team.value('Exchange', 3)) / 100, false, 1, true);
 			}
 		}
 	}
@@ -721,32 +622,29 @@ export class Battle {
 			it.stunUntil = 0;
 			it.might += it.trait.battle;
 			if (it.trait.full) it.mana = it.maxMana;
-			this.#note(it, 'battle');
+			this.say(it, 'battle');
 		}
 	}
 
 	#act(it: Fighter, now: number): void {
 		if (it.stunUntil > now) {
 			// Bị ngắt giữa chừng thì chưa mất năng lượng, hết choáng sẽ tung lại
-			if (it.castAt) it.mana = it.maxMana;
+			if (it.castAt) it.mana = Math.min(it.maxMana, it.spent);
 			it.hitAt = it.castAt = 0;
 			return;
 		}
+		if (it.tactical) return;
 		if (it.castAt) {
 			if (it.castAt > now) return;
 			it.castAt = 0;
-			this.#cast(it, now, 1);
-			if (it.trait.backup && !it.backed) {
-				it.backed = true;
-				this.#echoes.push({ from: it, at: now + 0.6 });
-				this.#note(it, 'backup');
-			}
+			this.#cast(it, now);
 			return;
 		}
+		const confused = it.confusedUntil > now;
 		if (it.hitAt) {
 			if (it.hitAt > now) return;
 			it.hitAt = 0;
-			if (it.target && it.target.hp > 0) this.#attack(it, it.target);
+			if (it.target && it.target.hp > 0 && confused === (it.target.side === it.side)) this.#attack(it, it.target);
 			return;
 		}
 		if (it.moveEnd > now || it.readyAt > now) return;
@@ -755,80 +653,172 @@ export class Battle {
 			return;
 		}
 
-		const everyone = this.#foes(it);
+		// Đang lú lẫn thì bắn nhầm phe mình
+		const everyone = confused ? this.alive(it.side).filter((o) => o !== it) : this.foes(it);
 		if (!everyone.length) return;
 		// Địch đang mai phục hoặc vừa thế thân thì không ngắm tới, trừ khi chẳng còn ai khác
 		const seen = everyone.filter((foe) => foe.hiddenUntil <= now && foe.goneUntil <= now);
 		const foes = seen.length ? seen : everyone;
-		const focus = it.trait.hunt ? this.sides[it.side].focus : null;
-		if (focus && foes.includes(focus) && distance(it.spot, focus.spot) <= it.range) it.target = focus;
-		const held = it.target && foes.includes(it.target) && distance(it.spot, it.target.spot) <= it.range;
-		if (!held) {
+		const range = reachOf(it, now);
+		const near = (foe: Fighter) => distance(it.spot, foe.spot) <= range;
+		if (!confused) {
+			const rival = this.#rival(it, foes, near, now);
+			if (rival && !near(rival) && !it.fixed && this.#walk(it, [rival], range)) {
+				it.target = rival;
+				return;
+			}
+			if (rival && near(rival)) it.target = rival;
+		}
+		if (!it.target || !foes.includes(it.target) || !near(it.target)) {
 			// Gần nhất trước; bằng nhau thì chọn em yếu máu hơn
 			it.target = foes.reduce((best, foe) => {
 				const d = distance(it.spot, foe.spot) - distance(it.spot, best.spot);
 				return d < 0 || (d === 0 && foe.hp < best.hp) ? foe : best;
 			});
 		}
-		if (it.rushes > 0 && this.#rush(it, foes, now)) return;
-		const target = it.target!;
-		if (distance(it.spot, target.spot) > it.range) {
-			if (!this.#walk(it, foes, now)) it.readyAt = now + 0.25;
+		if (!confused && it.rushes > 0 && this.#rush(it, foes)) return;
+		const { target } = it;
+		if (!near(target)) {
+			if (confused || !this.#walk(it, foes, range)) it.readyAt = now + 0.25;
 			return;
 		}
 		if (it.builds > 0 && !(it.cover && it.cover.left > 0)) {
 			// Vừa vào giao chiến thì dựng vật che chắn ngay chỗ đang đứng
 			it.builds--;
-			const max = Math.round(it.maxHp * it.trait.wall);
-			it.cover = { side: it.side, spot: it.spot, max, left: max };
-			this.covers.push(it.cover);
-			this.#events.push({ kind: 'cover', cover: it.cover, up: true });
+			this.build(it, it.maxHp * it.trait.wall);
 		}
-		if (this.#charged(it, now)) {
+		if (ready(this, it)) {
+			const seconds = castTime(it.entry.ex, brief(it));
+			it.spent = it.mana;
 			it.mana = 0;
-			it.castAt = now + CAST_HIT;
-			it.readyAt = now + CAST_TIME;
-			this.#events.push({ kind: 'cast', from: it, to: target });
+			it.castAt = now + seconds * HIT_AT;
+			it.readyAt = now + seconds;
+			this.#events.push({ kind: 'cast', from: it, to: target, seconds, act: actOf(it) });
 			return;
 		}
 		const { trait } = it;
 		const boost =
 			1 + it.tempo + it.holding + trait.pace * Math.min(MAGAZINE, it.shots) + trait.zeal * it.bond + (it.voidUntil > now ? trait.void : 0) + it.served * this.#share(it, 'service', 2) +
-			(it.partner && it.partner.hp > 0 ? this.#share(it, 'dress') : 0) + (it.frenzyUntil > now ? 1 : 0) + (it.rallyUntil > now ? 0.4 : 0) + (it.cheerUntil > now ? 0.8 : 0) + (it.hasteUntil > now ? 0.5 : 0);
+			(it.partner && it.partner.hp > 0 ? this.#share(it, 'dress') : 0) + (sumOf(it, 'spd', now) + sumOf(it, 'rapid', now)) / 100;
 		const wet = it.wetUntil > now ? this.sides[it.side === 0 ? 1 : 0].value('swimsuit', 2) / 100 : 0;
-		const period = 1 / (it.rate * boost * (1 - Math.max(wet, it.slowUntil > now ? it.slow : 0)));
+		const period = 1 / (it.rate * Math.max(0.4, boost) * (1 - Math.max(wet, it.slowUntil > now ? it.slow : 0)));
 		it.readyAt = now + period;
 		it.hitAt = now + Math.min(0.2, period * 0.35);
 		this.#events.push({ kind: 'shoot', from: it, to: target, period });
+	}
+	/** Địch mà em này phải nhắm trước: kẻ đang khiêu khích, đối thủ tay đôi, địch mang Vali, rồi tới mục tiêu cả đội dồn vào. */
+	#rival(it: Fighter, foes: readonly Fighter[], near: (foe: Fighter) => boolean, now: number): Fighter | undefined {
+		if (it.taunt && it.taunt.until > now && foes.includes(it.taunt.by)) return it.taunt.by;
+		if (it.duel && foes.includes(it.duel)) return it.duel;
+		// Iroha và bạn đồng hành cùng bắn vào địch đang mang Vali
+		const carrier = foes.find((foe) => near(foe) && foe.bombs.some((bomb) => bomb.kind === 'vali' && (bomb.from === it || bomb.mate === it)));
+		if (carrier) return carrier;
+		if (modeOn(it, now)?.op.hunt) return foes.filter(near).reduce<Fighter | undefined>((best, foe) => (!best || foe.atk > best.atk ? foe : best), undefined);
+		const focus = it.trait.hunt ? this.sides[it.side].focus : null;
+		if (focus && foes.includes(focus) && near(focus)) return focus;
+		return foes.find((foe) => foe.calledUntil > now && near(foe));
+	}
+	#cast(it: Fighter, now: number): void {
+		if (!this.foes(it).length) return;
+		const team = this.sides[it.side];
+		const allies = this.alive(it.side);
+		const chief = it.entry.school === 'RedWinter' && allies.find((ally) => ally.chief);
+		if (chief) this.heal(chief, (chief.maxHp * team.value('RedWinter', 2)) / 100, it);
+		if (it.trait.supply) team.cost++;
+		if (it.trait.encore) for (const ally of allies) if (team.podium.has(cell(ally.spot))) this.charge(ally, it.trait.encore);
+		if (it.holding) this.#pass(it.side, it);
+		const real = castEx(this, it);
+		const { shift } = it.entry.ex;
+		if (shift === 'grow' || (shift === 'stance' && it.form)) it.turning = { form: it.form ? 0 : 1, at: now + castTime(it.entry.ex) * (1 - HIT_AT) };
+		if (real && it.trait.backup && !it.backed) {
+			it.backed = true;
+			this.after(0.6, () => it.hp > 0 && castEx(this, it, 0.5));
+			this.say(it, 'backup');
+		}
+	}
+	/** Vật che chắn dựng ngay chỗ em này đang đứng. */
+	build(it: Fighter, hp: number): void {
+		for (const old of this.covers) if (old.side === it.side && old.left > 0 && cell(old.spot) === cell(it.spot)) this.#crack(old, old.left);
+		const max = Math.round(hp);
+		it.cover = { side: it.side, spot: it.spot, max, left: max };
+		this.covers.push(it.cover);
+		this.#events.push({ kind: 'cover', cover: it.cover, up: true });
+	}
+	/** Khiên lớn của Hoshino dạng đỡ đòn. */
+	raiseWall(it: Fighter, hp: number): void {
+		it.wall = this.ward(it, hp, WALL_TIME, it);
+		it.armor += WALL_ARMOR;
+		this.show('aura', it, it.spot, 0.8);
+	}
+	zone(zone: Zone): void {
+		const it: ZoneNow = { ...zone, stored: 0, next: this.time };
+		this.zones.push(it);
+		this.#events.push({ kind: 'zone', zone: it, up: true });
+	}
+	/** Các vùng còn nằm trên bàn: tiếp sức, thiêu đốt, hết giờ thì dọn. */
+	#simmer(now: number): void {
+		for (const zone of this.zones) {
+			if (zone.follow) zone.spot = zone.from.spot;
+			if (zone.until <= now || (zone.follow && zone.from.hp <= 0)) {
+				zone.until = 0;
+				this.#events.push({ kind: 'zone', zone, up: false });
+				zone.end?.(zone.stored);
+				continue;
+			}
+			if (zone.next > now) continue;
+			zone.next = now + (zone.gap || PULSE);
+			const { side } = zone.from;
+			for (const it of this.#near(zone.spot, this.alive(zone.friendly ? side : side === 0 ? 1 : 0), zone.r)) {
+				if (zone.stats) addBoons(it, zone.stats, PULSE * 1.2, zone.from, now);
+				if (zone.pct) this.hurt(zone.from, it, (zone.from.exAtk * zone.pct) / 100, true);
+			}
+		}
+		this.zones = this.zones.filter((it) => it.until > now);
+	}
+	plant(to: Fighter, bomb: Bomb): void {
+		to.bombs.push(bomb);
+		this.#events.push({ kind: 'bomb', to, bomb, up: true });
+	}
+	/** Trút phần sát thương đã cất trong Vali hoặc quả bom. */
+	blow(to: Fighter, bomb: Bomb): void {
+		to.bombs = to.bombs.filter((it) => it !== bomb);
+		this.#events.push({ kind: 'bomb', to, bomb, up: false });
+		if (bomb.stored <= 0) return;
+		this.say(to, bomb.kind);
+		this.lose(bomb.from, to, Math.min(bomb.cap, bomb.stored), false, 1, true);
+	}
+	/** Đổi mô hình đang hiện: mặc Abi-Eshuh, gọi drone. */
+	wear(it: Fighter, look: number): void {
+		if (it.look === look) return;
+		it.look = look;
+		this.#events.push({ kind: 'form', to: it });
+	}
+	/** Em này tung EX trúng một địch: các hiệu quả của Trường - Khoa bám theo đòn EX. */
+	mark(it: Fighter, foe: Fighter): void {
+		this.#ignite(it, foe);
+		if (it.trait.scan && foe.hp > 0) this.#scan(foe, this.sides[it.side].value('intel', 1));
 	}
 	/** Con số của một nhóm bên đội em này, đổi ra số lẻ. */
 	#share(it: Fighter, key: string, row = 0): number {
 		return this.sides[it.side].value(key, row) / 100;
 	}
 	/** Xung kích lao tới sát địch gần nhất và nhận khiên; không có chỗ đáp thì để lượt sau. */
-	#rush(it: Fighter, foes: readonly Fighter[], now: number): boolean {
+	#rush(it: Fighter, foes: readonly Fighter[]): boolean {
 		const foe = foes.reduce((best, o) => (distance(it.spot, o.spot) < distance(it.spot, best.spot) ? o : best));
 		const near = distance(it.spot, foe.spot) <= 1;
 		if (!near) {
-			const taken = new Set(this.fighters.filter((o) => o.hp > 0).map((o) => cell(o.spot)));
-			const landing = around(foe.spot).filter((s) => !taken.has(cell(s))).sort((a, b) => distance(it.spot, a) - distance(it.spot, b))[0];
+			const landing = around(foe.spot).filter(this.free()).sort((a, b) => distance(it.spot, a) - distance(it.spot, b))[0];
 			if (!landing) return false;
-			this.#moveTo(it, landing, now, 0.35);
+			this.moveTo(it, landing, 0.35);
 		}
 		it.rushes--;
 		it.target = foe;
-		this.#ward(it, it.maxHp * it.trait.rush, 6, it);
-		this.#note(it, 'rush');
+		this.ward(it, it.maxHp * it.trait.rush, 6, it);
+		this.say(it, 'rush');
 		return !near;
 	}
-	/** Đủ năng lượng để tung EX chưa; quân biến hình có luật riêng cho dạng thứ hai. */
-	#charged(it: Fighter, now: number): boolean {
-		if (it.entry.skill === 'grow' && it.form) return now - it.formAt >= 9;
-		return it.mana >= it.maxMana && !it.wall;
-	}
-
 	/** Bước một ô theo đường ngắn nhất tới chỗ bắn được một địch bất kỳ; trả về có bước được không. */
-	#walk(it: Fighter, foes: readonly Fighter[], now: number): boolean {
+	#walk(it: Fighter, foes: readonly Fighter[], range: number): boolean {
 		const blocked = new Set(this.fighters.filter((o) => o.hp > 0 && o !== it).map((o) => cell(o.spot)));
 		const first = new Map<number, Spot | null>([[cell(it.spot), null]]);
 		const queue: Spot[] = [it.spot];
@@ -838,8 +828,8 @@ export class Battle {
 				const key = cell(next);
 				if (first.has(key) || blocked.has(key)) continue;
 				first.set(key, first.get(cell(at)) ?? next);
-				if (foes.some((foe) => distance(next, foe.spot) <= it.range)) {
-					this.#moveTo(it, first.get(key)!, now, STEP_TIME);
+				if (foes.some((foe) => distance(next, foe.spot) <= range)) {
+					this.moveTo(it, first.get(key)!, STEP_TIME);
 					return true;
 				}
 				queue.push(next);
@@ -847,81 +837,121 @@ export class Battle {
 		}
 		return false;
 	}
-	#moveTo(it: Fighter, spot: Spot, now: number, seconds: number): void {
+	moveTo(it: Fighter, spot: Spot, seconds: number): void {
+		const now = this.time;
 		it.from = it.spot;
 		it.spot = spot;
 		it.moveStart = now;
 		it.moveEnd = now + seconds;
 	}
-	/** Đẩy lùi một ô theo hướng `dr`; vướng người hoặc hết bàn thì đứng yên. */
-	#push(it: Fighter, dr: -1 | 1, now: number): void {
-		const taken = new Set(this.fighters.filter((o) => o.hp > 0).map((o) => cell(o.spot)));
-		const spot = around(it.spot).find((s) => s.r === it.spot.r + dr && !taken.has(cell(s)));
+	/** Đẩy một ô theo hướng `dr`; vướng người hoặc hết bàn thì đứng yên. */
+	push(it: Fighter, dr: -1 | 1): void {
+		if (it.fixed) return;
+		const free = this.free();
+		const spot = around(it.spot).find((s) => s.r === it.spot.r + dr && free(s));
 		if (!spot) return;
-		this.#moveTo(it, spot, now, 0.25);
+		this.moveTo(it, spot, 0.25);
 		it.hitAt = 0;
 	}
 
 	#attack(it: Fighter, target: Fighter): void {
-		this.#charge(it, 10);
+		const now = this.time;
+		this.charge(it, 10);
 		it.shots++;
-		if (target.goneUntil > this.time || (target.dodgeUntil > this.time && nextRandom(this.#rng) < 0.35)) {
+		const mode = modeOn(it, now);
+		const { set, add = 0, fan, nth, heal } = mode?.op ?? {};
+		if (mode) {
+			mode.shots--;
+			mode.fired++;
+		}
+		if (it.shots % LAUNCH_SHOTS === 0 && this.fighters.some((o) => o.owner === it && o.look === LOOK.launcher)) launch(this, it);
+		const through = Math.min(1, sumOf(it, 'pen', now) / 100);
+		const power = it.atk * (set ? set / 100 : 1 + add / 100);
+		if (heal) this.heal(it, (it.care * heal) / 100, it, true);
+		// Súng săn của Tsurugi quét cả quạt trước mặt
+		const line = fan ? caught(it, target.spot, { op: 'hit', pct: set!, area: 'fan', r: fan[0], deg: fan[1] }, this.foes(it)) : [target];
+		for (const foe of line) this.#shoot(it, foe, power, through, mode?.sure);
+		if (nth && mode!.fired % nth[0] === 0 && target.hp > 0) {
+			this.show('shot', it, target.spot, 1.1);
+			this.hurt(it, target, (it.exAtk * nth[1]) / 100, true);
+		}
+		if (it.trait.spray && it.shots % MAGAZINE === 0) {
+			this.say(it, 'magazine');
+			for (const foe of this.foes(it).sort((a, b) => distance(it.spot, a.spot) - distance(it.spot, b.spot)).slice(0, 4)) {
+				this.show('shot', it, foe.spot, 0.5);
+				this.hurt(it, foe, power * it.trait.spray, false);
+			}
+		}
+		if (it.trait.splash) for (const foe of this.#near(target.spot, this.foes(it), 1)) if (foe !== target) this.hurt(it, foe, power * it.trait.splash, false);
+	}
+	/** Một phát đánh thường vào một địch, có thể bị né. */
+	#shoot(it: Fighter, target: Fighter, power: number, through: number, sure = false): void {
+		const now = this.time;
+		const dodge = Math.max(0, sumOf(target, 'dodge', now)) + (raging(target, now) ? (target.entry.ex.dodge ?? 0) : 0);
+		// Né tránh trong trò chơi còn phụ thuộc độ chính xác, nên chỉ tính sáu phần mười
+		const miss = Math.min(0.6, (dodge * 0.6 - sumOf(it, 'hit', now)) / 100);
+		if (target.goneUntil > now || (miss > 0 && this.random() < miss)) {
 			this.#events.push({ kind: 'dodge', to: target });
 			return;
 		}
-		const power = it.atk;
-		this.#hurt(it, target, power, false);
+		this.hurt(it, target, power, false, { through, crit: sure ? 'sure' : undefined });
 		if (it.trait.slow && target.hp > 0) {
 			target.slow = it.trait.slow;
-			target.slowUntil = this.time + 2;
-			if (it.trait.freeze && target.frozenUntil + THAW <= this.time && ++target.chill >= CHILL_HITS) {
+			target.slowUntil = now + 2;
+			if (it.trait.freeze && target.frozenUntil + THAW <= now && ++target.chill >= CHILL_HITS) {
 				target.chill = 0;
-				if (this.#stun(target, it.trait.freeze)) target.frozenUntil = this.time + it.trait.freeze;
+				if (this.stun(target, it.trait.freeze)) target.frozenUntil = now + it.trait.freeze;
 			}
 		}
-		if (it.trait.spray && it.shots % MAGAZINE === 0) {
-			this.#note(it, 'magazine');
-			for (const foe of this.#foes(it).sort((a, b) => distance(it.spot, a.spot) - distance(it.spot, b.spot)).slice(0, 4)) {
-				this.#events.push({ kind: 'effect', shape: 'shot', from: it, at: foe.spot, size: 0.5 });
-				this.#hurt(it, foe, power * it.trait.spray, false);
-			}
-		}
-		if (it.trait.splash) for (const foe of this.#near(target.spot, this.#foes(it), 1)) if (foe !== target) this.#hurt(it, foe, power * it.trait.splash, false);
 	}
-	#charge(it: Fighter, amount: number): void {
+	charge(it: Fighter, amount: number): void {
 		// Dạng lớn của Shunling không nạp năng lượng
-		if (it.entry.skill === 'grow' && it.form) return;
+		if (it.entry.ex.shift === 'grow' && it.form) return;
 		it.mana = Math.min(it.maxMana, it.mana + amount * (1 + it.trait.charge));
 	}
-	#stun(foe: Fighter, seconds: number): boolean {
+	stun(foe: Fighter, seconds: number): boolean {
 		if (foe.hp <= 0 || foe.roused) return false;
 		foe.stunUntil = Math.max(foe.stunUntil, this.time + seconds);
 		return true;
 	}
 
-	#hurt(from: Fighter, to: Fighter, raw: number, skill: boolean, { pierce = false, crit = false } = {}): void {
-		if (to.hp <= 0) return;
-		const now = this.time;
+	#factor(from: Fighter, to: Fighter): number {
 		// Tình báo đã quét ra điểm yếu thì đạn loại nào cũng khắc giáp
-		const factor = softMatchup(to.scannedUntil > now ? 2 : TYPE_CHART[from.facts.bulletType][to.facts.armorType]);
-		if (from.trait.crit && !crit) crit = nextRandom(this.#rng) < from.trait.crit;
-		let amount = raw * factor * (crit ? 1.7 : 1);
-		amount *= 1 + from.might + from.trait.bond * from.bond + (from.rallyUntil > now ? 0.25 : 0) + (from.cheerUntil > now ? 0.4 : 0) + this.#formMight(from, now);
+		return softMatchup(to.scannedUntil > this.time ? 2 : TYPE_CHART[from.facts.bulletType][to.facts.armorType]);
+	}
+	/** Sát thương sau khi tính khắc hệ, mọi phần tăng giảm và giáp, chưa kể chí mạng và vật che chắn. */
+	measure(from: Fighter, to: Fighter, raw: number, skill: boolean, through: number): number {
+		const now = this.time;
+		let amount = raw * this.#factor(from, to);
+		amount *= 1 + from.might + from.trait.bond * from.bond + this.#formMight(from, now);
+		amount *= Math.max(0.3, 1 + sumOf(from, 'atk', now) / 100) * (1 + bulletGain(from, now) + sumOf(from, skill ? 'ex' : 'basic', now) / 100);
 		if (skill) amount *= 1 + from.trait.ex;
 		if (from.trait.reach) amount *= 1 + from.trait.reach * distance(from.spot, to.spot);
 		if (from.trait.close) {
 			const gap = distance(from.spot, to.spot);
 			if (gap <= 2) amount *= 1 + from.trait.close / Math.max(1, gap);
 		}
-		if (from.weakUntil > now) amount *= 0.7;
 		// Mọi hiệu quả "địch nhận thêm sát thương" cộng vào nhau rồi mới nhân, để ghép nhiều nhóm không bị vọt quá xa
-		if (from.trait.ink) this.#sketch(from, to);
 		const hunted = from.trait.hunt && this.sides[from.side].focus === to ? from.trait.hunt : 0;
-		amount *= 1 + (to.markUntil > now ? 0.25 : 0) + (to.inkUntil > now ? to.ink * to.inkEach : 0) + hunted;
-		if (to.restUntil > now) amount *= 0.75;
+		amount *= 1 + (to.inkUntil > now ? to.ink * to.inkEach : 0) + hunted;
 		if (now > OVERTIME) amount *= 1 + (now - OVERTIME) * 0.25;
-		const through = pierce ? 1 : Math.min(0.9, (from.voidUntil > now ? from.trait.hollow : 0) + (from.entry.skill === 'stance' && from.form ? 0.6 : 0));
-		amount *= (1 - to.trait.guard) * (100 / (100 + to.armor * (1 - through)));
+		through = Math.max(through, Math.min(0.9, (from.voidUntil > now ? from.trait.hollow : 0) + (from.entry.ex.shift === 'stance' && from.form ? 0.6 : 0)));
+		const armor = Math.max(THINNEST, to.armor + armorOf(sumOf(to, 'def', now)));
+		// Xuyên giáp chỉ bỏ qua phần giáp đang có, không làm giáp đã âm yếu thêm
+		return amount * (1 - to.trait.guard) * (100 / (100 + (armor > 0 ? armor * (1 - through) : armor)));
+	}
+	/** Một đòn trúng người; trả về sát thương đã gây ra. */
+	hurt(from: Fighter, to: Fighter, raw: number, skill: boolean, { through = 0, crit, cdmg = 0 }: { through?: number; crit?: 'sure' | 'no'; cdmg?: number } = {}): number {
+		if (to.hp <= 0) return 0;
+		const now = this.time;
+		const chance = from.trait.crit + (from.entry.ex.crit + sumOf(from, 'crit', now) + sumOf(to, 'resist', now)) / 100;
+		const lucky = crit === 'sure' || (crit !== 'no' && this.random() < chance);
+		if (from.trait.ink) this.#sketch(from, to);
+		let amount = this.measure(from, to, raw, skill, through);
+		if (lucky) amount *= Math.max(1, CRIT + ((sumOf(from, 'cdmg', now) + sumOf(to, 'frail', now) + cdmg) / 100) * 0.85);
+		const total = amount;
+		const factor = this.#factor(from, to);
+		to.hurtAt = now;
 		const cover = this.covers.find((it) => it.left > 0 && it.side === to.side && distance(it.spot, to.spot) <= 1);
 		if (cover) {
 			// Hỏa lực phá vật che chắn nhanh hơn
@@ -929,19 +959,25 @@ export class Battle {
 			const soaked = this.#crack(cover, amount * force) / force;
 			from.dealt += soaked;
 			amount -= soaked;
-			if (amount <= 0) return;
+			if (amount <= 0) return total;
 		}
 		if (to.partner && to.partner.hp > 0) {
 			amount /= 2;
-			this.#lose(from, to.partner, amount, false, factor, skill);
+			this.lose(from, to.partner, amount, false, factor, skill);
 		}
-		this.#lose(from, to, amount, crit, factor, skill);
+		this.lose(from, to, amount, lucky, factor, skill);
+		if (to.hp <= 0) return total;
+		// Dấu ấn nổ theo từng phát, rồi tới những gì người trúng đòn nhận lại
+		for (const brand of to.brands) if (brand.until > now && brand.from.side === from.side && to.hp > 0) this.lose(brand.from, to, this.measure(brand.from, to, brand.extra, true, 0), false, 1, true);
 		if (from.trait.finale && to.hp > 0 && to.ink >= MAX_INK) {
 			to.ink = 0;
-			this.#note(to, 'masterpiece');
-			this.#events.push({ kind: 'effect', shape: 'ring', from, at: to.spot, size: 0.6 });
-			this.#lose(from, to, to.maxHp * from.trait.finale, false, 1, true);
+			this.say(to, 'masterpiece');
+			this.show('ring', from, to.spot, 0.6);
+			this.lose(from, to, to.maxHp * from.trait.finale, false, 1, true);
 		}
+		if (to.hp > 0 && to.mend && to.mend.until > now && to.mend.left-- > 0) this.heal(to, to.mend.each, to);
+		if (to.tactical && to.tactical.shield.left > 0 && to.tactical.left-- > 0) to.tactical.shield.left += to.tactical.each;
+		return total;
 	}
 	/** Wild Hunt vẽ thêm một nét lên người địch. */
 	#sketch(from: Fighter, to: Fighter): void {
@@ -952,11 +988,11 @@ export class Battle {
 	/** Shunling dạng lớn mạnh dần mỗi 3 giây; Hoshino dạng tấn công đánh mạnh hơn hẳn. */
 	#formMight(it: Fighter, now: number): number {
 		if (!it.form) return 0;
-		return it.entry.skill === 'grow' ? 0.3 * Math.min(3, Math.floor((now - it.formAt) / 3)) : 0.45;
+		return it.entry.ex.shift === 'grow' ? 0.3 * Math.min(3, Math.floor((now - it.formAt) / 3)) : 0.45;
 	}
 
 	/** Trừ máu sau khi đã tính xong mọi hệ số. */
-	#lose(from: Fighter, to: Fighter, amount: number, crit: boolean, factor: number, skill: boolean, quiet = false): void {
+	lose(from: Fighter, to: Fighter, amount: number, crit: boolean, factor: number, skill: boolean, quiet = false): void {
 		const now = this.time;
 		if (to.hp <= 0 || to.goneUntil > now) return;
 		let left = amount;
@@ -974,9 +1010,10 @@ export class Battle {
 		}
 		from.dealt += amount;
 		to.taken += amount;
-		this.#charge(to, Math.min(12, (amount / to.maxHp) * 55));
+		if (from.side !== to.side) this.#save(from, to, amount);
+		this.charge(to, Math.min(12, (amount / to.maxHp) * 55));
 		if (!quiet) this.#events.push({ kind: 'damage', to, from, amount, crit, factor, skill });
-		if (from.trait.leech && from.hp > 0) this.#heal(from, amount * from.trait.leech, from, true);
+		if (from.trait.leech && from.hp > 0) this.heal(from, amount * from.trait.leech, from, true);
 		if (to.hp <= 0) {
 			to.hp = 0;
 			this.#events.push({ kind: 'death', to });
@@ -987,32 +1024,57 @@ export class Battle {
 			// Hư Vô: gạt bỏ mọi hiệu ứng xấu rồi đánh dữ hơn
 			to.voided = true;
 			to.voidUntil = now + ARIUS_VOID;
-			to.stunUntil = to.slowUntil = to.markUntil = to.weakUntil = to.woundUntil = to.scannedUntil = to.wetUntil = to.inkUntil = 0;
-			to.burn = to.blaze = null;
-			this.#ward(to, to.maxHp * to.trait.husk, ARIUS_VOID, to);
-			this.#note(to, 'void');
+			cleanse(to);
+			this.ward(to, to.maxHp * to.trait.husk, ARIUS_VOID, to);
+			this.say(to, 'void');
 		}
 		if (to.trait.decoy && !to.decoyed && to.hp < to.maxHp * 0.3) {
 			to.decoyed = true;
 			to.goneUntil = now + 1.5;
-			this.#push(to, to.side === 0 ? 1 : -1, now);
-			this.#note(to, 'decoy');
+			this.push(to, to.side === 0 ? 1 : -1);
+			this.say(to, 'decoy');
+		}
+	}
+	/** Cất sát thương vừa gây ra vào Vali, quả bom trên người địch, và vào máy của Kei. */
+	#save(from: Fighter, to: Fighter, amount: number): void {
+		for (const bomb of to.bombs) {
+			if (bomb.kind === 'vali' ? from === bomb.from || from === bomb.mate : from.side === bomb.from.side) bomb.stored = Math.min(bomb.cap, bomb.stored + amount * bomb.rate);
+		}
+		for (const zone of this.zones) {
+			if (zone.store && zone.from.side === from.side && distance(zone.spot, from.spot) <= zone.r) zone.stored = Math.min(zone.cap!, zone.stored + amount * zone.store);
 		}
 	}
 	/** Một em vừa gục: mọi hiệu quả chờ khoảnh khắc này. */
 	#fallen(from: Fighter, to: Fighter): void {
 		if (isGhost(to)) return;
+		for (const it of this.fighters) {
+			if (it.duel === to) {
+				it.duel = null;
+				refit(it);
+			}
+			const { token } = it.entry.ex;
+			if (it.hp <= 0 || it.side === to.side || isGhost(it) || !token) continue;
+			if (token.on === 'kill') gain(this, it, 1 / (token.every ?? 1));
+			else if (token.on === 'own-kill' && it === from) gain(this, it, token.each ?? 1);
+		}
+		for (const bomb of to.bombs) {
+			// Mục tiêu gục trước khi bom nổ thì phần đã cất văng sang địch gần nhất
+			const next = this.alive(to.side).reduce<Fighter | null>((best, it) => (!best || distance(it.spot, to.spot) < distance(best.spot, to.spot) ? it : best), null);
+			if (next && bomb.stored > 0) this.after(TICK, () => next.hp > 0 && this.blow(next, bomb));
+			else this.#events.push({ kind: 'bomb', to, bomb, up: false });
+		}
+		to.bombs = [];
 		const mine = this.sides[to.side];
-		if (from.entry.school === 'Abydos') this.sides[from.side].kills++;
+		if (from.entry.school === 'Abydos' && from.side !== to.side) this.sides[from.side].kills++;
 		if (mine.tier('Abydos')) {
 			const rest = this.alive(to.side).filter((it) => it.trait.bond);
 			for (const it of rest) {
 				it.bond = Math.min(MAX_BOND, it.bond + 1);
-				this.#charge(it, 10);
+				this.charge(it, 10);
 			}
 			if (to.trait.stand && rest.length === 1) {
-				this.#ward(rest[0], rest[0].maxHp * 0.25, 12, rest[0]);
-				this.#note(rest[0], 'stand');
+				this.ward(rest[0], rest[0].maxHp * 0.25, 12, rest[0]);
+				this.say(rest[0], 'stand');
 			}
 		}
 		if (to.blaze && to.blaze.until >= this.time && this.sides[to.blaze.from.side].tier('Gehenna') >= 2) {
@@ -1022,84 +1084,88 @@ export class Battle {
 		}
 		if (from.trait.firework && from.side !== to.side) {
 			this.#events.push({ kind: 'effect', shape: 'firework', from, at: to.spot, size: 1.3 });
-			for (const it of this.#near(to.spot, this.alive(to.side), 1)) this.#hurt(from, it, from.atk * from.trait.firework, false);
+			for (const it of this.#near(to.spot, this.alive(to.side), 1)) this.hurt(from, it, from.atk * from.trait.firework, false);
 		}
 		if (to.cuffed) {
 			const donut = this.sides[to.side === 0 ? 1 : 0].value('Valkyrie', 3) / 100;
-			for (const it of this.#foes(to)) {
+			for (const it of this.foes(to)) {
 				if (it.entry.school !== 'Valkyrie' || isGhost(it)) continue;
-				this.#heal(it, it.maxHp * donut, it);
-				this.#note(it, 'donut');
+				this.heal(it, it.maxHp * donut, it);
+				this.say(it, 'donut');
 			}
 		}
 		if (to.trait.hymn && !mine.mourned) {
 			mine.mourned = true;
 			for (const it of this.alive(to.side)) {
 				if (!it.trait.hymn) continue;
-				this.#heal(it, it.maxHp * 0.2, it);
-				this.#note(it, 'hymn');
+				this.heal(it, it.maxHp * 0.2, it);
+				this.say(it, 'hymn');
 			}
 		}
 		if (from.side !== to.side) {
 			if (from.trait.chase) from.rushes = 1;
-			if (from.trait.follow) this.#follows.push({ from, at: this.time + 7 * TICK });
+			if (from.trait.follow) this.after(0.35, () => this.#followUp(from));
 			if (this.sides[from.side].tier('service') === 3) this.#serve(from.side, 1);
 		}
 		if (to.chief) this.#crown(to.side, true);
 		if (to.holding) this.#pass(to.side, to);
 		if (mine.tier('battle')) this.#rouse(to.side);
 		const hunters = this.sides[from.side === to.side ? (to.side === 0 ? 1 : 0) : from.side];
-		if (hunters.focus === to) for (const it of this.#foes(to)) if (it.trait.reload) this.#charge(it, it.trait.reload);
+		if (hunters.focus === to) for (const it of this.foes(to)) if (it.trait.reload) this.charge(it, it.trait.reload);
 		if (from.trait.raise && from.side !== to.side) this.#raise(from, to);
+	}
+	/** Bắn tỉa vừa hạ một địch thì bắn nối ngay vào em yếu máu nhất. */
+	#followUp(from: Fighter): void {
+		const foes = this.foes(from);
+		if (from.hp <= 0 || !foes.length) return;
+		const to = foes.reduce((best, foe) => (foe.hp / foe.maxHp < best.hp / best.maxHp ? foe : best));
+		this.show('shot', from, to.spot, 0.8);
+		this.hurt(from, to, from.atk * 1.5, false);
 	}
 	/** Mimesis: địch vừa gục đứng dậy đánh cho phe Arius thêm 6 giây. */
 	#raise(by: Fighter, dead: Fighter): void {
-		const maxHp = Math.round(dead.maxHp * 0.35);
+		const { atk, range, rate, look, id, uid } = dead;
+		this.#enter(dead, { uid: -uid, id, side: by.side, look, spot: dead.spot, hp: dead.maxHp * 0.35, atk: atk * 0.35, range, rate, seconds: 6, fixed: false, owner: null });
+	}
+	/** Gọi thêm một vật hoặc một người vào sân bằng chiêu EX. */
+	conjure(by: Fighter, it: { readonly look: number; readonly spot: Spot; readonly hp: number; readonly atk: number; readonly range: number; readonly rate: number; readonly seconds: number; readonly fixed: boolean }): Fighter {
+		return this.#enter(by, { ...it, uid: -1e6 - ++this.#calls, id: it.look, side: by.side, owner: by });
+	}
+	/** Một "bóng" vào sân: lấy hồ sơ của `base` nhưng không mang theo sức mạnh nào từ Trường - Khoa. */
+	#enter(base: Fighter, { hp, seconds, spot, ...rest }: Pick<Fighter, 'uid' | 'id' | 'side' | 'look' | 'spot' | 'hp' | 'atk' | 'range' | 'rate' | 'fixed' | 'owner'> & { readonly seconds: number }): Fighter {
+		const maxHp = Math.max(1, Math.round(hp));
 		const ghost: Fighter = {
-			...dead, uid: -dead.uid, side: by.side, atk: dead.atk * 0.35, maxHp, hp: maxHp, mana: 0, from: dead.spot, moveStart: 0, moveEnd: 0,
-			target: null, shields: [], readyAt: this.time + 0.9, hitAt: 0, castAt: 0, stunUntil: 0, burn: null, blaze: null, tend: null, markUntil: 0, scannedUntil: 0, wetUntil: 0, inkUntil: 0, builds: 0, cover: null, rushes: 0, served: 0, cuffed: false, goneUntil: 0, hiddenUntil: 0, voidUntil: 0,
+			...base, ...rest, maxHp, hp: maxHp, exAtk: 0, care: 0, mana: 0, spot, from: spot, moveStart: 0, moveEnd: 0,
+			target: null, shields: [], readyAt: this.time + 0.9, hitAt: 0, castAt: 0,
+			boons: [], drips: [], mendings: [], brands: [], bombs: [], mend: null, mode: null, blaze: null, taunt: null, duel: null, tactical: null, last: null,
+			stunUntil: 0, slowUntil: 0, fearUntil: 0, confusedUntil: 0, calledUntil: 0, scannedUntil: 0, wetUntil: 0, inkUntil: 0, woundUntil: 0, frozenUntil: 0, goneUntil: 0, hiddenUntil: 0, voidUntil: 0,
+			builds: 0, cover: null, rushes: 0, served: 0, bond: 0, tokens: 0, cuffed: false, roused: false,
 			trait: Object.fromEntries(TRAITS.map((key) => [key, 0])) as Trait,
-			might: 0, tempo: 0, wall: null, chief: false, holding: 0, partner: null, turning: null, fadeAt: this.time + 6, dealt: 0, taken: 0, healed: 0
+			might: 0, tempo: 0, wall: null, chief: false, holding: 0, partner: null, form: 0, turning: null, fadeAt: this.time + seconds, dealt: 0, taken: 0, healed: 0
 		};
 		this.fighters.push(ghost);
 		this.#events.push({ kind: 'rise', to: ghost });
+		return ghost;
 	}
 
-	#heal(to: Fighter, amount: number, by: Fighter, quiet = false): void {
+	/** Hồi máu; trả về phần dư khi máu đã đầy. */
+	heal(to: Fighter, amount: number, by: Fighter, quiet = false): number {
 		if (this.time > OVERTIME) amount *= 0.4;
 		if (to.woundUntil > this.time) amount *= 1 - to.wound;
+		amount *= Math.max(0, 1 + sumOf(to, 'heal', this.time) / 100);
 		const real = Math.min(amount, to.maxHp - to.hp);
-		if (real <= 0) return;
-		to.hp += real;
-		by.healed += real;
-		if (!quiet) this.#events.push({ kind: 'heal', to, amount: real });
+		if (real > 0) {
+			to.hp += real;
+			by.healed += real;
+			if (!quiet) this.#events.push({ kind: 'heal', to, amount: real });
+		}
+		return Math.max(0, amount - real);
 	}
-	#ward(to: Fighter, amount: number, seconds: number, by: Fighter): Shield {
+	ward(to: Fighter, amount: number, seconds: number, by: Fighter): Shield {
 		const shield = { left: amount, until: this.time + seconds };
 		to.shields.push(shield);
 		by.healed += amount;
 		return shield;
-	}
-
-	/** Một đòn của chiêu EX, kèm các hiệu ứng riêng của em đó. */
-	#strike(from: Fighter, foe: Fighter, power: number): void {
-		if (foe.hp <= 0) return;
-		const has = (rider: Rider) => from.entry.riders.includes(rider);
-		const now = this.time;
-		const raw = from.atk * power * (has('giant') ? 1 + foe.hp / foe.maxHp : 1);
-		this.#hurt(from, foe, raw, true, { pierce: has('pierce'), crit: has('crit') });
-		if (foe.hp <= 0) return;
-		if (has('stun')) this.#stun(foe, 1.3);
-		if (has('mark')) foe.markUntil = now + 6;
-		if (has('weak')) foe.weakUntil = now + 6;
-		if (has('burn')) foe.burn = { from, each: (raw * 0.5) / 5, until: now + 5 };
-		this.#ignite(from, foe);
-		if (has('push')) this.#push(foe, from.side === 0 ? -1 : 1, now);
-		if (from.trait.scan) this.#scan(foe, this.sides[from.side].value('intel', 1));
-	}
-	#burst(from: Fighter, at: Spot, power: number, outer: number, radius = 1): void {
-		this.#events.push({ kind: 'effect', shape: 'ring', from, at, size: radius });
-		for (const foe of this.#near(at, this.#foes(from), radius)) this.#strike(from, foe, power * (distance(at, foe.spot) === 0 ? 1 : outer));
 	}
 
 	/** Đổi dạng của quân biến hình. */
@@ -1110,172 +1176,8 @@ export class Battle {
 		it.formAt = now;
 		it.look = form ? it.entry.form! : it.id;
 		it.mana = 0;
-		if (it.entry.skill === 'stance') it.range = form ? 2 : 1;
+		refit(it);
+		if (it.entry.ex.shift === 'stance') it.range = form ? 2 : 1;
 		this.#events.push({ kind: 'form', to: it });
-	}
-
-	#cast(it: Fighter, now: number, share: number): void {
-		const foes = this.#foes(it);
-		const allies = this.alive(it.side);
-		if (!foes.length) return;
-		if (!it.target || it.target.hp <= 0 || it.target.side === it.side) it.target = foes.reduce((a, b) => (distance(it.spot, b.spot) < distance(it.spot, a.spot) ? b : a));
-		const target = it.target;
-		const { entry } = it;
-		const power = skillPower(entry) * share;
-		const team = this.sides[it.side];
-		if (share === 1) {
-			const chief = entry.school === 'RedWinter' && allies.find((ally) => ally.chief);
-			if (chief) this.#heal(chief, (chief.maxHp * team.value('RedWinter', 2)) / 100, it);
-			if (it.trait.supply) team.cost++;
-			if (it.trait.encore) for (const ally of allies) if (team.podium.has(cell(ally.spot))) this.#charge(ally, it.trait.encore);
-			if (it.holding) this.#pass(it.side, it);
-		}
-		const boost = (1 + it.trait.ex) * share;
-		const care = it.care * (1 + it.trait.ex);
-		const aura = (to: Fighter, size = 0.5) => this.#events.push({ kind: 'effect', shape: 'aura', from: it, at: to.spot, size });
-		const shot = (to: Fighter, size: number) => this.#events.push({ kind: 'effect', shape: 'shot', from: it, at: to.spot, size });
-		const weakest = (count: number) => [...allies].sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp).slice(0, count);
-		const closest = (list: readonly Fighter[]) => [...list].sort((a, b) => distance(it.spot, a.spot) - distance(it.spot, b.spot));
-		switch (entry.skill) {
-			case 'frenzy':
-				it.frenzyUntil = now + 5 * share;
-				aura(it);
-				break;
-			case 'rally':
-				for (const ally of this.#near(it.spot, allies, 2)) ally.rallyUntil = Math.max(ally.rallyUntil, now + 5 * boost);
-				aura(it, 2);
-				break;
-			case 'cheer': {
-				const ace = allies.filter((o) => o !== it).sort((a, b) => b.atk * b.rate - a.atk * a.rate)[0] ?? it;
-				ace.cheerUntil = Math.max(ace.cheerUntil, now + 6 * boost);
-				aura(ace);
-				break;
-			}
-			case 'charge':
-				for (const ally of closest(allies.filter((o) => o !== it && o.entry.skill !== 'charge')).slice(0, 3)) {
-					this.#charge(ally, 40 * boost);
-					aura(ally);
-				}
-				break;
-			case 'snipe':
-				shot(target, 1);
-				this.#strike(it, target, power);
-				break;
-			case 'blast':
-				this.#burst(it, target.spot, power, 0.5);
-				break;
-			case 'slam':
-				this.#ward(it, it.maxHp * 0.18 * boost, 5, it);
-				for (const foe of this.#near(it.spot, foes, 1)) this.#stun(foe, 1.2);
-				this.#burst(it, it.spot, power, 1);
-				break;
-			case 'barrage':
-				this.#barrages.push({ from: it, factor: power, left: 8, next: now });
-				break;
-			case 'volley': {
-				const near = closest(foes).slice(0, 5);
-				for (let i = 0; i < 5; i++) {
-					shot(near[i % near.length], 0.6);
-					this.#strike(it, near[i % near.length], power);
-				}
-				break;
-			}
-			case 'bounce': {
-				const left = new Set(foes);
-				let at: Fighter | undefined = target;
-				for (let i = 0; i < 5 && at; i++) {
-					left.delete(at);
-					shot(at, 0.7);
-					this.#strike(it, at, power * 0.9 ** i);
-					const { spot }: Fighter = at;
-					at = [...left].filter((o) => o.hp > 0).sort((a, b) => distance(spot, a.spot) - distance(spot, b.spot))[0];
-				}
-				break;
-			}
-			case 'cone':
-			case 'line': {
-				const wide = entry.skill === 'cone';
-				const [a, b] = [place(it.spot), place(target.spot)];
-				const length = Math.hypot(b.x - a.x, b.z - a.z) || 1;
-				const [ux, uz] = [(b.x - a.x) / length, (b.z - a.z) / length];
-				const reach = wide ? 4.2 : 9;
-				this.#events.push({ kind: 'effect', shape: entry.skill as 'cone' | 'line', from: it, at: target.spot, size: reach });
-				for (const foe of foes) {
-					const p = place(foe.spot);
-					const along = (p.x - a.x) * ux + (p.z - a.z) * uz;
-					const off = Math.abs((p.x - a.x) * uz - (p.z - a.z) * ux);
-					// Góc quạt chừng 60 độ, mở thêm một chút quanh mục tiêu
-					if (along > 0 && along <= reach && off <= (wide ? 0.35 + along * 0.58 : 0.62)) this.#strike(it, foe, power);
-				}
-				break;
-			}
-			case 'guard':
-				for (const ally of weakest(3)) {
-					this.#ward(ally, care * power, 5, it);
-					aura(ally);
-				}
-				break;
-			case 'heal':
-				for (const ally of weakest(2)) {
-					this.#heal(ally, care * power, it);
-					aura(ally);
-				}
-				break;
-			case 'tend':
-				for (const ally of this.#near(it.spot, allies, 2)) ally.tend = { from: it, each: (care * power) / 5, until: now + 5 };
-				aura(it, 2);
-				break;
-			case 'shield':
-				this.#ward(it, it.maxHp * 0.32 * boost, 5, it);
-				for (const foe of this.#near(it.spot, foes, 2)) if (distance(foe.spot, it.spot) <= foe.range) foe.target = it;
-				aura(it, 1.2);
-				break;
-			case 'rest':
-				it.restUntil = now + 3 * boost;
-				aura(it);
-				break;
-			case 'dash': {
-				const taken = new Set(this.fighters.filter((o) => o.hp > 0).map((o) => cell(o.spot)));
-				for (const foe of closest(foes).reverse()) {
-					const landing = around(foe.spot).find((s) => !taken.has(cell(s)));
-					if (!landing) continue;
-					this.#moveTo(it, landing, now, 0.3);
-					it.target = foe;
-					it.dodgeUntil = now + 3;
-					this.#burst(it, foe.spot, power, 0.5);
-					break;
-				}
-				break;
-			}
-			case 'grow':
-				// Dạng nhỏ bắn yếu dần sau mỗi lần dùng; dạng lớn dồn hết sức vào một phát rồi nhỏ lại
-				shot(target, it.form ? 1.6 : 1);
-				this.#strike(it, target, it.form ? power * 1.5 : power * (1 - 0.12 * Math.min(3, it.uses++)));
-				it.turning = { form: it.form ? 0 : 1, at: now + CAST_TIME - CAST_HIT };
-				break;
-			case 'stance':
-				if (it.form) {
-					this.#burst(it, target.spot, power, 0.45);
-					it.turning = { form: 0, at: now + CAST_TIME - CAST_HIT };
-				} else {
-					it.wall = this.#ward(it, it.maxHp * 0.4 * boost, 8, it);
-					it.armor += WALL_ARMOR;
-					aura(it, 0.8);
-				}
-		}
-
-		for (const rider of entry.riders) {
-			if (rider === 'haste') it.hasteUntil = now + 5;
-			else if (rider === 'mend') this.#heal(it, it.maxHp * 0.18 * share, it);
-			else if (rider === 'ward') this.#ward(it, it.maxHp * 0.15 * share, 5, it);
-			else if (rider === 'again' && share === 1) it.mana = it.maxMana * 0.45;
-			// Chiêu không nhắm vào địch thì các địch đang đứng sát mình bị đánh dấu
-			else if (rider === 'mark' && entry.skill === 'rest') {
-				for (const foe of this.#near(it.spot, foes, 1)) {
-					foe.markUntil = now + 6;
-					if (it.trait.scan) this.#scan(foe, team.value('intel', 1));
-				}
-			}
-		}
 	}
 }

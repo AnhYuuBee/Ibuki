@@ -6,7 +6,7 @@
 	import type { PageProps } from './$types';
 	import { onMount } from 'svelte';
 	import { fade, fly, scale } from 'svelte/transition';
-	import { ArrowUp, BookOpen, CircleQuestionMark, Coins, FastForward, Flag, Gift as GiftIcon, Heart, LockKeyhole, LockKeyholeOpen, Move, Play, RefreshCw, SkipForward, Swords, Trash2, Trophy } from 'lucide-svelte';
+	import { ArrowUp, BookOpen, CircleQuestionMark, Coins, FastForward, Flag, Gift as GiftIcon, Heart, Info, LockKeyhole, LockKeyholeOpen, Move, Play, RefreshCw, SkipForward, Swords, Trash2, Trophy } from 'lucide-svelte';
 	import { ChessStage, type StagePiece } from '#lib/client/chess-stage';
 	import ShopCard from '#lib/components/chess/ShopCard.svelte';
 	import TraitBook from '#lib/components/chess/TraitBook.svelte';
@@ -265,9 +265,12 @@
 	$effect(() => {
 		if (!busy || !stage) return;
 		const read = () => {
-			meter = (stage?.battle?.fighters ?? [])
-				.filter((it: Fighter) => it.side === 0)
-				.map(({ uid, id, star, dealt, healed }) => ({ uid, id, star, dealt, healed }))
+			const team = (stage?.battle?.fighters ?? []).filter((it: Fighter) => it.side === 0);
+			// Phần của quân được gọi ra bằng EX tính cho em đã gọi
+			const sum = (it: Fighter, key: 'dealt' | 'healed') => team.reduce((total, o) => (o.owner === it ? total + o[key] : total), it[key]);
+			meter = team
+				.filter((it) => !it.owner)
+				.map((it) => ({ uid: it.uid, id: it.id, star: it.star, dealt: sum(it, 'dealt'), healed: sum(it, 'healed') }))
 				.sort((a, b) => b.dealt + b.healed - a.dealt - a.healed);
 		};
 		read();
@@ -278,6 +281,8 @@
 
 	/* ---------- Kéo thả ---------- */
 	let selected = $state<number | null>(null);
+	/** Đang xem trước một em trong cửa hàng. */
+	let peek = $state<number | null>(null);
 	let held = $state<number | null>(null);
 	let overSell = $state(false);
 	let pressed: { uid: number; x: number; y: number; id: number } | null = null;
@@ -338,6 +343,7 @@
 		if (!last || !stage) return;
 		if (held === null) {
 			if (event?.type === 'pointerup') selected = selected === last.uid ? null : last.uid;
+			peek = null;
 			return;
 		}
 		const uid = held;
@@ -359,7 +365,7 @@
 		if (book) return;
 		if (key === 'escape') {
 			help = quitting = opening = placing = false;
-			selected = null;
+			selected = peek = null;
 			return;
 		}
 		if (help || quitting || opening || !game || phase === 'over') return;
@@ -459,6 +465,10 @@
 					onClose={() => (selected = null)}
 				/>
 			</div>
+		{:else if peek !== null && units.get(peek) && me?.shop.includes(peek)}
+			<div class="info" transition:fly={{ y: 16, ...slide }}>
+				{#key peek}<UnitCard unit={units.get(peek)!} {units} star={1} hearts={0} mine={false} sellable={false} onSell={() => {}} onClose={() => (peek = null)} />{/key}
+			</div>
 		{/if}
 
 		{#if phase === 'result' && outcome && game}
@@ -532,6 +542,10 @@
 								completes={id !== null && completes(me, id)}
 								onBuy={() => buyAt(i)}
 							/>
+							{#if id !== null}
+								<button type="button" class="peek" aria-pressed={peek === id} aria-label={t(`Xem chiêu của ${units.get(id)?.student.name}`, `${units.get(id)?.student.name}のスキルを見る`)} title={t('Xem chiêu EX', 'EXスキルを見る')}
+									onclick={() => ([peek, selected] = [peek === id ? null : id, null])}><Info size={17} /></button>
+							{/if}
 						</div>
 					{/key}
 				{/each}
@@ -595,7 +609,7 @@
 						<li><b>{t('Mua quân', '集める')}</b>{t('Mỗi vòng cửa hàng ra 5 học sinh. Ba em giống nhau ghép thành một em cao sao hơn.', '毎ラウンド5人の生徒がショップに並びます。同じ生徒3人で星が上がります。')}</li>
 						<li><b>{t('Xếp bàn', '並べる')}</b>{t('Kéo quân từ hàng chờ lên nửa bàn của bạn. Khoa Phòng thủ đứng trước, khoa Bắn tỉa đứng sau. Cấp càng cao càng đưa được nhiều quân.', '控えから自陣へドラッグ。防衛科は前、狙撃科は後ろへ。レベルが上がると配置数が増えます。')}</li>
 						<li><b>{t('Gom Trường - Khoa', '学園と学科をそろえる')}</b>{t('Mỗi em thuộc một trường và một khoa, vài em có hai khoa. Đủ số em cùng nhóm thì hiệu quả của nhóm được kích hoạt. Mỗi ván rút ngẫu nhiên các nhóm và học sinh khác nhau. Loại đạn khắc loại giáp như trong trò chơi.', '生徒は学園と学科を1つずつ（一部は学科2つ）持ち、同じ仲間が一定数そろうと固有の効果が発動します。登場する学園・学科・生徒は毎回変わります。攻撃タイプと防御タイプの相性もゲームと同じです。')}</li>
-						<li><b>{t('Ra trận', '出撃')}</b>{t('Hai đội tự đánh. Thua thì mất máu, hết máu thì bị loại. Để dành mỗi 10 vàng được thêm 1 vàng lãi.', '戦闘は自動。負けるとHPが減り、0になると脱落。10コイン貯めるごとに利子が1つきます。')}</li>
+						<li><b>{t('Ra trận', '出撃')}</b>{t('Hai đội tự đánh. Mỗi em nạp đủ số Cost của mình thì tung đúng chiêu EX của em đó. Thua thì mất máu, hết máu thì bị loại. Để dành mỗi 10 vàng được thêm 1 vàng lãi.', '戦闘は自動。自分のコスト分のゲージがたまると、その生徒本来のEXスキルを使います。負けるとHPが減り、0になると脱落。10コイン貯めるごとに利子が1つきます。')}</li>
 					</ol>
 					{#if broken}<p class="bad">{t('Trình duyệt này không mở được đồ họa 3D nên chưa chơi được.', 'このブラウザーでは3D表示ができないため遊べません。')}</p>{/if}
 					<div class="books">
@@ -1031,8 +1045,30 @@
 		outline-offset: 3px;
 	}
 	.slot {
+		position: relative;
 		min-width: 0;
 		min-height: 0;
+	}
+	.peek {
+		position: absolute;
+		top: 32px;
+		right: 5px;
+		display: grid;
+		place-items: center;
+		width: 30px;
+		height: 30px;
+		border-radius: 50%;
+		background: rgb(20 8 38 / 0.72);
+		color: #ffe3f1;
+		cursor: pointer;
+	}
+	.peek:hover,
+	.peek[aria-pressed='true'] {
+		background: #2f9be8;
+		color: #fff;
+	}
+	.peek:focus-visible {
+		outline: 2px solid #fff;
 	}
 	.gold {
 		grid-area: gold;
@@ -1511,6 +1547,12 @@
 		}
 		.cards {
 			gap: 5px;
+		}
+		/* Góc phải là giá tiền, góc trên trái là số bản đã có: nút xem chiêu đứng bên trái, ngang hàng với giá */
+		.peek {
+			top: 35px;
+			right: auto;
+			left: 3px;
 		}
 		.odds,
 		.gold .streak {

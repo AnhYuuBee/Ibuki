@@ -1,7 +1,8 @@
 import type * as ThreeNS from 'three';
 import { applySwitches, dressUp, OUTLINE, type Switches, type ThreeModule } from './chibi-library';
 
-export type ClipName = 'idle' | 'run' | 'aim' | 'attack' | 'death' | 'win' | 'pickup' | 'ex';
+/** Em có nhiều động tác EX thì đánh số tiếp theo; `rise` là lúc vật triệu hồi vào sân. */
+export type ClipName = 'idle' | 'run' | 'aim' | 'attack' | 'death' | 'win' | 'pickup' | 'rise' | 'ex' | 'ex2' | 'ex3' | 'ex4';
 
 interface Template {
 	readonly scene: ThreeNS.Group;
@@ -18,6 +19,7 @@ export interface Puppet {
 	readonly scene: ThreeNS.Object3D;
 	/** `seconds` là thời gian muốn diễn xong; `fastest` giới hạn độ tua, dài quá thì cắt đoạn cuối. */
 	play(name: ClipName, options?: { seconds?: number; fastest?: number; once?: boolean; fade?: number; restart?: boolean }): void;
+	has(name: ClipName): boolean;
 	/** Phủ màu bóng ma cho riêng bản này. */
 	haunt(): void;
 	update(dt: number): void;
@@ -139,6 +141,7 @@ export class ChessModels {
 		return {
 			scene,
 			play(name, { seconds, fastest = Infinity, once = false, fade = 0.16, restart = false } = {}) {
+				if (name.startsWith('ex') && !template.clips.has(name)) name = 'ex';
 				const clip = template.clips.get(name) ?? template.clips.get('idle');
 				if (!clip) return;
 				playing = name;
@@ -154,11 +157,12 @@ export class ChessModels {
 				else if (!current && !once) action.time = Math.random() * clip.duration;
 				current = action;
 			},
+			has: (name) => template.clips.has(name),
 			update(dt) {
 				mixer.update(dt);
 				applySwitches(switches);
 				for (const mesh of props) {
-					if (playing !== 'ex') mesh.visible = false;
+					if (!playing?.startsWith('ex')) mesh.visible = false;
 					else if (!switched.has(mesh)) mesh.visible = true;
 				}
 			},

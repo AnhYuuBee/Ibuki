@@ -8,7 +8,7 @@ Nơi ghi lại những gì đã thống nhất cho trò chơi, để không ph�
 |---|---|---|
 | Hiệu quả của 27 Trường - Khoa | Đang chơi thử, đủ 27 nhóm | Trang [/co/truong-khoa](http://localhost:5173/co/truong-khoa), nguyên tắc ở [truong-khoa.md](truong-khoa.md) |
 | Xếp 286 học sinh: trường, khoa, giá | **Đã chốt** (đổi thêm khi cần) | Tab Giá tiền của [trang trên](http://localhost:5173/co/truong-khoa?gia), danh sách kèm lý do ở [hoc-sinh.md](hoc-sinh.md) |
-| Kỹ năng riêng của từng học sinh | Đang chơi thử | 20 kiểu chiêu ghép với 12 hiệu ứng kèm theo, lấy từ mô tả EX thật; ghi ở `src/lib/core/chess/skills.json`. Hoạt ảnh EX là của Nexon |
+| Chiêu EX của từng học sinh | Đang chơi thử | Đủ 191 Striker dùng **Cost thật và hiệu quả EX thật** của chính mình. Cách quy đổi ở [chieu-ex.md](chieu-ex.md), số liệu ở `src/lib/core/chess/ex.json` |
 | Khu Special | Chưa làm | – |
 | Âm thanh, trang bị, chơi online | Để sau | – |
 
@@ -34,6 +34,7 @@ Trạng thái đi theo thứ tự: chưa làm → đang chơi thử → **đã c
 | 27/12/2026 | Thiết kế lại hiệu quả của **12 trường** theo mẫu của chủ dự án. Bốn trường đông (Gehenna, Millennium, Trinity, Hyakkiyako) có mốc **2 / 4 / 6 / 8 / 10**. Nhóm Giao lưu đổi thành **Liên Tuyến**, mốc 3 / 5 / 7 / 9. |
 | 27/12/2026 | Giữ **15 khoa** (7 chiến đấu, 8 trang phục) và làm lại toàn bộ hiệu quả: **hiệu quả phải gắn liền với tên khoa**, ví dụ Đồ bơi là sóng biển. |
 | 27/12/2026 | Tung EX dùng **hoạt ảnh EX có sẵn trong mô hình của Nexon**, kèm đạo cụ. |
+| 27/12/2026 | Khi tung chiêu, mỗi em dùng **đúng số Cost và đúng hiệu quả EX của em đó**. Thứ gì EX gọi ra mà trang wiki có mô hình 3D thì cũng đưa lên bàn cờ. |
 
 ## Đề xuất, chờ quyết
 

@@ -109,12 +109,12 @@ Sau đó cho các trường đánh vòng tròn với nhau, 120 trận mỗi cặ
 
 | Số em | Tỉ lệ thắng, thấp nhất tới cao nhất |
 |---|---|
-| 2–3 | 41% (Valkyrie) tới 64% (Arius) |
-| 4–5 | 38% (Millennium) tới 64% (Arius); riêng Abydos 5 em là 97% |
-| 6–7 | 43% (Millennium, Gehenna, Trinity) tới 61% (Liên Tuyến) |
-| 8 | 38% (Gehenna) tới 59% (Trinity) |
+| 2–3 | 45% (Wild Hunt, Abydos) tới 60% (Arius) |
+| 4–5 | 38% (Shanhaijing) tới 52% (Arius); riêng Abydos 5 em là 93% |
+| 6–7 | 34% (Wild Hunt) tới 62% (Red Winter); riêng Liên Tuyến 7 em là 79% |
+| 8 | 34% (Gehenna) tới 59% (Trinity) |
 
-Abydos 5 em thắng nhiều là do người chứ không do hiệu quả: đủ 5 em thì gần như phải có mấy em 4–5 vàng đã lên 2 sao. Tắt hiệu quả đi, đội đó vẫn thắng khoảng 95%.
+Abydos 5 em và Liên Tuyến 7 em thắng nhiều là do người chứ không do hiệu quả: muốn đủ số đó thì gần như phải có cả mấy em 4–5 vàng của nhóm. Tắt hiệu quả đi, hai đội này vẫn thắng 78% và 71% khi gặp đội cùng giá.
 
 ### Kết quả đo 15 khoa
 
@@ -122,13 +122,15 @@ Khoa đo theo cùng thước ở trên, vì khoa thường được ghép kèm t
 
 | Số em | Tương đương cả đội tăng |
 |---|---|
-| 2 | 3–6% |
-| 3 | 6–9% |
-| 4 | 10–16% |
-| 5 | 14–20% |
-| 6 | 17–23% |
+| 2 | 3–11% |
+| 3 | 6–12% |
+| 4 | 7–22% |
+| 5 | 14–22% |
+| 6 | 15–25% |
 
-Chơi tự động 300 ván trọn vẹn: một trận thường kéo dài 21 giây, không có trận hòa. Đội có một khoa ở mốc đầu thắng 49–67% số trận, ở mốc hai thắng 51–73%, tùy khoa.
+Thấp nhất là Phòng thủ và Sân khấu ở mốc 2, Hậu cần ở mốc 4. Cao nhất là Tình báo ở mốc 2, Lâm chiến ở mốc 4.
+
+Chơi tự động 70 ván trọn vẹn: một trận thường kéo dài 19 giây, hòa 0,1%. Đội có một khoa ở mốc đầu thắng 49–77% số trận, ở mốc hai thắng 44–86%, tùy khoa. Trội nhất là Lễ hội, Xung kích và Thường ngày; yếu nhất là Bắn tỉa. Đây là chỗ cần để ý khi chơi thử.
 
 Nhóm tích lũy hoặc cho quà (Abydos, Shanhaijing, Lễ hội, Thường ngày) không đo được bằng từng trận, phải đo bằng thứ hạng cuối ván.
 

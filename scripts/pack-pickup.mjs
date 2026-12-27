@@ -6,7 +6,8 @@
  *   npm run pack-pickup -- --all     đóng gói lại tất cả
  *   npm run pack-pickup -- 16014     chỉ các mã học sinh này
  *   npm run pack-pickup -- --co      gói cho cờ Kivotos (các Striker trong src/lib/core/chess/students.json), thêm động
- *                                    tác chạy, ngắm, bắn, tung EX, gục và ăn mừng; ghi vào static/co/
+ *                                    tác chạy, ngắm, bắn, tung EX, gục và ăn mừng, cùng mô hình phụ của các chiêu EX
+ *                                    (quân được gọi ra, máy móc, dạng biến hình); ghi vào static/co/
  *
  * Đặt biến MODELS_DIR tới thư mục đã tải sẵn các tệp .glb gốc thì khỏi tải lại.
  *
@@ -60,6 +61,32 @@ const chooseClips = (names, prefix) => {
 		ex: pick(names, [/^Exs$/i, /^Exs_?01$/i]) ?? idle
 	};
 };
+/** Em có nhiều động tác EX: theo thứ tự `ex`, `ex2`, `ex3`… mà `actOf` trong cast.ts và sự kiện `pose` gọi tới. */
+const EX_CLIPS = {
+	10086: ['Exs01', 'Exs02', 'Exs03', 'Exs04'], 10100: ['Exs04'], 10109: ['Exs_01', 'Exs_02'], 10111: ['Exs01', 'Exs02'], 10122: ['Exs01', 'Exs02'],
+	10134: ['Exs01', 'Exs02_01'], 10145: ['Exs01', 'Exs02'], 10149: ['Exs01', 'Exs02'], 16002: ['Exs_02'], 16018: ['Exs', 'Exs2']
+};
+const soldier = (kind) => {
+	const name = `Soldier_Helmet_${kind}_`;
+	return { idle: `${name}Normal_Idle`, rise: `${name}Appear`, run: `${name}Move_Ing`, aim: `${name}Normal_Attack_Delay`, attack: `${name}Normal_Attack_Ing`, death: `${name}Vital_Death` };
+};
+/**
+ * Mô hình phụ của các chiêu EX, mã trùng với LOOK và GANG trong ex.ts. `only` chỉ giữ các bộ phận có tên khớp;
+ * `still` là đồ vật không có động tác, ghi hướng trên và hướng trước của nó trong tệp gốc để dựng đứng rồi đặt xuống mặt đất.
+ * `shift` và `scale` dời vật về giữa ô và phóng cho vừa bàn cờ.
+ */
+const EXTRAS = [
+	{ id: 90001, name: 'Búp bê Peroro của Hifumi', file: 'bosses/perorozilla_peroro_smallsize03.glb', only: /Peroro_Mini002/, still: { up: [-0.544, 0.078, -0.835], front: [0, 1, 0] } },
+	{ id: 90002, name: 'Bệ phóng pháo hoa của Umika', file: 'summons/sm011001.glb', scale: 0.75, clips: { idle: 'SM011001_Normal_Idle', rise: 'SM011001_Appearance', attack: 'SM011001_Public01', death: 'SM011001_Vital_Death' } },
+	{ id: 90003, name: 'Băng Mũ Bảo Hiểm: súng săn', file: 'npcs/soldier_helmet_sg.glb', clips: soldier('SG') },
+	{ id: 90004, name: 'Băng Mũ Bảo Hiểm: súng trường', file: 'npcs/soldier_helmet_ar.glb', clips: soldier('AR') },
+	{ id: 90005, name: 'Băng Mũ Bảo Hiểm: súng ngắm', file: 'npcs/soldier_helmet_sr.glb', clips: soldier('SR') },
+	{ id: 90062, name: 'Toki mặc Abi-Eshuh', file: 'Toki.glb', only: /CH0187_(B_Body|Body|Machine|Halo)|Mouth/, scale: 0.86, clips: { idle: 'Normal_Idle02', run: 'Move_Ing02', aim: 'Normal_Attack_Delay02', attack: 'Normal_Attack_Ing02', ex: 'Exs02', death: 'Vital_Death02' } },
+	{ id: 90100, name: 'Shiroko*Terror có drone', file: 'Shiroko＊Terror.glb', clips: { idle: 'Normal02_Idle', run: 'Normal02_Move_Ing', aim: 'Normal02_Attack_Delay', attack: 'Normal02_Attack_Ing', ex: 'Exs04', death: 'Normal02_Vital_Death', win: 'Normal01_Victory_Start' } },
+	{ id: 90114, name: 'Panchan của Juri', file: 'Juri (Part-Timer).glb', only: /Panchan/, scale: 1.7, clips: { idle: 'Exs_Panchan_Move_Ing' } },
+	{ id: 90135, name: 'Máy khuếch đại của Kei', file: 'Kei.glb', only: /_Prop_/, shift: [0, 0, -1.32], scale: 2.2, clips: { idle: 'Exs_Prop_Ing', rise: 'Exs_Prop_Start', death: 'Exs_Prop_End' } },
+	{ id: 90148, name: 'Vali của Iroha', file: 'Iroha (Swimsuit).glb', only: /SuitCase/, still: { up: [0, 1, 0], front: [0, 0, 1] } }
+];
 
 /* ---------- Đọc bằng three.js (không cần ảnh) để biết bộ phận nào thật sự hiện ra ---------- */
 
@@ -224,19 +251,20 @@ const CLIP_PREFIX = { 10099: '01_', 10098: '02_' };
 const HIDDEN_BONES = { 26006: ['bone_radio'] };
 
 /** Trả về khóa "mesh:primitive" của những phần cần bỏ, và morph công tắc của những phần giữ lại. */
-async function inspect(glb, prefix) {
+async function inspect(glb, { prefix, acts, only, still, shift, scale, clips: named }) {
 	const gltf = await new GLTFLoader().parseAsync(withoutTextures(glb), '');
 	const root = gltf.scene;
 	root.updateMatrixWorld(true);
 	const meshes = [];
 	root.traverse((o) => o.isMesh && meshes.push(o));
 	const height = new THREE.Box3().setFromObject(root).getSize(new THREE.Vector3()).y;
-	const chosen = chooseClips(gltf.animations.map((clip) => clip.name), prefix);
+	const chosen = still ? {} : (named ?? chooseClips(gltf.animations.map((clip) => clip.name), prefix));
+	acts?.forEach((clip, i) => (chosen[i ? `ex${i + 1}` : 'ex'] = clip));
 	const clipOf = (name) => richest(gltf.animations, (clip) => clip.name, (clip) => clip.tracks.length, name);
-	const { ex, ...plain } = chosen;
-	const clips = [...new Set(Object.values(plain))].map(clipOf);
-	const exClip = ex && !Object.values(plain).includes(ex) ? clipOf(ex) : null;
-	if (exClip) clips.push(exClip);
+	for (const [key, clip] of Object.entries(chosen)) if (!clipOf(clip)) throw new Error(`không có động tác ${key}: ${clip}`);
+	const plain = new Set(Object.entries(chosen).flatMap(([key, clip]) => (/^ex/.test(key) ? [] : [clip])));
+	const exClips = [...new Set(Object.values(chosen))].filter((clip) => !plain.has(clip)).map(clipOf);
+	const clips = [...[...plain].map(clipOf), ...exClips];
 	const nodesOf = (clip) => new Set(clip.tracks.map((track) => THREE.PropertyBinding.parseTrackName(track.name).nodeName));
 
 	const alternates = findAlternates(root, meshes);
@@ -245,9 +273,14 @@ async function inspect(glb, prefix) {
 		clips.flatMap((clip) => clip.tracks.filter((track) => track.name.endsWith('.morphTargetInfluences')).map((track) => THREE.PropertyBinding.parseTrackName(track.name).nodeName))
 	);
 	for (const mesh of alternates) if (!driven.has(mesh.name)) drop.add(mesh);
+	const wanted = (mesh) => only.test(`${mesh.name} ${mesh.parent?.name ?? ''}`);
+	if (only) {
+		drop.clear();
+		for (const mesh of meshes) if (!wanted(mesh)) drop.add(mesh);
+	}
 
 	// Đạo cụ có xương riêng mà hai hoạt ảnh này không hề động tới thì đang nằm vạ vật đâu đó, bỏ đi
-	const props = meshes.filter(isProp);
+	const props = only ? [] : meshes.filter(isProp);
 	const trunk = new Set();
 	for (const mesh of meshes) {
 		if (props.includes(mesh) || MOUTH.test(mesh.name)) continue;
@@ -257,7 +290,7 @@ async function inspect(glb, prefix) {
 	const usedNodes = clips.map(nodesOf);
 	/** Phần chỉ hiện ra khi tung EX: động tác khác không đụng tới hoặc thu nó về một điểm. */
 	const exOnly = new Set();
-	for (const mesh of meshes) {
+	for (const mesh of only ? [] : meshes) {
 		const targets = new Set();
 		let optional = null;
 		for (let a = mesh; a && a !== root; a = a.parent) if (a.userData?.optional) optional = a;
@@ -270,7 +303,7 @@ async function inspect(glb, prefix) {
 		const touches = (nodes) => [...targets].some((name) => nodes.has(name));
 		if (optional || clipNodes.some(touches)) {
 			if (!usedNodes.some(touches)) drop.add(mesh);
-			else if (exClip && !usedNodes.slice(0, -1).some(touches)) exOnly.add(mesh);
+			else if (exClips.length && !usedNodes.slice(0, plain.size).some(touches)) exOnly.add(mesh);
 		}
 	}
 
@@ -287,7 +320,7 @@ async function inspect(glb, prefix) {
 			mixer.setTime((clip.duration * (step + 0.5)) / 48);
 			root.updateMatrixWorld(true);
 			for (const mesh of meshes) {
-				if ((clip === exClip ? seen : seenPlain).has(mesh) || drop.has(mesh)) continue;
+				if ((exClips.includes(clip) ? seen : seenPlain).has(mesh) || drop.has(mesh)) continue;
 				const morph = morphs.get(mesh);
 				if (morph >= 0 && mesh.morphTargetInfluences[morph] > 0.999) continue;
 				const box = new THREE.Box3();
@@ -295,12 +328,24 @@ async function inspect(glb, prefix) {
 				for (let i = 0; i < count; i += Math.max(1, Math.floor(count / 60))) box.expandByPoint(mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld));
 				if (box.getSize(v).length() > height * 0.008) {
 					seen.add(mesh);
-					if (clip !== exClip) seenPlain.add(mesh);
+					if (!exClips.includes(clip)) seenPlain.add(mesh);
 				}
 			}
 		}
 	}
+	let stand = scale ? { rotation: [0, 0, 0, 1], translation: (shift ?? [0, 0, 0]).map((n) => n * scale), scale } : null;
+	if (still) {
+		const up = new THREE.Vector3(...still.up).normalize();
+		const front = new THREE.Vector3(...still.front).addScaledVector(up, -up.dot(new THREE.Vector3(...still.front))).normalize();
+		root.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(up.clone().cross(front), up, front).transpose());
+		root.updateMatrixWorld(true);
+		const box = new THREE.Box3();
+		for (const mesh of meshes) if (!drop.has(mesh)) for (let i = 0; i < mesh.geometry.attributes.position.count; i++) box.expandByPoint(mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld));
+		const middle = box.getCenter(new THREE.Vector3());
+		stand = { rotation: root.quaternion.toArray(), translation: [-middle.x, -box.min.y, -middle.z], scale: 1 };
+	}
 	for (const mesh of meshes) {
+		if (still) continue;
 		if (!seen.has(mesh)) drop.add(mesh);
 		else if (!seenPlain.has(mesh)) exOnly.add(mesh);
 	}
@@ -311,6 +356,7 @@ async function inspect(glb, prefix) {
 	};
 	return {
 		chosen,
+		stand,
 		drop: new Set([...drop].map(keyOf)),
 		exOnly: new Set([...exOnly].filter((mesh) => !drop.has(mesh)).map(keyOf)),
 		kept: meshes.filter((mesh) => !drop.has(mesh)).map((mesh) => mesh.name + (exOnly.has(mesh) ? '(EX)' : '')),
@@ -388,8 +434,9 @@ function bakeSpline(document, sampler, isRotation) {
 		.setInterpolation('LINEAR');
 }
 
-async function pack(io, glb, prefix, hidden = []) {
-	const { chosen, drop, exOnly, kept, switches } = await inspect(glb, prefix);
+async function pack(io, glb, how) {
+	const { hidden = [] } = how;
+	const { chosen, stand, drop, exOnly, kept, switches } = await inspect(glb, how);
 	const document = await io.readBinary(new Uint8Array(glb));
 	document.setLogger(new Logger(Logger.Verbosity.WARN));
 	const root = document.getRoot();
@@ -431,6 +478,13 @@ async function pack(io, glb, prefix, hidden = []) {
 			if (sampler?.getInterpolation() === 'CUBICSPLINE') bakeSpline(document, sampler, channel.getTargetPath() === 'rotation');
 		}
 	}
+	if (stand) {
+		const foot = document.createNode('Stand').setRotation(stand.rotation).setTranslation(stand.translation).setScale([stand.scale, stand.scale, stand.scale]);
+		for (const scene of root.listScenes()) {
+			for (const child of scene.listChildren()) foot.addChild(child);
+			scene.addChild(foot);
+		}
+	}
 	for (const node of root.listNodes()) {
 		if (!hidden.includes(node.getName())) continue;
 		node.setScale([0, 0, 0]);
@@ -454,16 +508,18 @@ const args = process.argv.slice(2);
 const snapshot = JSON.parse(await readFile(SNAPSHOT, 'utf8'));
 const { repo, commit } = snapshot.model3dSource;
 const roster = CHESS && new Set(JSON.parse(await readFile(ROSTER, 'utf8')).flatMap(({ id, squad, form }) => (squad === 'striker' ? [id, form] : [])));
-const students = snapshot.students.filter((s) => s.Model3d && (!roster || roster.has(s.Id)));
+const students = snapshot.students
+	.filter((s) => s.Model3d && (!roster || roster.has(s.Id)))
+	.map((s) => ({ id: s.Id, name: s.Name, file: s.Model3d.File, prefix: CLIP_PREFIX[s.Id], hidden: HIDDEN_BONES[s.Id], acts: CHESS ? EX_CLIPS[s.Id] : undefined }));
 const wanted = args.filter((arg) => /^\d+$/.test(arg)).map(Number);
 await mkdir(OUT_DIR, { recursive: true });
 const present = new Set((await readdir(OUT_DIR)).map((name) => Number.parseInt(name, 10)));
-const todo = students.filter((s) => (wanted.length ? wanted.includes(s.Id) : args.includes('--all') || !present.has(s.Id)));
+const todo = [...students, ...(CHESS ? EXTRAS : [])].filter(({ id }) => (wanted.length ? wanted.includes(id) : args.includes('--all') || !present.has(id)));
 
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
 async function download(file) {
-	const response = await fetch(`https://raw.githubusercontent.com/${repo}/${commit}/${encodeURIComponent(file)}`);
+	const response = await fetch(`https://raw.githubusercontent.com/${repo}/${commit}/${file.split('/').map(encodeURIComponent).join('/')}`);
 	if (!response.ok) throw new Error(`HTTP ${response.status}`);
 	return Buffer.from(await response.arrayBuffer());
 }
@@ -472,17 +528,17 @@ let next = 0;
 let done = 0;
 async function worker() {
 	while (next < todo.length) {
-		const student = todo[next++];
+		const { id, name, file, ...how } = todo[next++];
 		try {
-			const local = process.env.MODELS_DIR && `${process.env.MODELS_DIR}/${student.Model3d.File}`;
-			const source = local && existsSync(local) ? await readFile(local) : await download(student.Model3d.File);
-			const { data, chosen, kept } = await pack(io, source, CLIP_PREFIX[student.Id], HIDDEN_BONES[student.Id]);
-			await writeFile(new URL(`${student.Id}.glb`, OUT_DIR), data);
-			const note = /pickup/i.test(chosen.pickup) ? '' : `  (không có động tác nhấc lên, dùng ${chosen.pickup})`;
-			console.log(`${++done}/${todo.length} ${student.Id} ${student.Name}: ${(source.length / 1e6).toFixed(1)} MB → ${Math.round(data.length / 1024)} KB${note}`);
+			const local = process.env.MODELS_DIR && `${process.env.MODELS_DIR}/${file}`;
+			const source = local && existsSync(local) ? await readFile(local) : await download(file);
+			const { data, chosen, kept } = await pack(io, source, how);
+			await writeFile(new URL(`${id}.glb`, OUT_DIR), data);
+			const note = !chosen.pickup || /pickup/i.test(chosen.pickup) ? '' : `  (không có động tác nhấc lên, dùng ${chosen.pickup})`;
+			console.log(`${++done}/${todo.length} ${id} ${name}: ${(source.length / 1e6).toFixed(1)} MB → ${Math.round(data.length / 1024)} KB${note}`);
 			if (args.includes('--chi-tiet')) console.log('   giữ:', kept.join(', '));
 		} catch (error) {
-			failed.push(`${student.Id} ${student.Name}: ${error.message}`);
+			failed.push(`${id} ${name}: ${error.message}`);
 		}
 	}
 }
