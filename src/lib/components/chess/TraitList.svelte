@@ -1,33 +1,49 @@
-<!-- Các hệ đang có trên bàn và mốc kế tiếp. Màn hẹp thu lại thành một hàng cuộn ngang. -->
+<!-- Các trường và khoa đang có trên bàn và mốc kế tiếp. Màn hẹp thu lại thành một hàng cuộn ngang. -->
 <script lang="ts">
-	import { Crosshair, Flame, HeartHandshake, Shield, Swords, Zap } from 'lucide-svelte';
-	import { getSchoolIconUrl } from '#lib/core/assets';
-	import type { JobKey, TraitCount } from '#lib/core/chess/rules';
-	import { t } from '#lib/i18n';
-	import { traitName, traitText, type Units } from './unit-info';
+	import { TOP_STEP, type GroupCount } from '#lib/core/chess/rules';
+	import { t, tx } from '#lib/i18n';
+	import TraitIcon from './TraitIcon.svelte';
+	import { groupTitle, type Units } from './unit-info';
 
-	let { traits, units }: { traits: readonly TraitCount[]; units: Units } = $props();
-	const JOB_ICON: Readonly<Record<JobKey, typeof Shield>> = { tank: Shield, raider: Swords, assault: Zap, heavy: Flame, sniper: Crosshair, support: HeartHandshake };
+	interface Props {
+		traits: readonly GroupCount[];
+		units: Units;
+		/** Tiến độ của những nhóm thay đổi qua các vòng: nợ của Abydos, món trong ngày, Hội Trưởng… */
+		progress: (key: string) => string | null;
+	}
+	let { traits, units, progress }: Props = $props();
 	let open = $state<string | null>(null);
-	const TIER_COLOR = ['transparent', '#d99a6c', '#c9d4ea', '#ffd45e'];
+	/** Đồng, bạc, vàng, bạch kim, kim cương. */
+	const TIER_COLOR = ['transparent', '#d99a6c', '#c9d4ea', '#ffd45e', '#86efcf', '#c3a6ff'];
 </script>
 
-<ul class="traits" aria-label={t('Hệ đang kích hoạt', '発動中のシナジー')}>
-	{#each traits as { rule, count, tier } (rule.key)}
-		{@const Icon = rule.kind === 'job' ? JOB_ICON[rule.key as JobKey] : null}
+<ul class="traits" aria-label={t('Trường - Khoa trên bàn', '配置中の学園と学科')}>
+	{#each traits as { group: rule, count, tier } (rule.key)}
+		{@const note = tier ? progress(rule.key) : null}
 		<li class:on={tier > 0} style:--tier={TIER_COLOR[tier]}>
 			<button type="button" aria-expanded={open === rule.key} onclick={() => (open = open === rule.key ? null : rule.key)}>
-				<span class="hex">{#if Icon}<Icon size={19} />{:else}<img src={getSchoolIconUrl(rule.key)} alt="" />{/if}</span>
+				<TraitIcon {rule} on={tier > 0} />
 				<b class="count">{count}</b>
 				<span class="info">
-					<b>{traitName(rule, units)}</b>
-					<small>{#each rule.steps as step, i (step)}<i class:now={tier === i + 1}>{step}</i>{/each}</small>
+					<b>{groupTitle(rule, units)}</b>
+					<small>{#each rule.steps as step, i (step)}<i class:now={tier === i + 1} class:shut={step > TOP_STEP.get(rule.key)!}>{step}</i>{/each}</small>
+					{#if note}<em>{note}</em>{/if}
 				</span>
 			</button>
-			{#if open === rule.key}<p>{traitText(rule)}</p>{/if}
+			{#if open === rule.key}
+				<div class="more">
+					<p>{tx(rule.how)}</p>
+					<dl>
+						{#each rule.rows as line (line.label.vi)}
+							{@const value = line.values[Math.max(0, tier - 1)]}
+							{#if value}<div><dt>{tx(line.label)}</dt><dd>{tx(value)}</dd></div>{/if}
+						{/each}
+					</dl>
+				</div>
+			{/if}
 		</li>
 	{:else}
-		<li class="none">{t('Đưa quân lên bàn để kích hoạt hệ.', '生徒を配置するとシナジーが発動します。')}</li>
+		<li class="none">{t('Đưa quân lên bàn để kích hoạt Trường - Khoa.', '生徒を配置すると学園・学科の効果が発動します。')}</li>
 	{/each}
 </ul>
 
@@ -59,27 +75,6 @@
 		text-align: left;
 		cursor: pointer;
 	}
-	.hex {
-		display: grid;
-		place-items: center;
-		flex: none;
-		width: 34px;
-		height: 36px;
-		background: rgb(255 224 242 / 0.14);
-		clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-	}
-	.on .hex {
-		background: var(--tier);
-		color: #22102f;
-	}
-	.hex img {
-		width: 24px;
-		height: 24px;
-		object-fit: contain;
-	}
-	.on .hex img {
-		filter: brightness(0) opacity(0.82);
-	}
 	.count {
 		min-width: 15px;
 		font-size: 18px;
@@ -105,19 +100,49 @@
 		opacity: 0.6;
 		font-style: normal;
 	}
+	small i.shut {
+		opacity: 0.3;
+	}
 	small i.now {
 		color: var(--tier);
 		font-weight: 800;
 		opacity: 1;
 	}
-	li p {
+	.info em {
+		color: #ffe6a3;
+		font-size: 13px;
+		font-style: normal;
+		font-weight: 600;
+		line-height: 1.3;
+	}
+	.more {
+		display: grid;
+		gap: 6px;
 		padding: 0 12px 9px;
 		font-size: 14px;
 		line-height: 1.4;
 	}
+	dl {
+		display: grid;
+		gap: 2px;
+	}
+	dl div {
+		display: flex;
+		justify-content: space-between;
+		gap: 10px;
+	}
+	dt {
+		opacity: 0.82;
+	}
+	dd {
+		color: #ffe6a3;
+		font-weight: 700;
+		text-align: right;
+	}
 	@media (max-width: 1099px) {
 		.traits {
 			display: flex;
+			align-items: flex-start;
 			overflow-x: auto;
 			scrollbar-width: none;
 		}
@@ -131,22 +156,21 @@
 			gap: 5px;
 			padding: 3px 10px 3px 4px;
 		}
-		.hex {
-			width: 28px;
-			height: 30px;
-		}
-		.hex img {
-			width: 19px;
-			height: 19px;
+		.traits {
+			--hex: 28px;
 		}
 		.info b {
-			max-width: 96px;
+			max-width: 112px;
 		}
 		small {
 			display: none;
 		}
-		li p {
-			width: 230px;
+		.info em {
+			max-width: 150px;
+			white-space: nowrap;
+		}
+		.more {
+			width: 270px;
 		}
 	}
 </style>

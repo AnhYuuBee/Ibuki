@@ -1,20 +1,22 @@
-<!-- Một lá trong cửa hàng: ảnh chân dung, tên, trường, vai trò và giá. -->
+<!-- Một lá trong cửa hàng: ảnh chân dung, tên, trường, khoa và giá. -->
 <script lang="ts">
 	import { getStudentPortraitUrl } from '#lib/core/assets';
 	import { COST_COLOR } from '#lib/core/chess/rules';
 	import TypeIcon from '#lib/components/students/TypeIcon.svelte';
 	import { t } from '#lib/i18n';
-	import { entryOf, jobLabel, type UnitInfo } from './unit-info';
+	import TraitIcon from './TraitIcon.svelte';
+	import { entryOf, groupName, groupsOfUnit, type UnitInfo, type Units } from './unit-info';
 
 	interface Props {
 		unit: UnitInfo | null;
+		units: Units;
 		affordable: boolean;
 		/** Đang có mấy bản 1 sao, để nhắc sắp ghép được. */
 		owned: number;
 		completes: boolean;
 		onBuy: () => void;
 	}
-	let { unit, affordable, owned, completes, onBuy }: Props = $props();
+	let { unit, units, affordable, owned, completes, onBuy }: Props = $props();
 	const entry = $derived(unit && entryOf(unit.student.id));
 </script>
 
@@ -25,7 +27,7 @@
 		<img src={getStudentPortraitUrl(s.id)} alt="" draggable="false" />
 		<span class="types"><TypeIcon kind="bullet" value={s.bulletType} size={20} /><TypeIcon kind="armor" value={s.armorType} size={20} /></span>
 		{#if completes}<span class="up">{t('Lên sao', '★アップ')}</span>{:else if owned}<span class="up have">{owned}/3</span>{/if}
-		<span class="traits"><i>{s.schoolLabel}</i><i>{jobLabel(s.id)}</i></span>
+		<span class="traits">{#each groupsOfUnit(s.id) as group (group.key)}<i><TraitIcon rule={group} />{groupName(group, units)}</i>{/each}</span>
 		<span class="foot"><b>{s.baseName}</b><em>{entry.cost}</em></span>
 	</button>
 {:else}
@@ -122,6 +124,10 @@
 		text-shadow: 0 1px 3px #14082a;
 	}
 	.traits i {
+		--hex: 19px;
+		display: flex;
+		align-items: center;
+		gap: 5px;
 		font-style: normal;
 		white-space: nowrap;
 	}

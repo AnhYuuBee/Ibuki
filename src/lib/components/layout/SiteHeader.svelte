@@ -50,7 +50,7 @@
 		<div class="tabs" use:droplet={{ lens: true }}>
 			{#each links as link (link.id)}
 				{@const Icon = link.icon}
-				<a href={link.href} aria-current={path === link.id ? 'page' : undefined}>
+				<a href={link.href} aria-current={path === link.id || (link.id !== '/' && path.startsWith(`${link.id}/`)) ? 'page' : undefined}>
 					<Icon size={18} />
 					<span>{link.label}</span>
 				</a>

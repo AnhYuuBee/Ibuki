@@ -1,12 +1,14 @@
 import type * as ThreeNS from 'three';
 import { applySwitches, dressUp, OUTLINE, type Switches, type ThreeModule } from './chibi-library';
 
-export type ClipName = 'idle' | 'run' | 'aim' | 'attack' | 'death' | 'win' | 'pickup';
+export type ClipName = 'idle' | 'run' | 'aim' | 'attack' | 'death' | 'win' | 'pickup' | 'ex';
 
 interface Template {
 	readonly scene: ThreeNS.Group;
 	readonly clips: ReadonlyMap<string, ThreeNS.AnimationClip>;
 	readonly switches: Switches;
+	/** Đạo cụ chỉ hiện ra lúc tung EX. */
+	readonly props: readonly ThreeNS.Mesh[];
 	readonly dispose: () => void;
 	users: number;
 }
@@ -14,7 +16,10 @@ interface Template {
 /** Một quân đang đứng trên bàn: khung xương riêng, còn hình khối và ảnh dùng chung với các bản khác của cùng một em. */
 export interface Puppet {
 	readonly scene: ThreeNS.Object3D;
-	play(name: ClipName, options?: { seconds?: number; once?: boolean; fade?: number; restart?: boolean }): void;
+	/** `seconds` là thời gian muốn diễn xong; `fastest` giới hạn độ tua, dài quá thì cắt đoạn cuối. */
+	play(name: ClipName, options?: { seconds?: number; fastest?: number; once?: boolean; fade?: number; restart?: boolean }): void;
+	/** Phủ màu bóng ma cho riêng bản này. */
+	haunt(): void;
 	update(dt: number): void;
 	dispose(): void;
 }
@@ -84,6 +89,7 @@ export class ChessModels {
 			scene: gltf.scene,
 			clips: new Map(gltf.animations.map((clip) => [clip.name, clip])),
 			switches,
+			props: meshes.filter((mesh) => mesh.geometry.userData.chi_ex),
 			users: 0,
 			dispose: () => {
 				for (const outline of outlines) outline.dispose();
@@ -122,20 +128,26 @@ export class ChessModels {
 		});
 		const switches = template.switches.map(({ mesh, k }) => ({ mesh: twin.get(mesh) as ThreeNS.Mesh, k }));
 
+		const props = template.props.map((mesh) => twin.get(mesh) as ThreeNS.Mesh);
+		const switched = new Set(switches.map((it) => it.mesh));
+		const tinted: ThreeNS.Material[] = [];
+
 		const mixer = new THREE.AnimationMixer(scene);
+		let playing: ClipName | null = null;
 		let current: ThreeNS.AnimationAction | null = null;
 		let gone = false;
 		return {
 			scene,
-			play(name, { seconds, once = false, fade = 0.16, restart = false } = {}) {
+			play(name, { seconds, fastest = Infinity, once = false, fade = 0.16, restart = false } = {}) {
 				const clip = template.clips.get(name) ?? template.clips.get('idle');
 				if (!clip) return;
+				playing = name;
 				const action = mixer.clipAction(clip);
 				if (action === current && !restart) return;
 				action.reset();
 				action.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity);
 				action.clampWhenFinished = once;
-				action.timeScale = seconds ? Math.max(1, clip.duration / seconds) : 1;
+				action.timeScale = seconds ? Math.min(fastest, Math.max(1, clip.duration / seconds)) : 1;
 				action.setEffectiveWeight(1).play();
 				if (current && current !== action) current.crossFadeTo(action, fade, false);
 				// Nhịp thở lệch nhau, không thì cả hàng cử động đều tăm tắp
@@ -145,11 +157,28 @@ export class ChessModels {
 			update(dt) {
 				mixer.update(dt);
 				applySwitches(switches);
+				for (const mesh of props) {
+					if (playing !== 'ex') mesh.visible = false;
+					else if (!switched.has(mesh)) mesh.visible = true;
+				}
+			},
+			haunt() {
+				scene.traverse((node) => {
+					const mesh = node as ThreeNS.Mesh;
+					if (!mesh.isMesh || mesh.name === OUTLINE) return;
+					const material = (mesh.material as ThreeNS.MeshBasicMaterial).clone();
+					material.color.set(0x9a86ff);
+					material.transparent = true;
+					material.opacity = 0.72;
+					mesh.material = material;
+					tinted.push(material);
+				});
 			},
 			dispose() {
 				if (gone) return;
 				gone = true;
 				template.users--;
+				for (const material of tinted) material.dispose();
 				mixer.stopAllAction();
 				mixer.uncacheRoot(scene);
 				scene.removeFromParent();

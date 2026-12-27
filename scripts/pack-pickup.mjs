@@ -5,8 +5,8 @@
  *   npm run pack-pickup              đóng gói những em chưa có (chạy sau `npm run sync-data` khi game thêm học sinh)
  *   npm run pack-pickup -- --all     đóng gói lại tất cả
  *   npm run pack-pickup -- 16014     chỉ các mã học sinh này
- *   npm run pack-pickup -- --co      gói cho cờ Kivotos (các em trong src/lib/core/chess/roster.json), thêm động tác
- *                                    chạy, ngắm, bắn, gục và ăn mừng; ghi vào static/co/
+ *   npm run pack-pickup -- --co      gói cho cờ Kivotos (các Striker trong src/lib/core/chess/students.json), thêm động
+ *                                    tác chạy, ngắm, bắn, tung EX, gục và ăn mừng; ghi vào static/co/
  *
  * Đặt biến MODELS_DIR tới thư mục đã tải sẵn các tệp .glb gốc thì khỏi tải lại.
  *
@@ -26,7 +26,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const SNAPSHOT = new URL('../src/lib/infrastructure/data/schaledb-snapshot.json', import.meta.url);
 const CHESS = process.argv.includes('--co');
 const OUT_DIR = new URL(CHESS ? '../static/co/' : '../static/nhac-len/', import.meta.url);
-const ROSTER = new URL('../src/lib/core/chess/roster.json', import.meta.url);
+const ROSTER = new URL('../src/lib/core/chess/students.json', import.meta.url);
 const INDEX = new URL('../src/lib/core/pickup-models.json', import.meta.url);
 
 const MOUTH = /^Mouth\d*_\d+/i;
@@ -34,16 +34,17 @@ const PROP_NAME =
 	/weapon|prop|gun|grenade|bomb|book|cake|gamepad|mouse|bag|food|shield|wheelchair|bike|cycle|mount|cockpit|bullet|brush|health|toggle|diary|flowerpot|balloon|parchment|pike|chain|dron|calculator|instrument|tank|truck|car_|drill|turret|rocket|firework|cheer|paper|letter|leaflet|pad|item|coin|ticket|punch|fist|stamp|candy|dessert|pie|milk|hotdog|corndog|hamburger|macaron|bowl|fish|cat|rabbit|telescope|spanner|shuriken|frypan|hipflask|firecracker|gohei|hagoita|dango|tube|tapwater|haniwa|pillow|parts|platform|map_|banana|seahouse|hive|magazine|amp|bass|mike|ex\d|trail|star/i;
 const BODY_NAME = /body|face|hair|eyemouth|eyebrow|^mouth_|halo|_eye|_mesh$/i;
 
-const pick = (names, patterns) => {
-	for (const pattern of patterns) {
-		const found = names.find((name) => pattern.test(name));
-		if (found) return found;
-	}
-	return null;
-};
 /** Ba em (Chinatsu, Hatsune Miku, Saten Ruiko) không có động tác nhấc lên thì dùng dáng đứng, trang tự đung đưa thêm. */
 const chooseClips = (names, prefix) => {
 	if (prefix) names = [...names.filter((name) => name.startsWith(prefix)), ...names.filter((name) => !/^\d\d_/.test(name))];
+	/** Tên thật của động tác, bỏ phần đầu "01_" của em có hai dạng khi so mẫu. */
+	const pick = (list, patterns) => {
+		for (const pattern of patterns) {
+			const found = list.find((name) => pattern.test(name) || (prefix && name.startsWith(prefix) && pattern.test(name.slice(prefix.length))));
+			if (found) return found;
+		}
+		return null;
+	};
 	const idle = pick(names, [/^Formation_Idle$/i, /Formation_Idle$/i, /^Cafe_Idle$/i, /Idle/i]) ?? names[0];
 	const pickup = pick(names, [/^Fo?r?mation[ _]Pickup$/i, /Pickup$/i]) ?? idle;
 	if (!CHESS) return { idle, pickup };
@@ -51,11 +52,12 @@ const chooseClips = (names, prefix) => {
 	return {
 		idle,
 		pickup,
-		run: pick(names, [/^Move_Ing$/i, /^(Normal01_Move|Move01)_Ing$/i, /^Cafe_Walk$/i]) ?? idle,
-		aim: pick(names, [/^Normal_Attack_Delay$/i, /^Normal01_(Attack_)?Delay$/i, /^Normal(01)?_Idle$/i]) ?? idle,
-		attack: pick(names, [/^Normal_Attack_Ing$/i, /^Normal01_Attack_Ing$/i]) ?? idle,
-		death: pick(names, [/^(Normal01_)?Vital_Death$/i, /Vital_Dying/i]) ?? idle,
-		win: pick(names, [/^(Normal01_)?Victory_Start$/i, /^Formation_Pickup$/i]) ?? idle
+		run: pick(names, [/^Move_Ing(01)?$/i, /^(Normal01_Move|Move01)_Ing$/i, /^Cafe_Walk$/i]) ?? idle,
+		aim: pick(names, [/^Normal_Attack_Delay(01)?$/i, /^Normal_Attack01_Delay$/i, /^Normal01_(Attack_)?Delay$/i, /^Normal(01)?_Idle$/i]) ?? idle,
+		attack: pick(names, [/^Normal_Attack_Ing(01)?$/i, /^Normal_Attack01_Ing$/i, /^Normal01_Attack_Ing$/i]) ?? idle,
+		death: pick(names, [/^(Normal01_)?Vital_Death(01)?$/i, /Vital_Dying/i]) ?? idle,
+		win: pick(names, [/^(Normal01_)?Victory_Start(01)?$/i, /^Formation_Pickup$/i]) ?? idle,
+		ex: pick(names, [/^Exs$/i, /^Exs_?01$/i]) ?? idle
 	};
 };
 
@@ -214,6 +216,9 @@ function collapsingMorph(geometry) {
 }
 
 /** Hai dạng tấn công và chống chịu của Hoshino (Armed) nằm chung một tệp. */
+/** Vài tệp có hai động tác trùng tên, một cái chỉ dành cho hiệu ứng; bản nhiều track hơn mới là của nhân vật. */
+const richest = (list, nameOf, sizeOf, name) => list.filter((it) => nameOf(it) === name).reduce((best, it) => (!best || sizeOf(it) > sizeOf(best) ? it : best), null);
+
 const CLIP_PREFIX = { 10099: '01_', 10098: '02_' };
 /** Món đồ nằm lơ lửng xa người trong dáng nghỉ (bộ đàm của Nodoka): thu xương của nó về không. */
 const HIDDEN_BONES = { 26006: ['bone_radio'] };
@@ -227,7 +232,11 @@ async function inspect(glb, prefix) {
 	root.traverse((o) => o.isMesh && meshes.push(o));
 	const height = new THREE.Box3().setFromObject(root).getSize(new THREE.Vector3()).y;
 	const chosen = chooseClips(gltf.animations.map((clip) => clip.name), prefix);
-	const clips = [...new Set(Object.values(chosen))].map((name) => gltf.animations.find((clip) => clip.name === name));
+	const clipOf = (name) => richest(gltf.animations, (clip) => clip.name, (clip) => clip.tracks.length, name);
+	const { ex, ...plain } = chosen;
+	const clips = [...new Set(Object.values(plain))].map(clipOf);
+	const exClip = ex && !Object.values(plain).includes(ex) ? clipOf(ex) : null;
+	if (exClip) clips.push(exClip);
 	const nodesOf = (clip) => new Set(clip.tracks.map((track) => THREE.PropertyBinding.parseTrackName(track.name).nodeName));
 
 	const alternates = findAlternates(root, meshes);
@@ -246,6 +255,8 @@ async function inspect(glb, prefix) {
 	}
 	const clipNodes = gltf.animations.map(nodesOf);
 	const usedNodes = clips.map(nodesOf);
+	/** Phần chỉ hiện ra khi tung EX: động tác khác không đụng tới hoặc thu nó về một điểm. */
+	const exOnly = new Set();
 	for (const mesh of meshes) {
 		const targets = new Set();
 		let optional = null;
@@ -257,12 +268,16 @@ async function inspect(glb, prefix) {
 		}
 		if (!targets.size) continue;
 		const touches = (nodes) => [...targets].some((name) => nodes.has(name));
-		if (optional || clipNodes.some(touches)) if (!usedNodes.some(touches)) drop.add(mesh);
+		if (optional || clipNodes.some(touches)) {
+			if (!usedNodes.some(touches)) drop.add(mesh);
+			else if (exClip && !usedNodes.slice(0, -1).some(touches)) exOnly.add(mesh);
+		}
 	}
 
 	// Chạy thử các hoạt ảnh; phần nào lúc nào cũng co về một điểm thì không cần
 	const mixer = new THREE.AnimationMixer(root);
 	const seen = new Set();
+	const seenPlain = new Set();
 	const v = new THREE.Vector3();
 	const morphs = new Map(meshes.map((mesh) => [mesh, collapsingMorph(mesh.geometry)]));
 	for (const clip of clips) {
@@ -272,17 +287,23 @@ async function inspect(glb, prefix) {
 			mixer.setTime((clip.duration * (step + 0.5)) / 48);
 			root.updateMatrixWorld(true);
 			for (const mesh of meshes) {
-				if (seen.has(mesh) || drop.has(mesh)) continue;
+				if ((clip === exClip ? seen : seenPlain).has(mesh) || drop.has(mesh)) continue;
 				const morph = morphs.get(mesh);
 				if (morph >= 0 && mesh.morphTargetInfluences[morph] > 0.999) continue;
 				const box = new THREE.Box3();
 				const count = mesh.geometry.attributes.position.count;
 				for (let i = 0; i < count; i += Math.max(1, Math.floor(count / 60))) box.expandByPoint(mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld));
-				if (box.getSize(v).length() > height * 0.008) seen.add(mesh);
+				if (box.getSize(v).length() > height * 0.008) {
+					seen.add(mesh);
+					if (clip !== exClip) seenPlain.add(mesh);
+				}
 			}
 		}
 	}
-	for (const mesh of meshes) if (!seen.has(mesh)) drop.add(mesh);
+	for (const mesh of meshes) {
+		if (!seen.has(mesh)) drop.add(mesh);
+		else if (!seenPlain.has(mesh)) exOnly.add(mesh);
+	}
 
 	const keyOf = (mesh) => {
 		const at = gltf.parser.associations.get(mesh);
@@ -291,7 +312,8 @@ async function inspect(glb, prefix) {
 	return {
 		chosen,
 		drop: new Set([...drop].map(keyOf)),
-		kept: meshes.filter((mesh) => !drop.has(mesh)).map((mesh) => mesh.name),
+		exOnly: new Set([...exOnly].filter((mesh) => !drop.has(mesh)).map(keyOf)),
+		kept: meshes.filter((mesh) => !drop.has(mesh)).map((mesh) => mesh.name + (exOnly.has(mesh) ? '(EX)' : '')),
 		switches: new Map(meshes.filter((mesh) => !drop.has(mesh) && morphs.get(mesh) >= 0).map((mesh) => [Number(keyOf(mesh).split(':')[0]), morphs.get(mesh)]))
 	};
 }
@@ -367,13 +389,13 @@ function bakeSpline(document, sampler, isRotation) {
 }
 
 async function pack(io, glb, prefix, hidden = []) {
-	const { chosen, drop, kept, switches } = await inspect(glb, prefix);
+	const { chosen, drop, exOnly, kept, switches } = await inspect(glb, prefix);
 	const document = await io.readBinary(new Uint8Array(glb));
 	document.setLogger(new Logger(Logger.Verbosity.WARN));
 	const root = document.getRoot();
 
 	const animations = root.listAnimations();
-	const find = (name) => animations.find((animation) => animation.getName() === name);
+	const find = (name) => richest(animations, (it) => it.getName(), (it) => it.listChannels().length, name);
 	const keep = new Map(
 		Object.entries(chosen)
 			.reverse()
@@ -382,7 +404,10 @@ async function pack(io, glb, prefix, hidden = []) {
 	root.listMeshes().forEach((mesh, m) => {
 		mesh.listPrimitives().forEach((primitive, p) => {
 			if (drop.has(`${m}:${p}`)) primitive.dispose();
-			else matchWinding(primitive);
+			else {
+				matchWinding(primitive);
+				if (exOnly.has(`${m}:${p}`)) primitive.setExtras({ ...primitive.getExtras(), chi_ex: 1 });
+			}
 		});
 		if (switches.has(m)) mesh.setExtras({ ...mesh.getExtras(), cong_tac: switches.get(m) });
 		if (mesh.listPrimitives().length === 0) mesh.dispose();
@@ -428,7 +453,7 @@ async function pack(io, glb, prefix, hidden = []) {
 const args = process.argv.slice(2);
 const snapshot = JSON.parse(await readFile(SNAPSHOT, 'utf8'));
 const { repo, commit } = snapshot.model3dSource;
-const roster = CHESS && new Set(JSON.parse(await readFile(ROSTER, 'utf8')).map(({ id }) => id));
+const roster = CHESS && new Set(JSON.parse(await readFile(ROSTER, 'utf8')).flatMap(({ id, squad, form }) => (squad === 'striker' ? [id, form] : [])));
 const students = snapshot.students.filter((s) => s.Model3d && (!roster || roster.has(s.Id)));
 const wanted = args.filter((arg) => /^\d+$/.test(arg)).map(Number);
 await mkdir(OUT_DIR, { recursive: true });
