@@ -1,6 +1,6 @@
-import { BULLET_META } from '../combat-meta';
+import { ARMOR_META, BULLET_META } from '../combat-meta';
 import type { Text } from '../lang';
-import type { BulletType } from '../types';
+import type { ArmorType, BulletType } from '../types';
 import rows from './ex.json' with { type: 'json' };
 
 /**
@@ -11,15 +11,18 @@ import rows from './ex.json' with { type: 'json' };
 /** Chỉ số có thể tăng giảm tạm thời; các loại đạn là "sát thương đạn đó". */
 export type Stat =
 	| 'atk' | 'spd' | 'def' | 'crit' | 'cdmg' | 'ex' | 'basic' | 'hit' | 'dodge' | 'range' | 'rapid' | 'pen'
-	| 'heal' | 'resist' | 'frail' | 'dot' | BulletType;
+	| 'heal' | 'resist' | 'frail' | 'dot' | 'weak' | BulletType;
 export type Stats = Partial<Record<Stat, number>>;
 export type Control = 'stun' | 'fear' | 'confuse' | 'taunt';
 export type Ailment = 'burn' | 'chill' | 'poison' | 'cheer';
 
-/** Điều xảy ra với địch trúng đòn. `cell` là phần cộng thêm cho mỗi nấc pin, `light` là số dùng khi gặp Giáp nhẹ. */
+/**
+ * Điều xảy ra với địch trúng đòn. `cell` là phần cộng thêm cho mỗi nấc pin, `light` là số dùng khi gặp Giáp nhẹ,
+ * `only` là chỉ tác dụng lên loại giáp đó, `kin` là số dùng khi đội có từ ba học sinh cùng trường, `odds` là cơ hội xảy ra (%).
+ */
 export type Fx =
-	| { readonly stats: Stats; readonly s: number; readonly light?: number }
-	| { readonly cc: Control; readonly s: number; readonly cell?: number }
+	| { readonly stats: Stats; readonly s: number; readonly light?: number; readonly only?: ArmorType; readonly kin?: number }
+	| { readonly cc: Control; readonly s: number; readonly cell?: number; readonly only?: ArmorType; readonly odds?: number }
 	| { readonly dot: Ailment; readonly pct: number; readonly s: number }
 	| { readonly push: number }
 	| { readonly pull: number }
@@ -62,10 +65,30 @@ export interface Hit {
 	/** Hiệu ứng chỉ có khi bạn này cùng đội. */
 	readonly pal?: readonly [string, Fx];
 	readonly fx?: readonly Fx[];
+	/** Hiệu ứng gây ra trước khi tính sát thương. */
+	readonly pre?: readonly Fx[];
+	/** Địch càng yếu máu càng đau, tối đa bấy nhiêu lần; khi đó nhắm địch yếu máu nhất. */
+	readonly low?: number;
+	/** Nhắm địch nhiều máu nhất. */
+	readonly top?: number;
+	/** Trúng từ bấy nhiêu địch thì dùng con số tương ứng; `sick` thì đếm số hiệu ứng xấu trên từng địch. */
+	readonly tiers?: readonly (readonly [number, number])[];
+	readonly sick?: readonly (readonly [number, number])[];
+	/** Sát thương đi thẳng qua khiên. */
+	readonly bare?: number;
+	/** Cơ hội (%) gây thêm bấy nhiêu phần trăm. */
+	readonly luck?: readonly [number, number];
+	/** Gây thêm cho xe cộ và vật triệu hồi. */
+	readonly big?: number;
+	/** Bắn đúng mục tiêu của phần trước. */
+	readonly same?: number;
 }
-/** Ai được nhận: `ally` là đồng đội hợp nhất, `ace` là chính em vừa nhận phần trước, `rear` là những em đứng sau cùng. */
+/**
+ * Ai được nhận: `ally` là đồng đội hợp nhất, `ace` là chính em vừa nhận phần trước, `rear` là những em đứng sau cùng,
+ * `weak` là những em yếu máu nhất, `crew` là những em vừa được đưa đi. Special đứng ngoài bàn nên `r` tính từ chỗ đông đồng đội nhất.
+ */
 export interface Reach {
-	readonly to: 'self' | 'ally' | 'ace' | 'others' | 'allies' | 'near' | 'rear';
+	readonly to: 'self' | 'ally' | 'ace' | 'others' | 'allies' | 'near' | 'rear' | 'weak' | 'crew';
 	readonly r?: number;
 	readonly count?: number;
 	readonly self?: number;
@@ -89,13 +112,41 @@ export interface Mode {
 	readonly drone?: number;
 	readonly do?: readonly Op[];
 }
+/** Xe hoặc vật triệu hồi lái vào sân: HP, sức bắn, sức hồi máu tính theo phần trăm của em gọi ra. Các nhịp `every` là số giây thật. */
+export interface Ride {
+	readonly op: 'ride';
+	readonly hp: number;
+	readonly atk: number;
+	readonly care?: number;
+	readonly range: number;
+	/** Số phát mỗi giây; 0 là không bắn thường. */
+	readonly rate: number;
+	readonly s: number;
+	readonly last?: number;
+	/** Chỉ số riêng cộng thêm cho xe. */
+	readonly stats?: Stats;
+	/** Đứng yên một chỗ. */
+	readonly still?: number;
+	/** Đứng ở hàng đầu thay vì giữa đám đông. */
+	readonly lead?: number;
+	/** Có từ lúc vào trận, không phải do chiêu gọi ra. */
+	readonly start?: number;
+	/** Đòn riêng: mấy giây một lần, hoặc cứ mấy phát bắn thường; `mend` là phần tự hồi sau mỗi đòn. */
+	readonly gun?: { readonly every?: number; readonly shots?: number; readonly mend?: number; readonly do: Op };
+	readonly aura?: { readonly stats: Stats; readonly r: number };
+	/** Hồi máu đều đặn cho phe mình đứng gần; nhiều con số thì mỗi lần ra một số ngẫu nhiên và chỉ cho em yếu máu nhất. */
+	readonly pulse?: { readonly pct: readonly number[]; readonly every: number; readonly r: number };
+	/** Tiếp sức cho một đồng đội theo nhịp. */
+	readonly boost?: { readonly stats: Stats; readonly every: number; readonly s: number };
+}
 export type Op =
 	| Hit
+	| Ride
 	| Mode
 	| (Reach & { readonly op: 'buff'; readonly stats: Stats; readonly s: number; readonly plan?: number; readonly last?: number })
 	| (Reach & { readonly op: 'heal'; readonly pct: number; readonly over?: number; readonly clean?: number })
 	| (Reach & { readonly op: 'shield'; readonly pct: number; readonly s: number })
-	| (Reach & { readonly op: 'regen'; readonly pct: number; readonly every: number; readonly s: number; readonly lost?: number })
+	| (Reach & { readonly op: 'regen'; readonly pct: number; readonly every: number; readonly s: number; readonly lost?: number; readonly grow?: number })
 	| (Reach & { readonly op: 'clean' })
 	| (Reach & { readonly op: 'cut'; readonly amount: number })
 	| { readonly op: 'curse'; readonly area?: 'around'; readonly r?: number; readonly fx: readonly Fx[] }
@@ -127,8 +178,18 @@ export type Op =
 	| { readonly op: 'pray'; readonly pct: number }
 	| { readonly op: 'cover'; readonly hp: number }
 	| { readonly op: 'mend'; readonly pct: number; readonly s: number; readonly max: number }
-	| { readonly op: 'zone'; readonly pct?: number; readonly every?: number; readonly stats?: Stats; readonly s: number; readonly r: number; readonly smoke?: number }
-	| { readonly op: 'aura'; readonly stats: Stats; readonly r: number; readonly s: number }
+	| { readonly op: 'zone'; readonly pct?: number; readonly care?: number; readonly every?: number; readonly stats?: Stats; readonly s: number; readonly r: number; readonly smoke?: number; readonly lane?: number; readonly look?: 'gas' | 'ice' }
+	| { readonly op: 'mine'; readonly pct: number; readonly r: number; readonly s: number }
+	| { readonly op: 'aura'; readonly stats: Stats; readonly r: number; readonly s: number; readonly last?: number }
+	/** Special bước vào sân cổ vũ: tới nơi thì hồi máu, đứng đó thì cả đội quanh mình mạnh lên. `cheer` là phần tiếp sức lặp lại. */
+	| { readonly op: 'visit'; readonly heal: number; readonly stats: Stats; readonly r: number; readonly s: number; readonly last?: number; readonly cheer?: { readonly stats: Stats; readonly every: number; readonly s: number } }
+	| { readonly op: 'carry'; readonly count: number }
+	| { readonly op: 'herd'; readonly count: number; readonly fx: readonly Fx[] }
+	| { readonly op: 'copy' }
+	| { readonly op: 'loan'; readonly amount: number; readonly s: number }
+	| { readonly op: 'perk'; readonly stats: Stats; readonly uses: number; readonly s: number }
+	| { readonly op: 'purge'; readonly stats: Stats; readonly times: number; readonly s: number; readonly last?: number }
+	| { readonly op: 'fans'; readonly stats: Stats; readonly plan: number; readonly help: number; readonly count: number; readonly need: number; readonly s: number; readonly last?: number }
 	| { readonly op: 'wall'; readonly hp: number; readonly atk: number; readonly s: number }
 	| { readonly op: 'summon'; readonly what: 'peroro' | 'launcher' | 'gang'; readonly hp?: number; readonly s: number; readonly max?: number; readonly taunt?: number }
 	| { readonly op: 'tactical'; readonly pct: number; readonly s: number; readonly mend: number; readonly max: number; readonly back: number; readonly stun: number; readonly atk: number; readonly for: number }
@@ -138,8 +199,8 @@ export type Op =
 
 /** Thứ em ấy gom trong trận: nấc pin, Việc ác, Huân chương, Cầu nguyện… */
 export interface Token {
-	/** Gom khi địch gục, khi chính mình hạ địch, khi đồng đội tung EX, hoặc theo Cost đồng đội đã dùng. */
-	readonly on?: 'kill' | 'own-kill' | 'ally' | 'ally-cost';
+	/** Gom khi địch gục, khi chính mình hạ địch, khi đồng đội tung EX, theo Cost đồng đội đã dùng, hoặc khi bạn được chọn tung EX. */
+	readonly on?: 'kill' | 'own-kill' | 'ally' | 'ally-cost' | 'fan';
 	readonly each?: number;
 	/** Bao nhiêu lần (hoặc bao nhiêu giây) thì được một. */
 	readonly every?: number;
@@ -162,6 +223,9 @@ export interface Ex {
 	readonly next?: number;
 	/** Cứ lần thứ mấy thì dùng một chiêu khác: Cost, chiêu, số lần của một vòng. */
 	readonly third?: readonly [number, readonly Op[], number?];
+	/** Vật triệu hồi có sẵn từ đầu trận, và chiêu dùng khi nó còn đứng. */
+	readonly pet?: Ride;
+	readonly pack?: readonly Op[];
 	/** Chiêu của dạng thứ hai. */
 	readonly form?: readonly [number, readonly Op[]];
 	readonly shift?: 'grow' | 'stance';
@@ -176,7 +240,12 @@ export interface Ex {
 	/** Nổi giận theo chu kỳ: bao lâu một lần, kéo dài bao lâu. */
 	readonly rage?: readonly [number, number];
 	readonly dodge?: number;
-	/** Chỉnh cho hợp với giá tiền: `tune` nhân vào sức của chiêu, `body` nhân vào HP và sức bắn. Phần trăm trong mô tả vẫn là số thật. */
+	/** Kỹ năng phụ thật của Special 5 vàng: cả đội được cộng suốt trận; `regen` là tốc độ nạp năng lượng. */
+	readonly sub?: { readonly atk?: number; readonly cdmg?: number; readonly regen?: number };
+	/**
+	 * Chỉnh cho hợp với giá tiền: `tune` nhân vào sức của chiêu, `body` nhân vào HP và sức bắn. Phần trăm trong mô tả vẫn là số thật.
+	 * Special không bắn thường nên `body` nhân vào tốc độ nạp năng lượng, còn HP của xe và vật che chắn đi theo `tune`.
+	 */
 	readonly tune?: number;
 	readonly body?: number;
 }
@@ -194,6 +263,8 @@ const between = (low: number, n: number, high: number) => Math.round(Math.min(hi
 export const lasting = (s: number) => between(3, s * 0.25, 12);
 /** Chiêu chỉ tăng chỉ số thì không có sát thương để chỉnh cho hợp giá, nên chỉnh bằng thời gian kéo dài (`last`). */
 export const boonTime = ({ s, last = 1 }: { readonly s: number; readonly last?: number }) => Math.round(lasting(s) * last * 10) / 10;
+/** Nhịp của xe và vật triệu hồi, cũng ngắn lại như mọi hiệu ứng khác. */
+export const beat = (s: number) => between(0.8, s * 0.25, 12);
 export const holding = (s: number) => between(0.7, s * 0.33, 2.4);
 /** Dấu ấn và quả bom phải nằm lại đủ lâu mới gom được sát thương. */
 export const brewing = (s: number) => between(4, s * 0.25, 7);
@@ -204,6 +275,8 @@ export const WARD_BASE = 70;
 /** Tăng "khắc hệ" cộng vào hệ số 200% có sẵn, nên phần lợi thật bằng một nửa; trên bàn cờ thì đạn khác loại cũng được chia một phần. */
 export const BULLET_GAIN = 0.5;
 export const BULLET_OTHER = 0.5;
+/** Bắn chính xác hơn thì ít trượt, và ít viên đi chệch nên đòn đánh thường cũng mạnh thêm chừng này. */
+export const HIT_GAIN = 0.4;
 /** Mỗi phát trên bàn cờ thay cho một loạt nhiều viên trong trò chơi. */
 export const VOLLEY = 4;
 /** 100% phòng thủ ứng với bấy nhiêu điểm giáp: bị phá thì thấm hơn, tăng thêm thì vững hơn. */
@@ -227,7 +300,7 @@ const round = (n: number) => Math.round(n * 10) / 10;
 const p = (n: number): Text => x(`${String(round(Math.abs(n))).replace('.', ',')}%`, `${round(Math.abs(n))}%`);
 const sec = (n: number): Text => x(`${String(round(n)).replace('.', ',')} giây`, `${round(n)}秒`);
 
-const STAT_NAME: Readonly<Record<Exclude<Stat, BulletType | 'resist' | 'frail' | 'pen' | 'rapid' | 'range' | 'dot'>, Text>> = {
+const STAT_NAME: Readonly<Record<Exclude<Stat, BulletType | 'resist' | 'frail' | 'pen' | 'rapid' | 'range' | 'dot' | 'weak'>, Text>> = {
 	atk: x('sức tấn công', '攻撃力'), spd: x('tốc độ bắn', '攻撃速度'), def: x('phòng thủ', '防御力'), crit: x('tỉ lệ chí mạng', '会心率'),
 	cdmg: x('sát thương chí mạng', '会心ダメージ'), ex: x('sát thương EX', 'EXダメージ'), basic: x('sát thương đòn đánh thường', '通常攻撃ダメージ'),
 	hit: x('độ chính xác', '命中率'), dodge: x('né tránh', '回避率'), heal: x('máu được hồi', '被回復量')
@@ -240,6 +313,8 @@ function statText(stat: Stat, value: number): Text {
 	if (stat === 'range') return x(`${value > 0 ? '+' : '−'}${Math.abs(rangeStep(value))} ô tầm bắn`, `射程${value > 0 ? '+' : '−'}${Math.abs(rangeStep(value))}マス`);
 	if (stat === 'resist') return x(`dễ bị chí mạng thêm ${n.vi}`, `会心を受ける確率+${n.ja}`);
 	if (stat === 'frail') return x(`chịu thêm ${n.vi} sát thương chí mạng`, `被会心ダメージ+${n.ja}`);
+	if (stat === 'weak') return x(`chịu thêm ${p(value * BULLET_GAIN).vi} sát thương từ đạn khắc giáp`, `弱点属性の被ダメージ+${p(value * BULLET_GAIN).ja}`);
+	if (stat === 'hit' && value > 0) return x(`+${n.vi} độ chính xác (đòn đánh thường mạnh thêm ${p(value * HIT_GAIN).vi})`, `命中率+${n.ja}（通常攻撃ダメージも+${p(value * HIT_GAIN).ja}）`);
 	if (stat === 'dot') return x(`chịu thêm ${n.vi} sát thương từ cháy, ớn lạnh và độc`, `受ける持続ダメージ+${n.ja}`);
 	const name = stat in STAT_NAME ? STAT_NAME[stat as keyof typeof STAT_NAME] : null;
 	if (!name) {
@@ -269,14 +344,23 @@ interface Pen {
 	readonly care: (pct: number) => string;
 	readonly ward: (pct: number) => string;
 	readonly shot: (pct: number) => string;
+	/** Phần trăm HP của em ấy, dùng cho xe và vật che chắn. */
+	readonly body: (pct: number) => string;
+	readonly id: number;
+	/** Special đứng ngoài bàn nên phạm vi tính từ chỗ đông đồng đội nhất, hoặc từ vật che chắn vừa dựng. */
+	readonly wing: boolean;
+	readonly cover: boolean;
 }
+const onlyText = (armor: ArmorType | undefined, text: Text): Text => (armor ? x(`nếu mặc ${ARMOR_META[armor].label.vi} thì ${text.vi}`, `${ARMOR_META[armor].label.ja}なら${text.ja}`) : text);
 function fxText(fx: Fx, pen: Pen): Text {
 	if ('stats' in fx) {
-		const base = x(`${statsText(fx.stats).vi} trong ${sec(lasting(fx.s)).vi}`, `${sec(lasting(fx.s)).ja}間${statsText(fx.stats).ja}`);
+		const base = onlyText(fx.only, x(`${statsText(fx.stats).vi} trong ${sec(lasting(fx.s)).vi}`, `${sec(lasting(fx.s)).ja}間${statsText(fx.stats).ja}`));
+		if (fx.kin) return x(`${base.vi} (đội có từ ba học sinh Arius thì ${p(fx.kin).vi})`, `${base.ja}（アリウス生が3人以上なら${p(fx.kin).ja}）`);
 		return fx.light ? x(`${base.vi} (Giáp nhẹ thì giảm tới ${p(fx.light).vi})`, `${base.ja}（軽装備には−${p(fx.light).ja}）`) : base;
 	}
 	if ('cc' in fx) {
-		const base = CONTROL[fx.cc](sec(holding(fx.s)));
+		const hold = CONTROL[fx.cc](sec(holding(fx.s)));
+		const base = onlyText(fx.only, fx.odds ? x(`${p(fx.odds).vi} cơ hội bị ${hold.vi}`, `${p(fx.odds).ja}の確率で${hold.ja}`) : hold);
 		return fx.cell ? x(`${base.vi}, mỗi nấc pin thêm ${sec(fx.cell * 0.33).vi}`, `${base.ja}（バッテリー1段階ごとに+${sec(fx.cell * 0.33).ja}）`) : base;
 	}
 	if ('dot' in fx) return x(`${AILMENT[fx.dot].vi}, mất thêm ${pen.dmg(dotTotal(fx))} HP trong ${sec(lasting(fx.s)).vi}`, `${sec(lasting(fx.s)).ja}かけて${pen.dmg(dotTotal(fx))}の${AILMENT[fx.dot].ja}ダメージ`);
@@ -285,7 +369,7 @@ function fxText(fx: Fx, pen: Pen): Text {
 	if ('focus' in fx) return x(`bị cả đội dồn hỏa lực trong ${sec(lasting(fx.focus)).vi}`, `${sec(lasting(fx.focus)).ja}間、味方全員に集中攻撃される`);
 	if ('brand' in fx) return x(`cứ mỗi phát trúng người lại chịu thêm ${pen.dmg(fx.brand * VOLLEY)} sát thương trong ${sec(brewing(fx.s)).vi}`, `${sec(brewing(fx.s)).ja}間、攻撃を受けるたびに${pen.dmg(fx.brand * VOLLEY)}の追加ダメージ`);
 	if (fx.bomb === 'vali') return x('', '');
-	return x(`tích lại sát thương đồng đội gây ra trong ${sec(brewing(fx.s)).vi} rồi nổ, tối đa ${pen.dmg(fx.cap)} (gục trước thì nổ sang địch gần nhất)`, `${sec(brewing(fx.s)).ja}間、味方が与えたダメージを蓄積して爆発（最大${pen.dmg(fx.cap)}、先に倒れると最も近い敵へ）`);
+	return x(`tích lại ${fx.rate ? `${fx.rate}% ` : ''}sát thương đồng đội gây ra trong ${sec(brewing(fx.s)).vi} rồi nổ, tối đa ${pen.dmg(fx.cap)} (gục trước thì nổ sang địch gần nhất)`, `${sec(brewing(fx.s)).ja}間、味方が与えたダメージ${fx.rate ? `の${fx.rate}%` : ''}を蓄積して爆発（最大${pen.dmg(fx.cap)}、先に倒れると最も近い敵へ）`);
 }
 function fxLine(list: readonly Fx[] | undefined, pen: Pen, who = x('Địch trúng đòn', '命中した敵')): Text[] {
 	const parts = (list ?? []).filter((fx) => !('bomb' in fx && fx.bomb === 'vali'));
@@ -320,14 +404,25 @@ function hitText(it: Hit, pen: Pen): Text[] {
 		text = x(`Gây ${pen.dmg(it.main)} sát thương cho mục tiêu và ${n} cho ${rest.vi}`, `対象に${pen.dmg(it.main)}ダメージ、${rest.ja}に${n}ダメージ`);
 	} else if (it.shots) text = x(`Bắn ${it.shots} phát, mỗi phát gây ${n} sát thương cho ${zone.vi}`, `${it.shots}発撃ち、1発ごとに${zone.ja}へ${n}ダメージ`);
 	else if (it.out) text = x(`Gây ${n} sát thương cho mục tiêu, địch đứng sát chịu một nửa`, `対象に${n}ダメージ、隣接する敵にその半分のダメージ`);
+	else if (it.low) text = x(`Gây ${n} sát thương cho địch yếu máu nhất`, `HPが最も低い敵に${n}ダメージ`);
+	else if (it.top) text = x(`Gây ${n} sát thương cho địch nhiều HP nhất`, `HPが最も高い敵に${n}ダメージ`);
+	else if (it.same) text = x(`Gây thêm ${n} sát thương cho ${zone.vi}`, `さらに${zone.ja}に${n}ダメージ`);
 	else text = x(`Gây ${n} sát thương cho ${zone.vi}`, `${zone.ja}に${n}ダメージ`);
 	const tail: Text[] = [];
+	if (it.bare) tail.push(x('xuyên qua khiên', 'シールド貫通'));
 	if (it.max && it.area === 'circle') tail.push(x(`tối đa ${it.max} địch`, `最大${it.max}人`));
 	if (it.ignore) tail.push(x(`bỏ qua ${p(it.ignore).vi} giáp`, `防御力${p(it.ignore).ja}無視`));
 	if (it.crit === 'sure') tail.push(x('chắc chắn chí mạng', '確定会心'));
 	if (it.crit === 'no') tail.push(x('không thể chí mạng', '会心なし'));
 	const out = [x([text.vi, ...tail.map((t) => t.vi)].join(', ') + '.', text.ja + (tail.length ? `（${tail.map((t) => t.ja).join('、')}）` : '') + '。')];
 	const more = (vi: string, ja: string) => out.push(x(vi, ja));
+	out.unshift(...fxLine(it.pre, pen, x('Trước khi trúng đòn,', '命中前')));
+	const ladder = (list: readonly (readonly [number, number])[]) => list.slice(1);
+	if (it.tiers) more(`Trúng ${ladder(it.tiers).map(([n, pct]) => `từ ${n} địch thì ${pen.dmg(pct)}`).join(', ')}.`, `命中した敵が${ladder(it.tiers).map(([n, pct]) => `${n}人以上なら${pen.dmg(pct)}`).join('、')}。`);
+	if (it.sick) more(`Địch đang mang ${ladder(it.sick).map(([n, pct]) => `từ ${n} hiệu ứng xấu thì chịu ${pen.dmg(pct)}`).join(', ')}.`, `弱体状態が${ladder(it.sick).map(([n, pct]) => `${n}個以上の敵には${pen.dmg(pct)}`).join('、')}。`);
+	if (it.low) more(`Mục tiêu càng yếu máu càng đau, tối đa gấp ${String(it.low).replace('.', ',')} lần.`, `対象のHPが少ないほど威力が上がる（最大${it.low}倍）。`);
+	if (it.luck) more(`${it.luck[0]}% cơ hội gây thêm ${pen.dmg(it.luck[1])}.`, `${it.luck[0]}%の確率で${pen.dmg(it.luck[1])}の追加ダメージ。`);
+	if (it.big) more(`Bắn trúng xe hoặc vật triệu hồi thì thêm ${pen.dmg(it.big)}.`, `乗り物や召喚物には${pen.dmg(it.big)}の追加ダメージ。`);
 	if (it.hp) more(`Địch còn càng nhiều máu càng đau, tối đa ${it.hp === 2 ? 'gấp đôi' : 'gấp ba'}.`, `敵の残りHPが多いほど威力が上がる（最大${it.hp}倍）。`);
 	if (it.drop) more(`Cứ xuyên qua một địch thì yếu đi ${p(it.drop).vi}, thấp nhất còn ${p(it.floor!).vi}.`, `敵を1人貫くごとに威力が${p(it.drop).ja}下がる（最低${p(it.floor!).ja}）。`);
 	if (it.crowd) more(`Trong vùng có từ ${it.crowd[0]} địch trở lên thì tăng thành ${pen.dmg(it.crowd[1])}.`, `範囲内に敵が${it.crowd[0]}人以上いると${pen.dmg(it.crowd[1])}に上昇。`);
@@ -347,8 +442,14 @@ const PAL: Readonly<Record<string, string>> = { Momoi: 'モモイ', Midori: 'ミ
 
 const STRONG = x('đồng đội mạnh nhất', '最も強い味方1人');
 const HURT = x('đồng đội yếu máu nhất', 'HPが最も低い味方1人');
-function whoText({ to, r, count = 0, self }: Reach, care = false): Text {
+function whoText({ to, r, count = 0, self }: Reach, care = false, wing = false, cover = false): Text {
+	if (cover && r) return x(`đồng đội trong ${r} ô quanh đó`, `そこから${r}マス以内の味方`);
+	if (wing && r && (to === 'others' || to === 'allies')) return care
+		? x(`cụm đồng đội đang mất nhiều máu nhất (trong ${r} ô)`, `HPを最も失っている味方と、その${r}マス以内の味方`)
+		: x(`cụm đồng đội đông nhất (trong ${r} ô)`, `味方が最も多い場所から${r}マス以内の味方`);
 	switch (to) {
+		case 'weak': return x(`${count} đồng đội yếu máu nhất`, `HPが最も低い味方${count}人`);
+		case 'crew': return x('các em vừa được đưa đi', '移動させた味方');
 		case 'self': return x('bản thân', '自身');
 		case 'ally': return care ? HURT : STRONG;
 		case 'ace': return x('em đó', 'その味方');
@@ -392,21 +493,30 @@ function opText(it: Op, pen: Pen): Text[] {
 			return fxLine(it.fx, pen, who);
 		}
 		case 'buff': {
-			const lines = [x(`${cap(whoText(it).vi)}: ${statsText(it.stats).vi} trong ${sec(boonTime(it)).vi}.`, `${whoText(it).ja}：${sec(boonTime(it)).ja}間、${statsText(it.stats).ja}。`), ...bulletNote(it.stats)];
+			const who = whoText(it, false, pen.wing, pen.cover);
+			const lines = [x(`${cap(who.vi)}: ${statsText(it.stats).vi} trong ${sec(boonTime(it)).vi}.`, `${who.ja}：${sec(boonTime(it)).ja}間、${statsText(it.stats).ja}。`), ...bulletNote(it.stats)];
 			if (it.plan && it.to === 'near') lines.push(x(`Lần thứ ba, sáu… mạnh hơn: +${p(it.plan).vi}.`, `3回目ごとに強化され、+${p(it.plan).ja}になる。`));
 			return lines;
 		}
 		case 'heal': {
-			const who = whoText(it, true);
+			const who = whoText(it, true, pen.wing);
 			const lines = [x(`Hồi ${pen.care(it.pct)} HP cho ${who.vi}${it.clean ? ' và xóa hiệu ứng xấu' : ''}.`, `${who.ja}のHPを${pen.care(it.pct)}回復${it.clean ? 'し、弱体状態を解除' : ''}。`)];
 			if (it.over) lines.push(x(`Phần hồi dư biến thành khiên, tối đa ${p(it.over).vi} HP.`, `超過した回復量はシールドになる（最大HPの${p(it.over).ja}まで）。`));
 			return lines;
 		}
-		case 'shield': return [x(`${cap(whoText(it).vi)} nhận khiên ${pen.ward(it.pct)} trong ${sec(lasting(it.s)).vi}.`, `${whoText(it).ja}に${sec(lasting(it.s)).ja}間、${pen.ward(it.pct)}のシールド。`)];
-		case 'regen': return [x(
-			`${cap(whoText(it).vi)} hồi dần ${pen.care(regenTotal(it))} HP trong ${sec(lasting(it.s)).vi}${it.lost ? ', càng mất nhiều máu hồi càng nhanh' : ''}.`,
-			`${whoText(it).ja}のHPを${sec(lasting(it.s)).ja}かけて${pen.care(regenTotal(it))}回復${it.lost ? '（失ったHPが多いほど回復量が増える）' : ''}。`
-		)];
+		case 'shield': {
+			const who = whoText(it, it.to === 'ally', pen.wing);
+			return [x(`${cap(who.vi)} nhận khiên ${pen.ward(it.pct)} trong ${sec(lasting(it.s)).vi}.`, `${who.ja}に${sec(lasting(it.s)).ja}間、${pen.ward(it.pct)}のシールド。`)];
+		}
+		case 'regen': {
+			const who = whoText(it, pen.wing, pen.wing);
+			const lines = [x(
+				`${cap(who.vi)} hồi dần ${pen.care(regenTotal(it))} HP trong ${sec(lasting(it.s)).vi}${it.lost ? ', càng mất nhiều máu hồi càng nhanh' : ''}.`,
+				`${who.ja}のHPを${sec(lasting(it.s)).ja}かけて${pen.care(regenTotal(it))}回復${it.lost ? '（失ったHPが多いほど回復量が増える）' : ''}。`
+			)];
+			if (it.grow) lines.push(x(`Mỗi lần tung lại, lượng hồi tăng thêm ${pen.care(it.grow * Math.floor(it.s / it.every))}.`, `使うたびに回復量が${pen.care(it.grow * Math.floor(it.s / it.every))}増える。`));
+			return lines;
+		}
 		case 'clean': return [x(`Xóa hiệu ứng xấu cho ${it.to === 'self' ? 'bản thân' : 'một đồng đội'}.`, `${it.to === 'self' ? '自身' : '味方1人'}の弱体状態を解除。`)];
 		case 'cut': return [x(`EX kế tiếp của ${whoText(it).vi} bớt ${it.amount} Cost.`, `${whoText(it).ja}の次のEXのコスト−${it.amount}。`)];
 		case 'every': return [x(`Cứ ${it.n} lần tung EX: `, `EXを${it.n}回使うごとに：`), ...it.do.flatMap((op) => opText(op, pen))];
@@ -456,12 +566,45 @@ function opText(it: Op, pen: Pen): Text[] {
 		case 'bless': return [x(`Thả một quả lựu đạn thánh: phe mình đứng cạnh nhau được hồi ${pen.care(it.heal)} HP, còn địch ở trong đó chịu ${pen.dmg(it.pct)} sát thương.`, `聖なる手榴弾を投げ、範囲内の味方を${pen.care(it.heal)}回復し、敵には${pen.dmg(it.pct)}ダメージ。`)];
 		case 'feed': return [x(`Đưa cơm chiên cho đồng đội yếu máu nhất rồi truyền tay tối đa ${it.pcts.length} em: hồi ${it.pcts.map(pen.care).join(', ')} HP. Em đầu và em cuối được xóa hiệu ứng xấu.`, `HPが最も低い味方にチャーハンを渡し、最大${it.pcts.length}人まで回していく：${it.pcts.map(pen.care).join('、')}回復。最初と最後の味方は弱体状態も解除。`)];
 		case 'pray': return [x(`Cứ 10 điểm Cầu nguyện thì gây thêm ${pen.dmg(it.pct)} sát thương chắc chắn chí mạng, tối đa 5 lần. Vào trận có 20 điểm, đồng đội tung EX bao nhiêu Cost thì cộng bấy nhiêu điểm.`, `「祈り」10個ごとに${pen.dmg(it.pct)}の確定会心ダメージを追加（最大5回）。開始時に20個、味方がEXで使ったコスト分だけ増える。`)];
-		case 'cover': return [x(`Dựng vật che chắn bền bằng ${p(it.hp).vi} HP tối đa ngay chỗ mình, đỡ đạn cho cả em đứng sát.`, `最大HPの${p(it.hp).ja}の耐久を持つ遮蔽物をその場に設置し、隣の味方も守る。`)];
+		case 'cover': return pen.wing ? [x(`Dựng vật che chắn ${pen.body(it.hp)} HP trước em đang bị nhắm nhiều nhất, đỡ đạn cho cả các em đứng sát.`, `最も狙われている味方の前に耐久${pen.body(it.hp)}の遮蔽物を設置し、隣の味方も守る。`)] : [x(`Dựng vật che chắn bền bằng ${p(it.hp).vi} HP tối đa ngay chỗ mình, đỡ đạn cho cả em đứng sát.`, `最大HPの${p(it.hp).ja}の耐久を持つ遮蔽物をその場に設置し、隣の味方も守る。`)];
 		case 'mend': return [x(`Trong ${sec(lasting(it.s)).vi}, mỗi lần trúng đòn lại hồi ${pen.care(it.pct * VOLLEY)} HP.`, `${sec(lasting(it.s)).ja}間、攻撃を受けるたびにHPを${pen.care(it.pct * VOLLEY)}回復。`)];
-		case 'zone': return [it.smoke
+		case 'zone': return [it.care
+			? x(`Mở một vùng hồi máu ở chỗ đồng đội đang mất nhiều máu nhất: ai đứng trong ${it.r} ô được hồi tổng cộng ${pen.care(it.care * Math.floor(it.s / it.every!))} HP trong ${sec(lasting(it.s)).vi}.`, `味方がHPを最も失っている場所に回復エリアを設置：${it.r}マス以内の味方を${sec(lasting(it.s)).ja}かけて合計${pen.care(it.care * Math.floor(it.s / it.every!))}回復。`)
+			: it.lane
+			? x(`Phủ một vệt dài năm ô ngang chân đội địch trong ${sec(lasting(it.s)).vi}, địch đứng yên trong đó chịu tổng cộng ${pen.dmg(it.pct! * (it.s / it.every!))} sát thương.`, `敵の足元に横5マスの帯状エリアを${sec(lasting(it.s)).ja}間残し、中に居続けると合計${pen.dmg(it.pct! * (it.s / it.every!))}ダメージ。`)
+			: it.look === 'ice'
+			? x(`Vùng đó còn lại ${sec(lasting(it.s)).vi}: địch đứng trong đó ${statsText(it.stats!).vi}.`, `その範囲は${sec(lasting(it.s)).ja}間残り、中にいる敵は${statsText(it.stats!).ja}。`)
+			: it.look === 'gas'
+			? x(`Thả một đám khói thuốc xuống chỗ đông địch trong ${sec(lasting(it.s)).vi}, địch đứng yên trong ${it.r} ô chịu tổng cộng ${pen.dmg(it.pct! * (it.s / it.every!))} sát thương.`, `敵が多い場所に${sec(lasting(it.s)).ja}間薬品の煙を広げ、${it.r}マス以内に居続けると合計${pen.dmg(it.pct! * (it.s / it.every!))}ダメージ。`)
+			: it.smoke
 			? x(`Để lại màn khói ${sec(lasting(it.s)).vi}: địch đứng trong đó ${statsText(it.stats!).vi}.`, `${sec(lasting(it.s)).ja}間の煙幕を残し、中にいる敵は${statsText(it.stats!).ja}。`)
 			: x(`Gọi mưa pháo xuống vùng quanh mục tiêu trong ${sec(lasting(it.s)).vi}, tổng cộng ${pen.dmg(it.pct! * (it.s / it.every!))} sát thương cho địch đứng yên trong đó.`, `対象の周囲に${sec(lasting(it.s)).ja}間攻撃を降らせ、範囲内の敵に合計${pen.dmg(it.pct! * (it.s / it.every!))}ダメージ。`)];
-		case 'aura': return [x(`Trong ${sec(lasting(it.s)).vi}, phe mình đứng trong ${it.r} ô quanh em được: ${statsText(it.stats).vi}.`, `${sec(lasting(it.s)).ja}間、自身から${it.r}マス以内の味方：${statsText(it.stats).ja}。`), ...bulletNote(it.stats)];
+		case 'aura': {
+			const time = sec(boonTime(it));
+			return [pen.wing
+				? pen.cover ? x(`Trong ${time.vi}, đồng đội đứng trong ${it.r} ô quanh đó được: ${statsText(it.stats).vi}.`, `${time.ja}間、そこから${it.r}マス以内の味方：${statsText(it.stats).ja}。`)
+				: x(`Tạo một vùng ở chỗ đông đồng đội nhất trong ${time.vi}, ai đứng trong ${it.r} ô được: ${statsText(it.stats).vi}.`, `味方が最も多い場所に${time.ja}間エリアを設置し、${it.r}マス以内の味方：${statsText(it.stats).ja}。`)
+				: x(`Trong ${time.vi}, phe mình đứng trong ${it.r} ô quanh em được: ${statsText(it.stats).vi}.`, `${time.ja}間、自身から${it.r}マス以内の味方：${statsText(it.stats).ja}。`), ...bulletNote(it.stats)];
+		}
+		case 'visit': return [
+			x(`Bước vào sân ở chỗ đông đồng đội nhất, hồi ${pen.care(it.heal)} HP cho phe mình trong ${it.r} ô. Trong ${sec(boonTime(it)).vi}, ai đứng trong vùng đó được: ${statsText(it.stats).vi}.`, `味方が最も多い場所に登場し、${it.r}マス以内の味方を${pen.care(it.heal)}回復。${sec(boonTime(it)).ja}間、その範囲の味方：${statsText(it.stats).ja}。`),
+			...(it.cheer ? [x(`Các em ấy còn được: ${statsText(it.cheer.stats).vi}.`, `さらに${statsText(it.cheer.stats).ja}。`), ...bulletNote(it.cheer.stats)] : [])
+		];
+		case 'ride': return rideText(it, pen);
+		case 'mine': return [x(`Đặt một quả mìn ngay trước chỗ đông địch nhất. Địch tới gần thì mìn nổ, gây ${pen.dmg(it.pct)} sát thương cho mọi địch trong ${it.r} ô.`, `敵が最も多い場所の目の前に地雷を設置。敵が近づくと爆発し、${it.r}マス以内の敵全員に${pen.dmg(it.pct)}ダメージ。`)];
+		case 'carry': return [it.count > 1
+			? x(`Đưa tối đa ${it.count} đồng đội yếu máu nhất lùi ra xa địch, tới chỗ vẫn bắn được.`, `HPが低い順に味方最大${it.count}人を、射程を保てる範囲で敵から遠ざける。`)
+			: x('Đưa đồng đội yếu máu nhất lùi ra xa địch, tới chỗ vẫn bắn được.', 'HPが最も低い味方1人を、射程を保てる範囲で敵から遠ざける。')];
+		case 'herd': return [x(`Dồn tối đa ${it.count} địch lại một chỗ.`, `敵最大${it.count}人を1か所に集める。`), ...fxLine(it.fx, pen, x('Các địch đó', '集めた敵'))];
+		case 'copy': return [x('Nhân bản thẻ EX của em ấy: lần tung kế tiếp được tung liền hai lần.', 'その味方のEXカードを複製：次のEXが2回連続で発動する。')];
+		case 'loan': return [x(`Trong ${sec(lasting(it.s)).vi}, em ấy được vay trước tối đa ${it.amount} Cost để tung EX sớm, trả lại vào lần nạp sau. Có đồng đội gục thì hết được vay.`, `${sec(lasting(it.s)).ja}間、その味方は最大${it.amount}コストを前借りしてEXを早く使える（後のゲージから返済）。味方が倒れると前借りできなくなる。`)];
+		case 'perk': return [x(`Mỗi lần dùng EX giảm giá đó, em ấy còn được: ${statsText(it.stats).vi} trong ${sec(lasting(it.s)).vi}.`, `そのEXを使うたびに、その味方：${sec(lasting(it.s)).ja}間${statsText(it.stats).ja}。`)];
+		case 'purge': return [x(`Xóa hiệu ứng xấu cho một đồng đội, rồi cả đội ${statsText(it.stats).vi} trong ${sec(boonTime(it)).vi}. Nếu vừa xóa được thì phần tăng gấp ${it.times} lần.`, `味方1人の弱体状態を解除し、味方全員に${sec(boonTime(it)).ja}間${statsText(it.stats).ja}。解除に成功すると効果が${it.times}倍。`)];
+		case 'fans': return [
+			x(`Vào trận, em chọn ${it.count} đồng đội bắn mạnh nhất làm bạn. EX cho hai bạn ấy ${statsText(it.stats).vi} trong ${sec(boonTime(it)).vi}.`, `戦闘開始時に最も強いアタッカー${it.count}人を「お友達」に選ぶ。EXでお友達に${sec(boonTime(it)).ja}間${statsText(it.stats).ja}。`),
+			x(`Mỗi lần một bạn tung EX, em gom 3 điểm; đủ ${it.need} điểm thì từ đó về sau sát thương chí mạng tăng thành ${p(it.plan).vi}.`, `お友達がEXを使うたびに3ポイント獲得し、${it.need}ポイントで以降の会心ダメージが${p(it.plan).ja}に強化される。`),
+			x(`“Ibuki cũng giúp!”: thêm ${p(it.help).vi} sát thương chí mạng nữa, hai bạn cùng khoa thì thêm ${p(it.help * 2).vi}.`, `「イブキも手伝う！」：会心ダメージさらに+${p(it.help).ja}、2人のクラスが同じなら+${p(it.help * 2).ja}。`)
+		];
 		case 'wall': return [x(`Dựng khiên lớn bằng ${p(it.hp).vi} HP tối đa cộng ${pen.dmg(it.atk)} trong ${sec(WALL_TIME).vi}, phòng thủ cũng tăng.`, `${sec(WALL_TIME).ja}間、最大HPの${p(it.hp).ja}+${pen.dmg(it.atk)}の大盾を構え、防御力も上がる。`)];
 		case 'summon': {
 			const s = sec(lasting(it.s));
@@ -481,6 +624,36 @@ function opText(it: Op, pen: Pen): Text[] {
 		case 'charge': return [x(`Lao tới, húc văng địch trên đường và gây ${pen.dmg(it.pct)} sát thương.`, `前進し、ぶつかった敵を押し戻して${pen.dmg(it.pct)}ダメージ。`)];
 		case 'mode': return modeText(it, pen);
 	}
+}
+/** Tên xe và vật triệu hồi như trong trò chơi. */
+const RIDE_NAME: Readonly<Record<number, Text>> = {
+	20005: x('Xe tăng Crusader', '「クルセイダーちゃん」'), 20016: x('Xe tăng Toramaru', '「虎丸」'), 20009: x('Xe tăng Thanh Trừng số 1', '「粛清君1号」'),
+	20012: x('Xe cấp cứu số 11', '「緊急車両11号」'), 20034: x('Xe đẩy cơm trường', '「給食推進車両」'), 20054: x('Xe lăn dã ngoại', '「屋外用車椅子」'),
+	26007: x('Trực thăng Amagumo', '「雨雲号」'), 23004: x('Tháp pháo Rai-chan', '「雷ちゃん」'), 20047: x('Kikyou nằm võng', '「ハンモック」のキキョウ'),
+	20010: x('Nodoka', 'ノドカ'), 20051: x('Thermite Pink', '「テルミットピンク」'), 26017: x('Xe Koinu', '「子犬号」')
+};
+function rideText(it: Ride, pen: Pen): Text[] {
+	const name = RIDE_NAME[pen.id];
+	const { gun, aura, pulse, boost } = it;
+	const time = sec(boonTime(it));
+	const shot = it.rate ? x(`, mỗi phát bắn ${pen.dmg(it.atk)}`, `、通常攻撃${pen.dmg(it.atk)}ダメージ`) : x('', '');
+	const out = [x(`${name.vi} ${it.start ? 'có mặt từ đầu trận và ở lại' : 'vào sân'} trong ${time.vi} với ${pen.body(it.hp)} HP${shot.vi}${it.stats ? `, ${statsText(it.stats).vi}` : ''}.`, `${name.ja}が${it.start ? '戦闘開始時に' : ''}${time.ja}間出撃（HP${pen.body(it.hp)}${shot.ja}${it.stats ? `、${statsText(it.stats).ja}` : ''}）。`)];
+	if (gun) {
+		// Sát thương của xe tính theo sức của xe
+		const lines = opText(gun.do, { ...pen, dmg: (pct) => pen.dmg((pct * it.atk) / 100) });
+		const when = gun.every ? x(`Cứ ${sec(beat(gun.every)).vi} một lần: `, `${sec(beat(gun.every)).ja}ごとに：`) : x(`Cứ ${gun.shots} phát bắn thường thì khai hỏa: `, `通常攻撃${gun.shots}回ごとに：`);
+		out.push(when, ...lines);
+		if (gun.mend) out.push(x(`Mỗi đòn tự hồi ${pen.care((gun.mend * (it.care ?? 100)) / 100)} HP.`, `そのたびに自身のHPを${pen.care((gun.mend * (it.care ?? 100)) / 100)}回復。`));
+	}
+	if (aura) out.push(x(`Phe mình đứng trong ${aura.r} ô quanh đó được: ${statsText(aura.stats).vi}.`, `周囲${aura.r}マス以内の味方：${statsText(aura.stats).ja}。`), ...bulletNote(aura.stats));
+	if (pulse) {
+		const doses = pulse.pct.map((pct) => pen.care((pct * (it.care ?? 100)) / 100));
+		out.push(doses.length > 1
+			? x(`Cứ ${sec(beat(pulse.every)).vi} lại ném một món quà vặt cho đồng đội yếu máu nhất trong ${pulse.r} ô, hồi ${doses.slice(0, -1).join(', ')} hoặc ${doses.at(-1)} HP.`, `${sec(beat(pulse.every)).ja}ごとに、${pulse.r}マス以内でHPが最も低い味方へおやつを投げて${doses.join('・')}のいずれかを回復。`)
+			: x(`Cứ ${sec(beat(pulse.every)).vi} hồi ${doses[0]} HP cho phe mình trong ${pulse.r} ô.`, `${sec(beat(pulse.every)).ja}ごとに${pulse.r}マス以内の味方を${doses[0]}回復。`));
+	}
+	if (boost) out.push(x(`Cứ ${sec(beat(boost.every)).vi} cho đồng đội hợp nhất: ${statsText(boost.stats).vi} trong ${sec(lasting(boost.s)).vi}.`, `${sec(beat(boost.every)).ja}ごとに最も適した味方1人：${sec(lasting(boost.s)).ja}間${statsText(boost.stats).ja}。`), ...bulletNote(boost.stats));
+	return out;
 }
 function modeText(it: Mode, pen: Pen): Text[] {
 	const time = it.shots ? x(`${it.shots} phát kế tiếp`, `次の${it.shots}発`) : x(`Trong ${sec(it.burst ? BURST : lasting(it.s!)).vi}`, `${sec(it.burst ? BURST : lasting(it.s!)).ja}間`);
@@ -517,8 +690,9 @@ export const GANG = [
 ] as const;
 export const LOOK = { peroro: 90001, launcher: 90002, abi: 90062, drone: 90100, panchan: 90114, amplifier: 90135, suitcase: 90148 } as const;
 /** Các mô hình phụ mà chiêu của em này cần tới, để tải sẵn từ đầu trận. */
-export function looksOf({ id, ops }: Ex): readonly number[] {
+export function looksOf({ id, ops, pet }: Ex): readonly number[] {
 	if (id === PANCHAN_BY) return [LOOK.panchan];
+	if (pet || COVER_LOOKS.has(id) || ops.some((op) => op.op === 'ride')) return [rideLook(id)];
 	return ops.flatMap((op) => {
 		if (op.op === 'suit') return [LOOK.abi];
 		if (op.op === 'mode' && op.drone) return [LOOK.drone];
@@ -527,22 +701,36 @@ export function looksOf({ id, ops }: Ex): readonly number[] {
 		return op.op === 'hit' && op.fx?.some((fx) => 'bomb' in fx && fx.bomb === 'vali') ? [LOOK.suitcase] : [];
 	});
 }
+/** Mô hình xe hoặc vật triệu hồi của một Special. */
+export const rideLook = (id: number) => 100000 + id;
+/** Mimori và Kirino (Đồ bơi) dựng vật che chắn có mô hình riêng. */
+export const COVER_LOOKS: ReadonlySet<number> = new Set([20029, 26012]);
+/** Mô hình này có chính học sinh ngồi trên đó; ngoại trừ tháp pháo của Utaha và bộ ghế ô của Mimori. */
+export const aboard = (look: number) => look > 100000 && look !== rideLook(23004) && look !== rideLook(20029);
 /** Juri (Làm thêm) thả Panchan vào địch. */
 export const PANCHAN_BY = 10114;
 
 /** Lời mô tả chiêu của một em với các chỉ số đã tính theo giá và sao. */
-export function exText(ex: Ex, { atk, exAtk, care }: { readonly atk: number; readonly exAtk: number; readonly care: number }, write: Write): Text {
+export function exText(ex: Ex, { hp, atk, exAtk, care }: { readonly hp: number; readonly atk: number; readonly exAtk: number; readonly care: number }, write: Write, wing = false): Text {
 	const out = (n: number) => write(Math.max(1, Math.round(n)));
 	const pen: Pen = {
 		dmg: (pct) => out((pct / 100) * exAtk),
 		care: (pct) => out((pct / 100) * care),
 		ward: (pct) => out(((pct / 100) * care * WARD_BASE) / CARE_BASE),
-		shot: (pct) => out((pct / 100) * atk)
+		shot: (pct) => out((pct / 100) * atk),
+		body: (pct) => out((pct / 100) * hp),
+		id: ex.id,
+		wing,
+		cover: wing && ex.ops.some((op) => op.op === 'cover')
 	};
 	const lines: Text[] = [];
 	const bomb = ex.ops.flatMap((op) => ('fx' in op ? (op.fx ?? []) : [])).find((fx) => 'bomb' in fx && fx.bomb === 'vali');
+	const { sub } = ex;
+	if (sub?.regen) lines.push(x(`Kỹ năng phụ: cả đội nạp năng lượng nhanh hơn ${p(sub.regen).vi} suốt trận.`, `サブスキル：戦闘中、味方全員のEXゲージの溜まる速さ+${p(sub.regen).ja}。`));
+	else if (sub) lines.push(x(`Kỹ năng phụ: cả đội ${statsText(sub).vi} suốt trận.`, `サブスキル：戦闘中、味方全員の${statsText(sub).ja}。`));
 	if (ex.reload) lines.push(x('Nạp đạn ngay để bắn tiếp không phải chờ.', '即座にリロード。'));
 	if (ex.shift === 'stance') lines.push(x('Dạng đỡ đòn: ', '防御の姿：'));
+	if (ex.pet) lines.push(...rideText(ex.pet, pen), x('Còn trên sân: ', '出撃中：'), ...ex.pack!.flatMap((op) => opText(op, { ...pen, dmg: (pct) => pen.dmg((pct * ex.pet!.atk) / 100) })), x('Không còn thì: ', 'いなければ：'));
 	lines.push(...ex.ops.flatMap((op) => opText(op, pen)));
 	if (ex.form) {
 		const [cost, ops] = ex.form;

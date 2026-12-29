@@ -1,5 +1,6 @@
 import type { Text } from '../lang';
 import type { ArmorType, BulletType } from '../types';
+import { MAX_LEVEL } from './economy';
 import { CARE_BASE, EX, EX_BASE, exText, type Ex } from './ex';
 import { GROUPS, PERSON, type Group } from './groups';
 import students from './students.json' with { type: 'json' };
@@ -8,8 +9,12 @@ export type Cost = 1 | 2 | 3 | 4 | 5;
 export type Star = 1 | 2 | 3;
 export type JobKey = 'tank' | 'raider' | 'assault' | 'heavy' | 'sniper' | 'support' | 'intel';
 
+/** Striker đứng trên bàn; Special đứng ngoài bàn, không trúng đòn và chỉ tung EX. */
+export type Squad = 'striker' | 'special';
+
 export interface Entry {
 	readonly id: number;
+	readonly squad: Squad;
 	/** Giá vàng; Cost của chiêu EX nằm trong `ex`. */
 	readonly cost: Cost;
 	/** Cách đánh: quyết định máu, tầm bắn và chỗ đứng. */
@@ -24,13 +29,14 @@ export interface Entry {
 	/** Hai bản của cùng một người không cùng xuất hiện trong một ván. */
 	readonly person: string;
 }
-/** Mọi Striker có thể ra sân; mỗi ván chỉ rút một phần, xem `draft` ở game.ts. */
-export const ROSTER: readonly Entry[] = students
-	.filter((it) => it.squad === 'striker')
-	.map(({ id, name, cost, job, school, khoa, form }) => ({
-		id, cost: cost as Cost, job: job as JobKey, school, groups: [school, ...khoa], ex: EX.get(id)!, form, person: PERSON[id] ?? name.replace(/ \(.*/, '')
-	}));
-export const ENTRY: ReadonlyMap<number, Entry> = new Map(ROSTER.map((it) => [it.id, it]));
+const ALL: readonly Entry[] = students.map(({ id, name, squad, cost, job, school, khoa, form }) => ({
+	id, squad: squad as Squad, cost: cost as Cost, job: job as JobKey, school, groups: [school, ...khoa], ex: EX.get(id)!, form, person: PERSON[id] ?? name.replace(/ \(.*/, '')
+}));
+/** Mọi Striker và Special có thể ra sân; mỗi ván chỉ rút một phần, xem draft.ts. */
+export const ROSTER: readonly Entry[] = ALL.filter((it) => it.squad === 'striker');
+export const SPECIALS: readonly Entry[] = ALL.filter((it) => it.squad === 'special');
+export const ENTRY: ReadonlyMap<number, Entry> = new Map(ALL.map((it) => [it.id, it]));
+export const isSpecial = (id: number) => ENTRY.get(id)?.squad === 'special';
 
 /** Phần của hồ sơ học sinh mà luật chơi cần tới. */
 export interface UnitFacts {
@@ -44,26 +50,9 @@ export const COLS = 7;
 export const ROWS = 4;
 export const BENCH = 9;
 export const PLAYERS = 8;
-export const MAX_LEVEL = 9;
-export const START_HP = 100;
-export const REROLL_COST = 2;
-export const XP_COST = 4;
-export const XP_GAIN = 4;
-
-/** Kinh nghiệm cần để lên cấp kế tiếp. */
-export const XP_NEED: Readonly<Record<number, number>> = { 2: 2, 3: 6, 4: 10, 5: 18, 6: 28, 7: 40, 8: 56 };
-export const POOL: Readonly<Record<Cost, number>> = { 1: 20, 2: 18, 3: 15, 4: 10, 5: 9 };
-/** Tỉ lệ (%) ra quân giá 1–5 theo cấp. */
-export const ODDS: Readonly<Record<number, readonly number[]>> = {
-	2: [100, 0, 0, 0, 0],
-	3: [75, 25, 0, 0, 0],
-	4: [55, 30, 15, 0, 0],
-	5: [42, 33, 22, 3, 0],
-	6: [28, 38, 27, 7, 0],
-	7: [18, 28, 38, 15, 1],
-	8: [15, 22, 32, 26, 5],
-	9: [10, 17, 25, 33, 15]
-};
+/** Hai chỗ Special mở ở các cấp này; ô Special trong cửa hàng mở cùng lúc với chỗ đầu tiên. */
+export const WING_LEVELS = [4, 7] as const;
+export const wingsAt = (level: number) => WING_LEVELS.filter((it) => level >= it).length;
 export const COST_COLOR: Readonly<Record<Cost, string>> = { 1: '#a9b0c8', 2: '#5fd6a0', 3: '#5cb8ff', 4: '#d582ff', 5: '#ffcf5a' };
 
 export const copiesIn = (star: Star) => 3 ** (star - 1);
@@ -88,19 +77,22 @@ export const JOB_STATS: Readonly<Record<JobKey, JobStats>> = {
 	support: { hp: 560, atk: 34, rate: 0.65, range: 4, armor: 22 },
 	intel: { hp: 540, atk: 40, rate: 0.7, range: 4, armor: 20 }
 };
+/** Special không đứng trên bàn: HP chỉ dùng để tính cho xe và vật che chắn gọi ra, còn `rate` là nhịp nạp năng lượng. */
+const WING_STATS: JobStats = { hp: 620, atk: 45, rate: 0.65, range: 6, armor: 20 };
 const COST_POWER: Readonly<Record<Cost, number>> = { 1: 1, 2: 1.12, 3: 1.28, 4: 1.5, 5: 1.8 };
 
 /** Chỉ số gốc theo giá và sao, chưa tính Trường - Khoa. */
-export function baseStats({ job, cost, ex }: Entry, star: Star) {
-	const base = JOB_STATS[job];
+export function baseStats({ job, squad, cost, ex }: Entry, star: Star) {
+	const wing = squad === 'special';
+	const base = wing ? WING_STATS : JOB_STATS[job];
 	const power = COST_POWER[cost];
 	const { tune = 1, body = 1 } = ex;
 	// Em đứng trước được bù bằng máu, em đứng sau được bù bằng sức bắn
-	const front = job === 'tank' || job === 'raider';
+	const front = !wing && (job === 'tank' || job === 'raider');
 	return {
-		hp: Math.round(base.hp * power * (front ? body : body ** 0.5) * 1.8 ** (star - 1)),
+		hp: Math.round(base.hp * power * (wing ? tune : front ? body : body ** 0.5) * 1.8 ** (star - 1)),
 		atk: Math.round(base.atk * power * (front ? body : body ** 1.5) * 1.5 ** (star - 1)),
-		rate: base.rate,
+		rate: wing ? base.rate * body : base.rate,
 		range: base.range,
 		armor: base.armor,
 		/** Sức của 100% trong mô tả EX, khi gây sát thương và khi hồi máu; giữ đúng hơn kém thật giữa các em. */
@@ -110,18 +102,19 @@ export function baseStats({ job, cost, ex }: Entry, star: Star) {
 }
 
 /** Lời mô tả chiêu EX của một em ở mức sao này; `write` viết số theo ngôn ngữ đang dùng. */
-export const skillText = (entry: Entry, star: Star, write: (n: number) => string): Text => exText(entry.ex, baseStats(entry, star), write);
+export const skillText = (entry: Entry, star: Star, write: (n: number) => string): Text => exText(entry.ex, baseStats(entry, star), write, entry.squad === 'special');
 
 /* ---------- Trường và Khoa ---------- */
 
 export const GROUP: ReadonlyMap<string, Group> = new Map(GROUPS.map((it) => [it.key, it]));
 /**
- * Mốc cao nhất với tới được lúc này: không quá cấp cao nhất và không quá số học sinh Striker của nhóm.
- * Các mốc cao hơn chờ khu Special mở thêm chỗ.
+ * Mốc cao nhất với tới được: không quá số chỗ trên bàn cộng số chỗ Special ở cấp cao nhất, và không quá số học sinh của nhóm.
  */
 export const TOP_STEP: ReadonlyMap<string, number> = new Map(
 	GROUPS.map(({ key, steps }) => {
-		const most = Math.min(MAX_LEVEL, new Set(ROSTER.filter((it) => it.groups.includes(key)).map((it) => it.person)).size);
+		const people = (list: readonly Entry[]) => new Set(list.filter((it) => it.groups.includes(key)).map((it) => it.person)).size;
+		// Có em vừa là Striker vừa là Special, chỉ tính một lần
+		const most = Math.min(Math.min(MAX_LEVEL, people(ROSTER)) + Math.min(WING_LEVELS.length, people(SPECIALS)), people(ALL));
 		return [key, Math.max(...steps.filter((step) => step <= most))];
 	})
 );

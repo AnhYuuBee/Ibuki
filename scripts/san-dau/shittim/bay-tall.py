@@ -1,0 +1,35 @@
+# Bày biện cho màn dọc: điện thoại chỉ thấy một dải hẹp hai bên bàn, phần đẹp nhất nằm phía trên.
+TREES = [(-4.7, -7.0), (8.8, 1.5)]
+PETALS = 1300
+
+blackboard(0.35, -7.4, 0.0)
+window(-3.4, -9.4, 0.05, lit=1.5)
+window(4.6, -8.8, -0.12, broken=0.7, lit=1.5)
+window(8.2, -6.6, math.radians(-55), lit=1.6)
+pillar(1.9, -9.6, 1.5)
+pillar(-7.6, -5.8, 1.3)
+pillar(7.4, -3.6, 0.8)
+
+cherry(-4.7, -7.0, 0.92, 8000)
+cherry(8.8, 1.5, 0.75, 5500, lean=-0.4)
+lamppost(-2.75, -6.1, 1.9, 140, 1)
+lamppost(4.5, -6.3, 2.0, 150, -1)
+lamppost(-6.9, 6.8, 2.0, 120, 1)
+
+desk(6.1, -6.6, -0.3, on=(tablet(),))
+desk(2.3, -5.75, 0.25, 0.04, chair=False, on=(books(4), notebook(0.16)))
+desk(6.4, -1.4, -0.14, on=(books(4), notebook(0.16)))
+desk(6.7, 3.6, 0.2, on=(notebook(-0.1), milk(0.3)))
+desk(-6.4, -2.2, 0.12, on=(books(3), milk()))
+desk(-8.4, -1.7, -0.1, on=(notebook(),))
+desk(-6.6, 1.2, -0.16, on=(notebook(), books(2, 0.27, -0.1)))
+desk(-8.8, 1.8, 0.24, 0.1, tilt=(0.0, 0.1))
+desk(-6.2, 4.6, 0.3, on=(books(2),))
+desk(5.4, 7.4, -0.3, 0.04, on=(books(3, 0.1),))
+flowers(-4.95, -4.4, 0.34, 90)
+flowers(5.0, -4.6, 0.34, 90)
+flowers(-5.3, 6.6, 0.42)
+umbrella(-3.2, 7.4, 0.7, (0.5, 0.75))
+lantern((-4.9, -1.0), 20, WATER)
+lantern((4.95, 0.8), 20, WATER)
+lantern((2.6, 6.9), 20, WATER)

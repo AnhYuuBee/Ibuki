@@ -11,7 +11,7 @@
 	import GlassLayer from '#lib/components/ui/GlassLayer.svelte';
 	import { getStudentIconUrl, getStudentPortraitUrl } from '#lib/core/assets';
 	import { GROUPS, SHIFTERS, type Group, type GroupKind } from '#lib/core/chess/groups';
-	import { COST_COLOR, TOP_STEP, type Cost } from '#lib/core/chess/rules';
+	import { COST_COLOR, WING_LEVELS, type Cost } from '#lib/core/chess/rules';
 	import type { Text } from '#lib/core/lang';
 	import { t, tx } from '#lib/i18n';
 	import { DEFAULT_SKY, sky } from '#lib/stores/sky.svelte';
@@ -76,8 +76,8 @@
 </script>
 
 <svelte:head>
-	<title>{pricing ? t('Giá tiền học sinh', '生徒のコスト') : doubles ? t('Học sinh có hai khoa', '2つの学科を持つ生徒') : `${titleOf(group)} · ${t('Trường - Khoa', '学園と学科')}`} | Kivotos Archive</title>
-	<meta name="description" content={t('Hiệu quả của 27 Trường - Khoa và giá tiền của 286 học sinh trong Cờ Kivotos.', 'キヴォトスチェスの27の学園・学科の効果と、生徒286人のコスト。')} />
+	<title>{pricing ? t('Giá tuyển học sinh', '生徒の募集費用') : doubles ? t('Học sinh có hai khoa', '2つの学科を持つ生徒') : `${titleOf(group)} · ${t('Trường - Khoa', '学園と学科')}`} | Kivotos Archive</title>
+	<meta name="description" content={t('Hiệu quả của 27 Trường - Khoa và giá tuyển của 286 học sinh trong Cờ Kivotos.', 'キヴォトスチェスの27の学園・学科の効果と、生徒286人の募集費用。')} />
 </svelte:head>
 
 {#snippet card(it: Student, skip?: string)}
@@ -99,7 +99,7 @@
 	<header class="top">
 		<div>
 			<h1>{t('Trường - Khoa', '学園と学科')}</h1>
-			<p>{t('Mỗi ván chỉ mở một phần trong 27 nhóm này. Học sinh Special chưa ra sân được.', '1ゲームに登場するのは27種類のうち一部です。スペシャルの生徒はまだ出撃できません。')}</p>
+			<p>{t(`Mỗi ván chỉ mở một phần trong 27 nhóm này. Hai chỗ Special mở khi Sensei lên cấp ${WING_LEVELS[0]} và ${WING_LEVELS[1]} cũng tính vào Trường và Khoa.`, `1ゲームに登場するのは27種類のうち一部です。先生レベル${WING_LEVELS[0]}と${WING_LEVELS[1]}で開くSpecial枠の生徒も、学園と学科の人数に数えます。`)}</p>
 		</div>
 		<a class="play lg-glass lg-press" href="/co"><Hexagon size={18} /> {t('Vào ván cờ', 'チェスで遊ぶ')}</a>
 	</header>
@@ -116,7 +116,7 @@
 				<span class="long">{t('Hai khoa', '2学科')}</span><span class="short">{t('2 khoa', '2学科')}</span>
 			</a>
 			<a href="?gia" aria-current={pricing ? 'page' : undefined}>
-				<span class="long">{t('Giá tiền', 'コスト')}</span><span class="short">{t('Giá', 'コスト')}</span>
+				<span class="long">{t('Giá tuyển', '募集費用')}</span><span class="short">{t('Giá', '費用')}</span>
 			</a>
 		</div>
 	</nav>
@@ -131,7 +131,7 @@
 			{@const some = byCost(priced, cost)}
 			<section class="price" style:--cost={COST_COLOR[cost]}>
 				<header>
-					<h2>{t(`${cost} vàng`, `コスト${cost}`)}</h2>
+					<h2>{t(`${cost} Credit`, `${cost}クレジット`)}</h2>
 					<p>{tx(COST_RULE[cost])}</p>
 					<span>{t(`${some.length} thẻ`, `${some.length}枚`)}</span>
 				</header>
@@ -141,14 +141,14 @@
 	{:else if doubles}
 		{@const pairs = data.students.filter((it) => it.why)}
 		<p class="lead-in">{t(
-			`Mỗi em thuộc 1 trường và 1 khoa: bản thường vào khoa chiến đấu, bản trang phục vào khoa trang phục. Riêng ${pairs.length} em dưới đây có thêm một khoa chiến đấu, vì kỹ năng thật của các em ấy có hai vai rõ ràng. Mọi em 5 vàng đều có hai khoa.`,
-			`生徒は学園1つと学科1つに所属します。通常の姿は戦闘学科、衣装違いは衣装学科です。以下の${pairs.length}人だけは、実際のスキルに2つの役割があるため戦闘学科がもう1つ加わります。コスト5の生徒は全員が2学科です。`
+			`Mỗi em thuộc 1 trường và 1 khoa: bản thường vào khoa chiến đấu, bản trang phục vào khoa trang phục. Riêng ${pairs.length} em dưới đây có thêm một khoa chiến đấu, vì kỹ năng thật của các em ấy có hai vai rõ ràng. Mọi em giá 5 Credit đều có hai khoa.`,
+			`生徒は学園1つと学科1つに所属します。通常の姿は戦闘学科、衣装違いは衣装学科です。以下の${pairs.length}人だけは、実際のスキルに2つの役割があるため戦闘学科がもう1つ加わります。5クレジットの生徒は全員が2学科です。`
 		)}</p>
 		{#each COSTS as cost (cost)}
 			{@const some = byCost(pairs, cost)}
 			<section class="price" style:--cost={COST_COLOR[cost]}>
 				<header>
-					<h2>{t(`${cost} vàng`, `コスト${cost}`)}</h2>
+					<h2>{t(`${cost} Credit`, `${cost}クレジット`)}</h2>
 					<span>{t(`${some.length} em`, `${some.length}人`)}</span>
 				</header>
 				<ul class="pairs">
@@ -196,7 +196,7 @@
 						<thead>
 							<tr>
 								<th scope="col"><span class="sr-only">{t('Chỉ số', '項目')}</span></th>
-								{#each group.steps as step (step)}<th scope="col" class:shut={step > TOP_STEP.get(group.key)!}><b>{step}</b> {t('em', '人')}</th>{/each}
+								{#each group.steps as step (step)}<th scope="col"><b>{step}</b> {t('em', '人')}</th>{/each}
 							</tr>
 						</thead>
 						<tbody>
@@ -204,19 +204,13 @@
 								<tr>
 									<th scope="row">{tx(line.label)}</th>
 									{#each line.values as value, i (i)}
-										<td class:none={value === null} class:shut={group.steps[i] > TOP_STEP.get(group.key)!}>{value === null ? '–' : tx(value)}</td>
+										<td class:none={value === null}>{value === null ? '–' : tx(value)}</td>
 									{/each}
 								</tr>
 							{/each}
 						</tbody>
 					</table>
 
-					{#if group.steps.some((step) => step > TOP_STEP.get(group.key)!)}
-						<p class="wait">{t(
-							`Mốc ${group.steps.at(-1)} chưa với tới được: phải chờ khu Special mở thêm chỗ cho đội hình.`,
-							`${group.steps.at(-1)}人の効果はまだ発動できません。スペシャル枠が追加されると解放されます。`
-						)}</p>
-					{/if}
 					{#if group.extras}
 						<ul class="extras">
 							{#each group.extras as extra (extra.name.vi)}
@@ -236,7 +230,7 @@
 					{/each}
 					{#each shifters as shifter (shifter.id)}
 						<section class="members">
-							<h3>{t('Quân biến hình', '変身する生徒')}</h3>
+							<h3>{t('Học sinh biến hình', '変身する生徒')}</h3>
 							<p class="change">{tx(shifter.how)}</p>
 							<ul class="extras forms">
 								{#each shifter.forms as form (form.id)}
@@ -492,14 +486,6 @@
 	}
 	.steps td:last-child {
 		color: color-mix(in oklab, var(--tone) 45%, #fff);
-	}
-	.steps .shut {
-		opacity: 0.5;
-	}
-	.wait {
-		margin-top: 12px;
-		color: var(--lg-ink-2);
-		font-size: 16px;
 	}
 	.steps .none {
 		color: rgb(255 235 246 / 0.4);

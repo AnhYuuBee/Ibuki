@@ -4,7 +4,7 @@
 	import { modalLayer } from '#lib/actions/modal-layer';
 	import { getStudentIconUrl } from '#lib/core/assets';
 	import { GROUPS, type Group, type GroupKind } from '#lib/core/chess/groups';
-	import { COST_COLOR, ENTRY, tierOf, TOP_STEP, type GroupCount } from '#lib/core/chess/rules';
+	import { COST_COLOR, ENTRY, tierOf, type GroupCount } from '#lib/core/chess/rules';
 	import { t, tx } from '#lib/i18n';
 	import { groupTitle, type Units } from './unit-info';
 	import TraitIcon from './TraitIcon.svelte';
@@ -60,21 +60,18 @@
 						<thead>
 							<tr>
 								<th scope="col"><span class="sr-only">{t('Chỉ số', '項目')}</span></th>
-								{#each group.steps as step, i (step)}<th scope="col"><i class:now={tier === i + 1} class:shut={step > TOP_STEP.get(group.key)!}>{step}</i></th>{/each}
+								{#each group.steps as step, i (step)}<th scope="col"><i class:now={tier === i + 1}>{step}</i></th>{/each}
 							</tr>
 						</thead>
 						<tbody>
 							{#each group.rows as line (line.label.vi)}
 								<tr>
 									<th scope="row">{tx(line.label)}</th>
-									{#each line.values as value, i (i)}<td class:now={tier === i + 1} class:shut={group.steps[i] > TOP_STEP.get(group.key)!}>{value ? tx(value) : '–'}</td>{/each}
+									{#each line.values as value, i (i)}<td class:now={tier === i + 1}>{value ? tx(value) : '–'}</td>{/each}
 								</tr>
 							{/each}
 						</tbody>
 					</table>
-					{#if group.steps.some((step) => step > TOP_STEP.get(group.key)!)}
-						<p class="extra">{t(`Mốc ${group.steps.at(-1)} chờ khu Special mở thêm chỗ.`, `${group.steps.at(-1)}人の効果は、スペシャル枠の追加後に解放されます。`)}</p>
-					{/if}
 					{#each group.extras ?? [] as extra (extra.name.vi)}
 						<p class="extra"><b>{tx(extra.name)}.</b> {tx(extra.text)}</p>
 					{/each}
@@ -204,9 +201,6 @@
 	thead i.now {
 		background: #ffd45e;
 		color: #22102f;
-	}
-	.shut {
-		opacity: 0.45;
 	}
 	tbody tr {
 		border-top: 1px solid rgb(255 224 242 / 0.12);

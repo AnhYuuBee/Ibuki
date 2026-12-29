@@ -7,9 +7,11 @@ Nơi ghi lại những gì đã thống nhất cho trò chơi, để không ph�
 | Phần | Trạng thái | Tài liệu |
 |---|---|---|
 | Hiệu quả của 27 Trường - Khoa | Đang chơi thử, đủ 27 nhóm | Trang [/co/truong-khoa](http://localhost:5173/co/truong-khoa), nguyên tắc ở [truong-khoa.md](truong-khoa.md) |
-| Xếp 286 học sinh: trường, khoa, giá | **Đã chốt** (đổi thêm khi cần) | Tab Giá tiền của [trang trên](http://localhost:5173/co/truong-khoa?gia), danh sách kèm lý do ở [hoc-sinh.md](hoc-sinh.md) |
-| Chiêu EX của từng học sinh | Đang chơi thử | Đủ 191 Striker dùng **Cost thật và hiệu quả EX thật** của chính mình. Cách quy đổi ở [chieu-ex.md](chieu-ex.md), số liệu ở `src/lib/core/chess/ex.json` |
-| Khu Special | Chưa làm | – |
+| Xếp 286 học sinh: trường, khoa, giá | **Đã chốt** (đổi thêm khi cần) | Tab Giá tuyển của [trang trên](http://localhost:5173/co/truong-khoa?gia), danh sách kèm lý do ở [hoc-sinh.md](hoc-sinh.md) |
+| Chiêu EX của từng học sinh | Đang chơi thử | Đủ 191 Striker và 93 Special dùng **Cost thật và hiệu quả EX thật** của chính mình. Cách quy đổi ở [chieu-ex.md](chieu-ex.md), số liệu ở `src/lib/core/chess/ex.json` |
+| Khu Special | Đang chơi thử | Luật ở [chieu-ex.md](chieu-ex.md#khu-special) |
+| Cấp Sensei, Credit, AP, nhiệm vụ | Đang chơi thử | Luật chép theo TFT mùa 19, tên gọi theo Blue Archive. Bảng tên và số liệu ở [loi-choi.md](loi-choi.md) |
+| Sân đấu | Đang chơi thử | Hai sân chọn được: lớp học ngập nước trong Hộp Shittim và Cafe của Schale tông hồng, dựng bằng Blender. Ý nghĩa từng chỗ và cách dựng lại ở [san-dau.md](san-dau.md) |
 | Âm thanh, trang bị, chơi online | Để sau | – |
 
 Trạng thái đi theo thứ tự: chưa làm → đang chơi thử → **đã chốt**. Chỉ ghi "đã chốt" khi chủ dự án đồng ý.
@@ -35,11 +37,16 @@ Trạng thái đi theo thứ tự: chưa làm → đang chơi thử → **đã c
 | 27/12/2026 | Giữ **15 khoa** (7 chiến đấu, 8 trang phục) và làm lại toàn bộ hiệu quả: **hiệu quả phải gắn liền với tên khoa**, ví dụ Đồ bơi là sóng biển. |
 | 27/12/2026 | Tung EX dùng **hoạt ảnh EX có sẵn trong mô hình của Nexon**, kèm đạo cụ. |
 | 27/12/2026 | Khi tung chiêu, mỗi em dùng **đúng số Cost và đúng hiệu quả EX của em đó**. Thứ gì EX gọi ra mà trang wiki có mô hình 3D thì cũng đưa lên bàn cờ. |
+| 29/12/2026 | **Khu Special**: hai chỗ ngoài bàn, mở ở cấp 4 và cấp 7, tuyển ở ô thứ sáu của khu tuyển sinh. Special **tính đủ cho Trường và Khoa**, không chiếm chỗ của Striker, không trúng đòn và chỉ tung EX. |
+| 29/12/2026 | **Cấp độ, EXP và lợi tức chép theo TFT**, cấp cao nhất là 10. |
+| 29/12/2026 | Giữ luật TFT nhưng **cách gọi và mô tả phải đậm chất Blue Archive**, như Tộc - Hệ đã thành Trường - Khoa. Bộ tên cụ thể đang dùng thử, xem [loi-choi.md](loi-choi.md#tên-gọi). |
+| 29/12/2026 | Sân đấu phải **đẹp như sân của TFT**, không còn là các hình khối vẽ bằng code. |
+| 29/12/2026 | Thêm sân thứ hai kiểu **quán cà phê tông hồng**, cũng có tương tác quanh sân. |
 
 ## Đề xuất, chờ quyết
 
+- **Thêm sân đấu** nữa theo từng trường, ví dụ sa mạc Abydos, lễ hội đèn lồng Hyakkiyako, tháp Millennium.
+- **Thời khóa biểu**, **Tổng lực chiến** và **chế độ nhanh**: xem cuối [loi-choi.md](loi-choi.md).
 - **Câu lạc bộ** làm lớp riêng: tạm gác, vì 27 nhóm đã nhiều.
-- Mốc 10 của bốn trường đông và mốc 9 của Liên Tuyến đã có đủ hiệu quả nhưng **chưa với tới được**, vì cấp cao nhất chỉ có 9 quân. Chờ khu Special.
 - Trang bị, huy hiệu, Pyroxene trong mẫu của chủ dự án: để tới khi làm hệ thống trang bị.
-- **Special** có 2 chỗ, nhận bằng cách chọn 1 trong 3 em ở vài vòng nhất định, tự tung EX khi đủ Cost.
 - **Database**: chưa cần khi ván cờ còn lưu trong trình duyệt. Khi có tài khoản, xếp hạng hoặc chơi online thì dùng Cloudflare D1.

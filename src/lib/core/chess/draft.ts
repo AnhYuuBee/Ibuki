@@ -1,16 +1,18 @@
 import { GROUPS } from './groups';
-import { nextRandom, ROSTER, TOP_STEP, type Entry } from './rules';
+import { isSpecial, nextRandom, ROSTER, SPECIALS, TOP_STEP, WING_LEVELS, type Entry } from './rules';
 
 const OPEN_SCHOOLS = 8;
 const OPEN_OUTFITS = 4;
 /** Số quân mỗi giá trong một ván. */
 const QUOTA = [13, 13, 13, 12, 8] as const;
+/** Special mỗi giá trong một ván; giá 5 chỉ có ba em nên ván nào mở đúng trường mới gặp. */
+const WING_QUOTA = [4, 4, 4, 3, 2] as const;
 const TRIES = 9000;
 
 export interface Draft {
 	/** Các Trường - Khoa mở trong ván. */
 	readonly open: string[];
-	/** Học sinh có trong cửa hàng của ván. */
+	/** Học sinh có trong cửa hàng của ván: Striker trước, Special sau. */
 	readonly roster: number[];
 }
 
@@ -32,25 +34,30 @@ export function draft(state: { seed: number }): Draft {
 
 	const schools = shuffle(kind('school')).slice(0, OPEN_SCHOOLS).map((it) => it.key);
 	const local = ROSTER.filter((it) => schools.includes(it.school));
+	const people = (list: readonly Entry[], key: string) => new Set(list.filter((it) => it.groups.includes(key)).map((it) => it.person)).size;
 	// Khoa trang phục chỉ mở khi các trường đã mở còn đủ người
-	const outfits = shuffle(
-		kind('outfit').filter((g) => new Set(local.filter((it) => it.groups.includes(g.key)).map((it) => it.person)).size >= TOP_STEP.get(g.key)!)
-	).slice(0, OPEN_OUTFITS).map((it) => it.key);
+	const outfits = shuffle(kind('outfit').filter((g) => people(local, g.key) >= TOP_STEP.get(g.key)!)).slice(0, OPEN_OUTFITS).map((it) => it.key);
 	const open = new Set([...schools, ...kind('job').map((it) => it.key), ...outfits]);
-	const pool = shuffle(local.filter((it) => it.groups.every((key) => open.has(key))));
+	const pool = shuffle([...local, ...SPECIALS].filter((it) => it.groups.every((key) => open.has(key))));
+	/** Striker và Special rút riêng theo từng giá, nhưng một người chỉ có mặt một lần trong ván. */
+	const shelf = (it: Entry) => it.cost - 1 + (isSpecial(it.id) ? QUOTA.length : 0);
 
-	const quota: number[] = [...QUOTA];
+	const quota: number[] = [...QUOTA, ...WING_QUOTA];
 	const team: Entry[] = [];
 	for (const it of pool) {
-		if (quota[it.cost - 1] <= 0 || team.some((o) => o.person === it.person)) continue;
-		quota[it.cost - 1]--;
+		if (quota[shelf(it)] <= 0 || team.some((o) => o.person === it.person)) continue;
+		quota[shelf(it)]--;
 		team.push(it);
 	}
 
-	const tally = new Map(GROUPS.filter((it) => open.has(it.key)).map((it) => [it.key, { top: TOP_STEP.get(it.key)!, outfit: it.kind === 'outfit', all: 0, cheap: 0, lead: 0 }]));
+	const tally = new Map(GROUPS.filter((it) => open.has(it.key)).map((it) => [it.key, { top: TOP_STEP.get(it.key)!, school: it.kind === 'school', outfit: it.kind === 'outfit', all: 0, wings: 0, cheap: 0, lead: 0 }]));
 	const count = (it: Entry, by: 1 | -1) => {
 		for (const key of it.groups) {
 			const group = tally.get(key)!;
+			if (isSpecial(it.id)) {
+				group.wings += by;
+				continue;
+			}
 			group.all += by;
 			if (it.cost <= 2) group.cheap += by;
 			if (it.cost >= 4) group.lead += by;
@@ -58,8 +65,10 @@ export function draft(state: { seed: number }): Draft {
 	};
 	const penalty = () => {
 		let sum = 0;
-		for (const { top, outfit, all, cheap, lead } of tally.values()) {
-			sum += Math.max(0, top - all) * 3 + (all < top + (outfit ? 0 : 1) ? 0.3 : 0) + (cheap ? 0 : 1) + (lead ? 0 : 1);
+		for (const { top, school, outfit, all, wings, cheap, lead } of tally.values()) {
+			// Ngoài bàn chỉ có hai chỗ nên một nhóm nhờ được nhiều nhất hai Special
+			const most = all + Math.min(WING_LEVELS.length, wings);
+			sum += Math.max(0, top - most) * 3 + (most < top + (outfit ? 0 : 1) ? 0.3 : 0) + (cheap ? 0 : 1) + (lead ? 0 : 1) + (school && !wings ? 0.5 : 0);
 		}
 		return sum;
 	};
@@ -73,14 +82,14 @@ export function draft(state: { seed: number }): Draft {
 		if (team.includes(add)) continue;
 		const twin = team.findIndex((it) => it.person === add.person);
 		const swaps: [number, Entry][] = [];
-		if (twin >= 0 && team[twin].cost === add.cost) swaps.push([twin, add]);
+		if (twin >= 0 && shelf(team[twin]) === shelf(add)) swaps.push([twin, add]);
 		else {
-			const seats = team.flatMap((it, i) => (it.cost === add.cost ? [i] : []));
+			const seats = team.flatMap((it, i) => (shelf(it) === shelf(add) ? [i] : []));
 			if (!seats.length) continue;
 			swaps.push([seats[random(seats.length)], add]);
 			if (twin >= 0) {
 				// Bản kia của em này phải nhường chỗ cho người khác cùng giá với nó
-				const others = pool.filter((it) => it.cost === team[twin].cost && it.person !== add.person && !team.some((o) => o.person === it.person));
+				const others = pool.filter((it) => shelf(it) === shelf(team[twin]) && it.person !== add.person && !team.some((o) => o.person === it.person));
 				if (!others.length) continue;
 				swaps.push([twin, others[random(others.length)]]);
 			}
@@ -104,5 +113,6 @@ export function draft(state: { seed: number }): Draft {
 			best = [...team];
 		}
 	}
-	return { open: GROUPS.map((it) => it.key).filter((key) => open.has(key)), roster: best.sort((a, b) => a.cost - b.cost || a.id - b.id).map((it) => it.id) };
+	const roster = best.sort((a, b) => shelf(a) - shelf(b) || a.id - b.id).map((it) => it.id);
+	return { open: GROUPS.map((it) => it.key).filter((key) => open.has(key)), roster };
 }

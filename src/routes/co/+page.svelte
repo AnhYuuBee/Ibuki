@@ -6,8 +6,13 @@
 	import type { PageProps } from './$types';
 	import { onMount } from 'svelte';
 	import { fade, fly, scale } from 'svelte/transition';
-	import { ArrowUp, BookOpen, CircleQuestionMark, Coins, FastForward, Flag, Gift as GiftIcon, Heart, Info, LockKeyhole, LockKeyholeOpen, Move, Play, RefreshCw, SkipForward, Swords, Trash2, Trophy } from 'lucide-svelte';
+	import { BookOpen, CircleQuestionMark, FastForward, Flag, Gift as GiftIcon, Info, LockKeyhole, LockKeyholeOpen, Move, Palette, Play, RefreshCw, School, SkipForward, Swords, Trophy } from 'lucide-svelte';
 	import { ChessStage, type StagePiece } from '#lib/client/chess-stage';
+	import { ARENAS, type ArenaId } from '#lib/client/arena';
+	import Arena, { type Mood } from '#lib/components/chess/Arena.svelte';
+	import ArenaPicker from '#lib/components/chess/ArenaPicker.svelte';
+	import EconomyBook from '#lib/components/chess/EconomyBook.svelte';
+	import ItemIcon from '#lib/components/chess/ItemIcon.svelte';
 	import ShopCard from '#lib/components/chess/ShopCard.svelte';
 	import TraitBook from '#lib/components/chess/TraitBook.svelte';
 	import TraitList from '#lib/components/chess/TraitList.svelte';
@@ -16,18 +21,20 @@
 	import { groupName, groupTitle, type UnitInfo } from '#lib/components/chess/unit-info';
 	import { getStudentIconUrl } from '#lib/core/assets';
 	import type { Fighter } from '#lib/core/chess/battle';
+	import { INTEREST_MAX, interest, MAX_LEVEL, momentOf, ODDS, REROLL_COST, roundName, STAGE_ROUNDS, START_HP, total, WARM_UP, XP_COST, XP_NEED } from '#lib/core/chess/economy';
 	import {
-		battleOf, buy, buyXp, canBuy, chiefOf, completes, crown, DEBTS, dishOf, FEAST_AT, FESTIVE_EVERY, fillBoard, groupsOf, interest, lanternsOf, move, movePodium,
-		myPairing, newGame, onBoard, ON_BENCH, podiumOf, reroll, sell, settle, type Game, type Gift, type Outcome
+		battleOf, buy, buyXp, canBuy, chiefOf, completes, crown, DEBTS, dishOf, FEAST_AT, FESTIVE_EVERY, fielded, fillBoard, groupsOf, lanternsOf, move, movePodium,
+		myPairing, newGame, onBoard, onWing, ON_BENCH, ON_WING, podiumOf, reroll, sell, settle, WING_SLOT, type Game, type Gift, type Outcome, type Piece, type Player
 	} from '#lib/core/chess/game';
 	import { GROUPS } from '#lib/core/chess/groups';
-	import { BENCH, COST_COLOR, ENTRY, GROUP, MAX_LEVEL, ODDS, REROLL_COST, sellPrice, START_HP, tierOf, XP_COST, XP_NEED, type Cost, type Facts, type Star } from '#lib/core/chess/rules';
+	import { BENCH, COST_COLOR, ENTRY, GROUP, isSpecial, sellPrice, tierOf, WING_LEVELS, wingsAt, type Cost, type Facts, type Star } from '#lib/core/chess/rules';
 	import { num, t } from '#lib/i18n';
 	import { prefersReducedMotion, SPRING_POP, SPRING_SMOOTH } from '#lib/motion';
 
 	let { data }: PageProps = $props();
 
 	const SAVE = 'co-kivotos';
+	const SAVE_ARENA = 'co-san-dau';
 	const units = $derived(new Map<number, UnitInfo>(data.units.map((it) => [it.student.id, it])));
 	const facts: Facts = $derived(new Map(data.units.map(({ student: s }) => [s.id, { bulletType: s.bulletType, armorType: s.armorType }])));
 
@@ -39,8 +46,13 @@
 	let speed = $state(1);
 	let help = $state(false);
 	let book = $state(false);
+	/** Sổ chi tiêu: cấp Sensei, Credit và AP. */
+	let ledger = $state(false);
 	/** Bảng giới thiệu những nhóm có mặt trong ván vừa rút. */
 	let opening = $state(false);
+	/** Sân đấu đang dùng, và bảng để đổi sân. */
+	let arena = $state<ArenaId>('shittim');
+	let yards = $state(false);
 	/** Đang chọn chỗ đặt sân khấu. */
 	let placing = $state(false);
 	let quitting = $state(false);
@@ -48,7 +60,10 @@
 	let toastTimer: ReturnType<typeof setTimeout> | undefined;
 
 	const me = $derived(game?.players[0] ?? null);
-	const field = $derived(me ? onBoard(me) : []);
+	const strikers = $derived(me ? onBoard(me).length : 0);
+	const specials = $derived(me ? onWing(me).length : 0);
+	const wings = $derived(me ? wingsAt(me.level) : 0);
+	const benchFull = $derived(me ? me.pieces.length - strikers - specials >= BENCH : false);
 	const pairing = $derived(game && phase !== 'over' ? myPairing(game) : null);
 	const foe = $derived(game && pairing ? game.players[pairing.away] : null);
 	const traits = $derived(me ? groupsOf(me) : []);
@@ -77,8 +92,8 @@
 	function giftText({ group, gold, rolls, unit, luck }: Gift): string {
 		const got = [
 			unit === undefined ? '' : (units.get(unit)?.student.baseName ?? ''),
-			gold ? t(`${gold} vàng`, `${gold}コイン`) : '',
-			rolls ? t(`${rolls} lượt đổi quân miễn phí`, `無料更新${rolls}回`) : ''
+			gold ? t(`${gold} Credit`, `${gold}クレジット`) : '',
+			rolls ? t(`${rolls} vé tuyển lại`, `再募集チケット${rolls}枚`) : ''
 		].filter(Boolean).join(' + ');
 		if (group === 'Shanhaijing') return t('Đủ nguyên liệu: trận sau mở Đại Tiệc', '食材がそろった：次の戦闘は大宴会');
 		if (group === 'Abydos') return t(`Trả xong một đợt nợ: ${got}`, `返済達成：${got}`);
@@ -86,9 +101,19 @@
 		return `${LUCKS[luck ?? 1]}: ${got}`;
 	}
 	const ranking = $derived(game ? [...game.players].sort((a, b) => (a.place ?? 0) - (b.place ?? 0) || b.hp - a.hp || a.no - b.no) : []);
-	const nameOf = (no: number) => (no === 0 ? t('Bạn', 'あなた') : data.rivals[no - 1].baseName);
+	const nameOf = (no: number) => (no === 0 ? t('Sensei', '先生') : data.rivals[no - 1].baseName);
 	const busy = $derived(phase === 'fight' || phase === 'result');
+	/** Lúc xem kết quả thì ván đã sang vòng kế, nhưng màn hình vẫn nói về vòng vừa đánh. */
+	const shownRound = $derived(!game ? 1 : phase === 'result' && !game.over ? game.round - 1 : game.round);
+	/** Kết quả các vòng trong chặng này; vòng chưa đánh thì để trống. */
+	const pips = $derived.by(() => {
+		const { stage, step } = momentOf(shownRound);
+		const first = shownRound - step;
+		return Array.from({ length: stage === 1 ? WARM_UP : STAGE_ROUNDS }, (_, i) => ({ result: me?.results[first + i], now: first + i + 1 === shownRound }));
+	});
+	const RESULTS = $derived({ win: t('thắng', '勝ち'), loss: t('thua', '負け'), draw: t('hòa', '引き分け') });
 
+	/** Lời Arona nhắc Sensei. */
 	function say(text: string): void {
 		clearTimeout(toastTimer);
 		toast = text;
@@ -102,7 +127,7 @@
 	function readSave(): Game | null {
 		try {
 			const it = JSON.parse(localStorage.getItem(SAVE) ?? 'null') as Game | null;
-			if (it?.version !== 3 || it.over || it.players.length !== 8) return null;
+			if (it?.version !== 5 || it.over || it.players.length !== 8) return null;
 			return it.roster.every((id) => ENTRY.has(id)) && it.open.every((key) => GROUP.has(key)) ? it : null;
 		} catch {
 			return null;
@@ -136,21 +161,23 @@
 		change(game);
 		save();
 	}
+	const poor = () => t('Sensei ơi, không đủ Credit rồi ạ!', '先生、クレジットが足りません！');
+	const crowded = () => t('Phòng trực hết chỗ rồi ạ!', '当番の席がいっぱいです！');
 	function buyAt(slot: number): void {
 		act((g) => {
 			const player = g.players[0];
 			const id = player.shop[slot];
 			if (id === null) return;
 			const risen = buy(g, player, slot);
-			if (!risen) say(player.gold < ENTRY.get(id)!.cost ? t('Không đủ vàng.', 'コインが足りません。') : t('Hàng chờ đã đầy.', '控えがいっぱいです。'));
+			if (!risen) say(player.gold < ENTRY.get(id)!.cost ? poor() : crowded());
 			else if (risen.length) {
 				const up = player.pieces.find((it) => it.uid === risen.at(-1));
-				if (up) say(t(`${units.get(up.id)?.student.baseName} lên ${up.star} sao!`, `${units.get(up.id)?.student.baseName}が星${up.star}になりました！`));
+				if (up) say(t(`Khai mở thần bí! ${units.get(up.id)?.student.baseName} lên ${up.star} sao rồi ạ!`, `神秘解放！${units.get(up.id)?.student.baseName}さんが星${up.star}になりました！`));
 			}
 		});
 	}
-	const rerollShop = () => act((g) => void (reroll(g, g.players[0]) || say(t('Không đủ vàng.', 'コインが足りません。'))));
-	const learn = () => act((g) => void (buyXp(g.players[0]) || say(g.players[0].level >= MAX_LEVEL ? t('Đã đạt cấp cao nhất.', '最大レベルです。') : t('Không đủ vàng.', 'コインが足りません。'))));
+	const rerollShop = () => act((g) => void (reroll(g, g.players[0]) || say(poor())));
+	const learn = () => act((g) => void (buyXp(g, g.players[0]) || say(g.players[0].level >= MAX_LEVEL ? t('Sensei đã ở cấp cao nhất rồi ạ!', '先生レベルはもう最大です！') : poor())));
 	function sellPiece(uid: number): void {
 		act((g) => {
 			const piece = g.players[0].pieces.find((it) => it.uid === uid);
@@ -162,12 +189,38 @@
 	}
 	function putPiece(uid: number, c: number, r: number): void {
 		act((g) => {
-			if (busy && (r !== ON_BENCH || g.players[0].pieces.find((it) => it.uid === uid)?.r !== ON_BENCH)) return;
-			const before = g.players[0].pieces.find((it) => it.uid === uid);
-			const same = before?.c === c && before.r === r;
-			if (!move(g.players[0], uid, c, r) && !same) say(t(`Cấp ${g.players[0].level} chỉ đưa được ${g.players[0].level} quân lên bàn.`, `レベル${g.players[0].level}では${g.players[0].level}人まで配置できます。`));
+			const player = g.players[0];
+			const piece = player.pieces.find((it) => it.uid === uid);
+			if (!piece || (busy && (r !== ON_BENCH || piece.r !== ON_BENCH))) return;
+			const same = piece.c === c && piece.r === r;
+			if (!move(player, uid, c, r) && !same) say(refusal(player, piece, c, r));
 		});
 	}
+	/** Vì sao không đặt được em này vào chỗ vừa chọn. */
+	function refusal(player: Player, piece: Piece, c: number, r: number): string {
+		if (r === ON_BENCH) return crowded();
+		if (!isSpecial(piece.id))
+			return r === ON_WING
+				? t('Chỗ này chỉ dành cho Special thôi ạ.', 'ここはSpecial専用の枠ですよ！')
+				: t(`Sensei cấp ${player.level} chỉ dẫn được ${player.level} Striker thôi ạ.`, `先生レベル${player.level}で出撃できるStrikerは${player.level}人までです！`);
+		if (piece.r === ON_WING && r !== ON_WING) return t('Special đứng ngoài bàn ạ.', 'Specialは盤の外で戦います！');
+		const open = wingsAt(player.level);
+		const seat = r === ON_WING ? c : 0;
+		if (seat >= open) return t(`Sensei lên cấp ${WING_LEVELS[seat]} thì chỗ Special này mới mở ạ.`, `このSpecial枠は先生レベル${WING_LEVELS[seat]}で開きます！`);
+		return t('Hết chỗ Special rồi, Sensei thả lên em muốn thay nhé!', 'Special枠は満員です。交代する生徒の上に置いてください！');
+	}
+	/** Báo một lần khi lên cấp, dù do mua hay do qua vòng. */
+	let levelSeen = 0;
+	$effect(() => {
+		if (!me) levelSeen = 0;
+		else if (phase === 'plan' && me.level > levelSeen) {
+			if (levelSeen) {
+				const seat = wings > wingsAt(levelSeen) ? t(' và 1 chỗ Special', '、Special枠+1') : '';
+				say(t(`Chúc mừng Sensei lên cấp ${me.level}! Thêm ${me.level - levelSeen} chỗ Striker${seat} ạ.`, `先生レベル${me.level}、おめでとうございます！Striker枠+${me.level - levelSeen}${seat}です！`));
+			}
+			levelSeen = me.level;
+		}
+	});
 
 	function fight(): void {
 		if (!game || phase !== 'plan' || !stage) return;
@@ -213,8 +266,14 @@
 	let stage = $state.raw<ChessStage | null>(null);
 	let broken = $state(false);
 
+	function pickArena(id: ArenaId): void {
+		arena = id;
+		localStorage.setItem(SAVE_ARENA, id);
+	}
 	onMount(() => {
 		saved = readSave();
+		const yard = localStorage.getItem(SAVE_ARENA);
+		if (yard && yard in ARENAS) arena = yard as ArenaId;
 		let gone = false;
 		let made: ChessStage | null = null;
 		ChessStage.create(canvas, overlay).then(
@@ -238,7 +297,7 @@
 		const pieces: StagePiece[] = [];
 		if (me) for (const { uid, id, star, c, r } of me.pieces) pieces.push({ uid, id, star, c, r, side: 0 });
 		// Thấy trước đội sắp gặp để còn xếp chỗ đối phó
-		if (foe && foe !== me) for (const { uid, id, star, c, r } of onBoard(foe)) pieces.push({ uid, id, star, c, r, side: 1 });
+		if (foe && foe !== me) for (const { uid, id, star, c, r } of fielded(foe)) pieces.push({ uid, id, star, c, r, side: 1 });
 		stage.setPieces(pieces);
 	}
 	$effect(() => {
@@ -250,6 +309,8 @@
 	$effect(() => {
 		if (phase === 'plan' && game && me) stage?.setLanterns(lanternsOf(game, me), foe && foe !== me ? lanternsOf(game, foe) : []);
 	});
+	$effect(() => stage?.setWings(wings));
+	$effect(() => stage?.setArena(arena));
 	$effect(() => {
 		if (!podium.length) placing = false;
 	});
@@ -265,7 +326,8 @@
 	$effect(() => {
 		if (!busy || !stage) return;
 		const read = () => {
-			const team = (stage?.battle?.fighters ?? []).filter((it: Fighter) => it.side === 0);
+			const battle = stage?.battle;
+			const team = battle ? [...battle.fighters, ...battle.specials].filter((it: Fighter) => it.side === 0) : [];
 			// Phần của quân được gọi ra bằng EX tính cho em đã gọi
 			const sum = (it: Fighter, key: 'dealt' | 'healed') => team.reduce((total, o) => (o.owner === it ? total + o[key] : total), it[key]);
 			meter = team
@@ -303,7 +365,7 @@
 		if (event.button !== 0 || !stage || !game || phase === 'over' || phase === 'intro') return;
 		if (placing) {
 			const cell = stage.cellAt(event.clientX, event.clientY);
-			if (cell && cell.r !== ON_BENCH) act((g) => movePodium(g.players[0], cell.c, cell.r));
+			if (cell && cell.r >= 0) act((g) => movePodium(g.players[0], cell.c, cell.r));
 			placing = false;
 			return;
 		}
@@ -322,7 +384,7 @@
 			return;
 		}
 		pressed = { uid, x: event.clientX, y: event.clientY, id: event.pointerId };
-		canvasBox.setPointerCapture(event.pointerId);
+		canvasBox!.setPointerCapture(event.pointerId);
 	}
 	function dragMove(event: PointerEvent): void {
 		if (!pressed || pressed.id !== event.pointerId || !stage) return;
@@ -356,19 +418,24 @@
 		else if (cell) putPiece(uid, cell.c, cell.r);
 		if (phase === 'plan') syncBoard();
 	}
-	let canvasBox: HTMLElement;
+	let canvasBox = $state.raw<HTMLElement>();
+	const mood = $derived<Mood>(phase === 'fight' ? 'fight' : phase === 'result' && outcome && !outcome.draw ? (outcome.won ? 'won' : 'lost') : 'plan');
 
 	function onKey(event: KeyboardEvent): void {
 		if (event.ctrlKey || event.metaKey || event.altKey || event.repeat || (event.target as HTMLElement).closest('input, textarea')) return;
 		const key = event.key.toLowerCase();
 		// Sổ tay tự lo phím Esc của nó
-		if (book) return;
+		if (book || ledger) return;
+		if (key === 'escape' && yards) {
+			yards = false;
+			return;
+		}
 		if (key === 'escape') {
 			help = quitting = opening = placing = false;
 			selected = peek = null;
 			return;
 		}
-		if (help || quitting || opening || !game || phase === 'over') return;
+		if (help || quitting || opening || yards || !game || phase === 'over') return;
 		if (key === 'd') rerollShop();
 		else if (key === 'f') learn();
 		else if (key === 'e' && chosen?.mine) sellPiece(chosen.piece.uid);
@@ -386,11 +453,12 @@
 
 <svelte:head>
 	<title>{t('Cờ Kivotos', 'キヴォトスチェス')} | Kivotos Archive</title>
-	<meta name="description" content={t('Cờ tự động với học sinh Blue Archive: mua quân, ghép sao, gom Trường - Khoa và đấu với bảy đối thủ.', 'ブルーアーカイブの生徒で遊ぶオートチェス。集めて、重ねて、7人のライバルと戦おう。')} />
+	<meta name="description" content={t('Cờ tự động với học sinh Blue Archive: tuyển học sinh, khai mở thần bí, gom Trường - Khoa và đấu với bảy hội trưởng.', 'ブルーアーカイブの生徒で遊ぶオートチェス。生徒を募集し、神秘を解放して、7人のライバルと戦おう。')} />
 </svelte:head>
 <svelte:window onkeydown={onKey} />
 
 <div class="game" class:playing={game}>
+	<Arena {arena} field={canvasBox} {mood} streak={me?.streak} interest={me ? interest(me.gold) : INTEREST_MAX} />
 	<h1 class="sr-only">{t('Cờ Kivotos', 'キヴォトスチェス')}</h1>
 
 	<aside class="left">
@@ -418,18 +486,24 @@
 	<div class="table">
 		{#if game}
 			<div class="status">
-				<span class="round">{t('Vòng', 'ラウンド')} {outcome && phase === 'result' && !game.over ? game.round - 1 : game.round}</span>
+				<div class="round">
+					<b>{t('Nhiệm vụ', '任務')} {roundName(shownRound)}</b>
+					<ol aria-label={t('Các nhiệm vụ trong khu vực này', 'このエリアの任務')}>
+						{#each pips as { result, now }, i (i)}<li class={result} class:now title={result && RESULTS[result]}><span class="sr-only">{result ? RESULTS[result] : now ? t('đang chơi', '進行中') : t('chưa đánh', '未対戦')}</span></li>{/each}
+					</ol>
+				</div>
 				{#if foe && foe !== me && phase !== 'result'}
 					<span class="versus">
 						<Swords size={17} />
 						<img src={getStudentIconUrl(data.rivals[foe.no - 1].id)} alt="" />
 						<b>{nameOf(foe.no)}</b>
 						<span class="lv">{t('Cấp', 'Lv.')} {foe.level}</span>
-						<span class="hp"><Heart size={15} /> {foe.hp}</span>
+						<span class="ap" title={t('AP: thể lực của đối thủ', 'AP：相手の体力')}><ItemIcon name="ap" size={24} /> {foe.hp}</span>
 					</span>
 				{/if}
 				<span class="tools">
 					<button type="button" onclick={() => (book = true)} aria-label={t('Sổ tay Trường - Khoa', '学園と学科の一覧')} title={t('Sổ tay Trường - Khoa', '学園と学科の一覧')}><BookOpen size={19} /></button>
+					<button type="button" class="yard" onclick={() => (yards = true)} aria-label={t('Chọn sân đấu', 'ステージを選ぶ')} title={t('Chọn sân đấu', 'ステージを選ぶ')}><Palette size={19} /></button>
 					<button type="button" onclick={() => (help = true)} aria-label={t('Cách chơi', '遊び方')}><CircleQuestionMark size={20} /></button>
 					<button type="button" onclick={() => (quitting = true)} aria-label={t('Bỏ ván này', 'ゲームをやめる')}><Flag size={19} /></button>
 				</span>
@@ -441,9 +515,11 @@
 			<canvas class="over" bind:this={overlay} aria-hidden="true"></canvas>
 		</div>
 		{#if game && me && phase === 'plan'}
-			<span class="cap" class:full={field.length >= me.level}>
-				{field.length}/{me.level} {t('quân trên bàn', '人配置')}{me.pieces.length - field.length >= BENCH ? t(', hàng chờ đã đầy', '・控え満員') : ''}
-			</span>
+			<div class="cap">
+				{#if benchFull}<span class="warn">{t('Phòng trực đã đầy', '当番満員')}</span>{/if}
+				<span class:free={strikers < me.level}>Striker {strikers}/{me.level}</span>
+				{#if wings}<span class:free={specials < wings}>Special {specials}/{wings}</span>{/if}
+			</div>
 			{#if podium.length}
 				<button type="button" class="podium" aria-pressed={placing} onclick={() => (placing = !placing)}>
 					<Move size={16} /> {placing ? t('Bấm vào ô để đặt sân khấu', 'ステージを置くマスを選択') : t('Dời sân khấu', 'ステージを移動')}
@@ -459,7 +535,7 @@
 					hearts={chosen.piece.hearts}
 					mine={chosen.mine}
 					chief={chosen.mine && chosen.piece.uid === chief}
-					onCrown={chosen.mine && phase === 'plan' && chief !== null && chosen.piece.r !== ON_BENCH && ENTRY.get(chosen.piece.id)?.school === 'RedWinter' ? () => act((g) => crown(g.players[0], chosen!.piece.uid)) : undefined}
+					onCrown={chosen.mine && phase === 'plan' && chief !== null && chosen.piece.r >= 0 && ENTRY.get(chosen.piece.id)?.school === 'RedWinter' ? () => act((g) => crown(g.players[0], chosen!.piece.uid)) : undefined}
 					sellable={!busy || chosen.piece.r === ON_BENCH}
 					onSell={() => sellPiece(chosen.piece.uid)}
 					onClose={() => (selected = null)}
@@ -475,21 +551,21 @@
 			<button type="button" class="result lg-pane" class:won={outcome.won} onclick={next} in:scale={pop} out:fade={{ duration: 180 }}>
 				<strong>{outcome.won ? t('Thắng!', '勝利！') : outcome.draw ? t('Hòa', '引き分け') : t('Thua', '敗北')}</strong>
 				<span>
-					{#if outcome.lost}{t(`Mất ${outcome.lost} máu trước ${nameOf(outcome.foe)}`, `${nameOf(outcome.foe)}に${outcome.lost}ダメージを受けた`)}
+					{#if outcome.lost}{t(`Sensei mất ${outcome.lost} AP trước đội ${nameOf(outcome.foe)}`, `${nameOf(outcome.foe)}に敗れ、APが${outcome.lost}減少`)}
 					{:else if outcome.won}{t(`Hạ đội của ${nameOf(outcome.foe)}`, `${nameOf(outcome.foe)}の部隊を撃破`)}
-					{:else}{t('Vòng đầu chưa trừ máu', '序盤はHPが減りません')}{/if}
+					{:else}{t('Khu vực 1 là diễn tập, chưa mất AP', 'エリア1は演習。APは減りません')}{/if}
 				</span>
 				{#if !game.over}
 					<span class="income">
-						<b>+{outcome.income.base + outcome.income.interest + outcome.income.streak + outcome.income.win} <Coins size={17} /></b>
-						<small>{t('Cơ bản', '基本')} {outcome.income.base}{outcome.income.interest ? ` · ${t('lãi', '利子')} ${outcome.income.interest}` : ''}{outcome.income.streak ? ` · ${t('chuỗi', '連続')} ${outcome.income.streak}` : ''}{outcome.income.win ? ` · ${t('thắng', '勝利')} ${outcome.income.win}` : ''}</small>
+						<b>+{total(outcome.income)} <ItemIcon name="credit" size={32} /></b>
+						<small>{t('Kinh phí', '活動費')} {outcome.income.base}{outcome.income.interest ? ` · ${t('Cafe', 'カフェ')} ${outcome.income.interest}` : ''}{outcome.income.streak ? ` · ${t('Dấu Arona', 'スタンプ')} ${outcome.income.streak}` : ''}{outcome.income.win ? ` · ${t('Thù lao', '報酬')} ${outcome.income.win}` : ''}</small>
 					</span>
 					{#each outcome.gifts as gift, i (i)}<span class="gift"><GiftIcon size={16} /> {giftText(gift)}</span>{/each}
 				{/if}
 				<span class="go">{game.over ? t('Xem kết quả', '結果を見る') : t('Tiếp tục', '次へ')}</span>
 			</button>
 		{/if}
-		{#if toast}<p class="toast" role="status" transition:fly={{ y: 10, duration: 220 }}>{toast}</p>{/if}
+		{#if toast}<p class="toast" role="status" transition:fly={{ y: 10, duration: 220 }}><b>{t('Arona', 'アロナ')}</b>{toast}</p>{/if}
 	</div>
 
 	<aside class="right">
@@ -497,12 +573,12 @@
 			<ol class="ranks" aria-label={t('Bảng xếp hạng', 'ランキング')}>
 				{#each ranking as player (player.no)}
 					<li class:me={player.no === 0} class:out={player.place !== null} class:foe={foe && player.no === foe.no && player.no !== 0}>
-						{#if player.no === 0}<span class="face you">{t('Bạn', '自分')}</span>{:else}<img class="face" src={getStudentIconUrl(data.rivals[player.no - 1].id)} alt="" />{/if}
+						{#if player.no === 0}<span class="face you">{t('Sensei', '先生')}</span>{:else}<img class="face" src={getStudentIconUrl(data.rivals[player.no - 1].id)} alt="" />{/if}
 						<span class="who">
 							<b>{nameOf(player.no)}</b>
 							<i><u style:width="{(player.hp / START_HP) * 100}%"></u></i>
 						</span>
-						<em>{player.place !== null && player.place > 1 ? `#${player.place}` : player.hp}</em>
+						<em>{#if player.place !== null && player.place > 1}#{player.place}{:else}{#if player.no === 0}<ItemIcon name="ap" size={24} />{/if}{player.hp}{/if}</em>
 					</li>
 				{/each}
 			</ol>
@@ -510,33 +586,39 @@
 	</aside>
 
 	{#if game && me}
-		<section class="shop" aria-label={t('Cửa hàng', 'ショップ')}>
-			<div class="level">
-				<span class="lvl"><b>{t('Cấp', 'Lv.')} {me.level}</b>{#if me.level < MAX_LEVEL}<small>{me.xp}/{XP_NEED[me.level]}</small>{/if}</span>
+		<section class="shop" aria-label={t('Tuyển sinh', '生徒募集')}>
+			<button type="button" class="level" onclick={() => (ledger = true)} title={t('Mở sổ chi tiêu của Yuuka', 'ユウカの家計簿を開く')}>
+				<span class="lvl"><b>{t('Sensei cấp', '先生 Lv.')} {me.level}</b><small>{#if me.level < MAX_LEVEL}{me.xp}/{XP_NEED[me.level]}<span class="unit">&nbsp;EXP</span>{:else}{t('Tối đa', '最大')}{/if}</small></span>
 				<i class="xp"><u style:width="{me.level < MAX_LEVEL ? (me.xp / XP_NEED[me.level]) * 100 : 100}%"></u></i>
-				<span class="odds" aria-label={t('Tỉ lệ ra quân theo giá', 'コスト別の出現率')}>
+				<span class="odds" aria-label={t('Tỉ lệ gặp học sinh theo giá tuyển', '募集費用ごとの出現率')}>
 					{#each ODDS[me.level] as chance, i (i)}<i style:--cost={COST_COLOR[(i + 1) as Cost]}>{chance}%</i>{/each}
 				</span>
-			</div>
+			</button>
 			<div class="gold">
-				<b><Coins size={21} /> {me.gold}</b>
-				<small>{t('lãi', '利子')} +{interest(me.gold)}</small>
+				<button type="button" class="purse" onclick={() => (ledger = true)} title={t('Mở sổ chi tiêu của Yuuka', 'ユウカの家計簿を開く')}>
+					<b><ItemIcon name="credit" size={38} /> {me.gold}</b>
+					<small>
+						<span class="pips" aria-hidden="true">{#each { length: INTEREST_MAX }, i (i)}<i class:on={interest(me.gold) > i}></i>{/each}</span>
+						{t('Cafe', 'カフェ')} +{interest(me.gold)}
+					</small>
+				</button>
 				{#if Math.abs(me.streak) > 1}<small class="streak" class:cold={me.streak < 0}>{me.streak > 0 ? t(`thắng ${me.streak}`, `${me.streak}連勝`) : t(`thua ${-me.streak}`, `${-me.streak}連敗`)}</small>{/if}
-				<button type="button" class="lock" aria-pressed={me.locked} onclick={() => act((g) => (g.players[0].locked = !g.players[0].locked))} title={t('Giữ cửa hàng cho vòng sau', '次のラウンドまで商品をキープ')} aria-label={t('Khóa cửa hàng', 'ショップをロック')}>
+				<button type="button" class="lock" aria-pressed={me.locked} onclick={() => act((g) => (g.players[0].locked = !g.players[0].locked))} title={t('Giữ các em này cho nhiệm vụ sau', '次の任務まで募集リストをキープ')} aria-label={t('Giữ danh sách tuyển', '募集リストをキープ')}>
 					{#if me.locked}<LockKeyhole size={18} />{:else}<LockKeyholeOpen size={18} />{/if}
 				</button>
 			</div>
 			<div class="actions">
-				<button type="button" class="act xpbuy lg-press" disabled={me.gold < XP_COST || me.level >= MAX_LEVEL} onclick={learn}><ArrowUp size={18} /><span>{t('Mua EXP', '経験値')}</span><em>{XP_COST}</em></button>
-				<button type="button" class="act roll lg-press" disabled={me.gold < REROLL_COST && !me.freeRolls} onclick={rerollShop}><RefreshCw size={17} /><span>{t('Đổi quân', '更新')}</span>{#if me.freeRolls}<em class="free" aria-label={t(`Còn ${me.freeRolls} lượt miễn phí`, `無料${me.freeRolls}回`)}>0</em><small>×{me.freeRolls}</small>{:else}<em>{REROLL_COST}</em>{/if}</button>
+				<button type="button" class="act xpbuy lg-press" disabled={me.gold < XP_COST || me.level >= MAX_LEVEL} onclick={learn}><ItemIcon name="report" size={30} /><span>{t('Viết báo cáo', 'レポート')}</span><em>{XP_COST}</em></button>
+				<button type="button" class="act roll lg-press" disabled={me.gold < REROLL_COST && !me.freeRolls} onclick={rerollShop}><RefreshCw size={17} /><span>{t('Tuyển lại', '再募集')}</span>{#if me.freeRolls}<small class="free" title={t(`Còn ${me.freeRolls} vé tuyển lại`, `再募集チケット${me.freeRolls}枚`)}><ItemIcon name="ticket" size={30} /> ×{me.freeRolls}</small>{:else}<em>{REROLL_COST}</em>{/if}</button>
 			</div>
 			<div class="cards" class:locked={me.locked}>
 				{#each me.shop as id, i (i)}
 					{#key id}
-						<div class="slot" in:fly={{ y: 18, delay: i * 35, ...slide }}>
+						<div class="slot" class:wing={i === WING_SLOT} in:fly={{ y: 18, delay: i * 35, ...slide }}>
 							<ShopCard
 								unit={id === null ? null : (units.get(id) ?? null)}
 								{units}
+								wing={i === WING_SLOT}
 								affordable={canBuy(me, id)}
 								owned={id === null ? 0 : me.pieces.filter((it) => it.id === id && it.star === 1).length}
 								completes={id !== null && completes(me, id)}
@@ -549,6 +631,9 @@
 						</div>
 					{/key}
 				{/each}
+				{#if me.shop.length === WING_SLOT}
+					<div class="soon"><b>Special</b><LockKeyhole size={18} /><span>{t(`Mở ở cấp ${WING_LEVELS[0]}`, `Lv.${WING_LEVELS[0]}で開放`)}</span></div>
+				{/if}
 			</div>
 			{#if phase === 'fight'}
 				<div class="run">
@@ -556,21 +641,24 @@
 					<button type="button" class="ghost" onclick={() => stage?.skip()}><SkipForward size={19} /> {t('Bỏ qua', 'スキップ')}</button>
 				</div>
 			{:else}
-				<button type="button" class="ready lg-press" disabled={phase !== 'plan' || !stage || me.pieces.length === 0} onclick={fight}><Play size={22} /><span>{t('Ra trận', '出撃')}</span></button>
+				<button type="button" class="ready lg-press" disabled={phase !== 'plan' || !stage || me.pieces.length === 0} onclick={fight}><Play size={22} /><span>{t('Xuất kích', '出撃')}</span></button>
 			{/if}
 			{#if heldPiece}
 				<div class="sellzone" class:hot={overSell} data-sell transition:fade={{ duration: 140 }}>
-					<Trash2 size={26} />
-					<b>{t('Thả vào đây để bán lấy', 'ここにドロップして売却')} {sellPrice(ENTRY.get(heldPiece.id)!.cost, heldPiece.star)} {t('vàng', 'コイン')}</b>
+					<School size={26} />
+					<b>{t('Thả vào đây để cho em về trường', 'ここで放すと学園に帰ります')}</b>
+					<strong>+{sellPrice(ENTRY.get(heldPiece.id)!.cost, heldPiece.star)} <ItemIcon name="credit" size={36} /></strong>
 				</div>
 			{/if}
 		</section>
 	{/if}
 
-	{#if phase === 'intro' || phase === 'over' || help || quitting || opening}
-		<div class="veil" transition:fade={{ duration: 200 }}>
-			<div class="panel lg-pane" role="dialog" aria-modal="true" in:scale={pop}>
-				{#if quitting}
+	{#if phase === 'intro' || phase === 'over' || help || quitting || opening || yards}
+		<div class="veil" class:clear={yards} transition:fade={{ duration: 200 }}>
+			<div class="panel lg-pane" class:wide={yards} role="dialog" aria-modal="true" in:scale={pop}>
+				{#if yards}
+					<ArenaPicker {arena} onPick={pickArena} onClose={() => (yards = false)} />
+				{:else if quitting}
 					<h2>{t('Bỏ ván này?', 'ゲームをやめますか？')}</h2>
 					<p>{t('Ván đang chơi sẽ mất và không khôi phục được.', '進行中のゲームは失われ、元に戻せません。')}</p>
 					<div class="choice">
@@ -598,21 +686,24 @@
 				{:else if phase === 'over' && me && !help}
 					<Trophy size={46} color={me.place === 1 ? '#ffd45e' : '#ffb3d3'} />
 					<h2>{me.place === 1 ? t('Vô địch!', '優勝！') : t(`Hạng ${me.place}`, `第${me.place}位`)}</h2>
-					<p>{me.place === 1 ? t('Bạn là người cuối cùng còn trụ lại Kivotos.', 'キヴォトスで最後まで勝ち残りました。') : t(`Bạn trụ được tới vòng ${game?.round}.`, `ラウンド${game?.round}まで戦い抜きました。`)}</p>
+					<p>{me.place === 1 ? t('Sensei là người cuối cùng còn trụ lại Kivotos.', '先生はキヴォトスで最後まで勝ち残りました。') : t(`Sensei cạn AP ở nhiệm vụ ${roundName(game?.round ?? 1)}.`, `任務${roundName(game?.round ?? 1)}で先生のAPが尽きました。`)}</p>
 					<div class="team">
-						{#each field as it (it.uid)}<span style:--cost={COST_COLOR[ENTRY.get(it.id)!.cost]}><img src={getStudentIconUrl(it.id)} alt={units.get(it.id)?.student.baseName} /><small>{'★'.repeat(it.star)}</small></span>{/each}
+						{#each fielded(me) as it (it.uid)}<span style:--cost={COST_COLOR[ENTRY.get(it.id)!.cost]}><img src={getStudentIconUrl(it.id)} alt={units.get(it.id)?.student.baseName} /><small>{'★'.repeat(it.star)}</small></span>{/each}
 					</div>
 					<div class="choice"><button type="button" class="main lg-press" onclick={() => begin(null)}>{t('Chơi ván mới', 'もう一度遊ぶ')}</button></div>
 				{:else}
 					<h2>{t('Cờ Kivotos', 'キヴォトスチェス')}</h2>
 					<ol class="how">
-						<li><b>{t('Mua quân', '集める')}</b>{t('Mỗi vòng cửa hàng ra 5 học sinh. Ba em giống nhau ghép thành một em cao sao hơn.', '毎ラウンド5人の生徒がショップに並びます。同じ生徒3人で星が上がります。')}</li>
-						<li><b>{t('Xếp bàn', '並べる')}</b>{t('Kéo quân từ hàng chờ lên nửa bàn của bạn. Khoa Phòng thủ đứng trước, khoa Bắn tỉa đứng sau. Cấp càng cao càng đưa được nhiều quân.', '控えから自陣へドラッグ。防衛科は前、狙撃科は後ろへ。レベルが上がると配置数が増えます。')}</li>
+						<li><b>{t('Tuyển học sinh', '生徒募集')}</b>{t(`Mỗi nhiệm vụ có 5 Striker tới xin tuyển, từ cấp ${WING_LEVELS[0]} thêm một em Special. Tuyển đủ ba em giống nhau thì được khai mở thần bí: gộp thành một em cao hơn một sao.`, `任務ごとにStrikerが5人、レベル${WING_LEVELS[0]}からはSpecialも1人募集に来ます。同じ生徒が3人そろうと神秘解放で星が1つ上がります。`)}</li>
+						<li><b>{t('Lập đội hình', '部隊編成')}</b>{t(`Kéo Striker từ phòng trực lên nửa bàn phía Sensei: khoa Phòng thủ đứng trước, khoa Bắn tỉa đứng sau. Sensei cấp bao nhiêu thì dẫn được bấy nhiêu Striker. Special có hai chỗ riêng ngoài bàn, mở ở cấp ${WING_LEVELS[0]} và ${WING_LEVELS[1]}.`, `Strikerは当番席から自陣へドラッグ。防衛科は前、狙撃科は後ろへ。先生レベルと同じ人数まで出撃できます。Specialには盤の外に専用の枠が2つあり、レベル${WING_LEVELS[0]}と${WING_LEVELS[1]}で開きます。`)}</li>
 						<li><b>{t('Gom Trường - Khoa', '学園と学科をそろえる')}</b>{t('Mỗi em thuộc một trường và một khoa, vài em có hai khoa. Đủ số em cùng nhóm thì hiệu quả của nhóm được kích hoạt. Mỗi ván rút ngẫu nhiên các nhóm và học sinh khác nhau. Loại đạn khắc loại giáp như trong trò chơi.', '生徒は学園と学科を1つずつ（一部は学科2つ）持ち、同じ仲間が一定数そろうと固有の効果が発動します。登場する学園・学科・生徒は毎回変わります。攻撃タイプと防御タイプの相性もゲームと同じです。')}</li>
-						<li><b>{t('Ra trận', '出撃')}</b>{t('Hai đội tự đánh. Mỗi em nạp đủ số Cost của mình thì tung đúng chiêu EX của em đó. Thua thì mất máu, hết máu thì bị loại. Để dành mỗi 10 vàng được thêm 1 vàng lãi.', '戦闘は自動。自分のコスト分のゲージがたまると、その生徒本来のEXスキルを使います。負けるとHPが減り、0になると脱落。10コイン貯めるごとに利子が1つきます。')}</li>
+						<li><b>{t('Xuất kích', '出撃')}</b>{t('Hai đội tự đánh. Mỗi em nạp đủ số Cost của mình thì tung đúng chiêu EX của em đó. Special không trúng đòn nhưng chỉ tung EX; đội nào hết Striker trước thì thua. Thua thì Sensei mất AP, càng về sau mất càng nhiều, cạn AP thì bị loại.', '戦闘は自動。自分のコスト分のゲージがたまると、その生徒本来のEXスキルを使います。Specialは攻撃を受けませんが、使うのはEXスキルだけ。Strikerが先に全滅した側の負けです。負けると先生のAPが減り、終盤ほど大きく減ります。0になると脱落。')}</li>
+						<li><b>{t('Quản lý Credit', 'クレジットの管理')}</b>{t(`Xong mỗi nhiệm vụ, Sensei nhận Credit và 2 EXP. Cứ giữ 10 Credit thì Cafe sinh thêm 1, tối đa ${INTEREST_MAX}. Dùng Credit để tuyển lại, hoặc viết báo cáo để lên cấp, cao nhất là cấp ${MAX_LEVEL}. Yuuka ghi hết các con số trong sổ chi tiêu.`, `任務が終わるとクレジットと2EXPを獲得。10クレジット残すごとにカフェの収益が1つき、最大${INTEREST_MAX}。クレジットは再募集か、先生レベルを上げるレポートに使えます。最大レベルは${MAX_LEVEL}。細かい数字はユウカの家計簿に。`)}</li>
 					</ol>
 					{#if broken}<p class="bad">{t('Trình duyệt này không mở được đồ họa 3D nên chưa chơi được.', 'このブラウザーでは3D表示ができないため遊べません。')}</p>{/if}
 					<div class="books">
+						<button type="button" class="open-book lg-press" onclick={() => (yards = true)}><Palette size={18} /> {t('Đổi sân đấu', 'ステージを変える')}</button>
+						<button type="button" class="open-book lg-press" onclick={() => (ledger = true)}><ItemIcon name="credit" size={30} /> {t('Sổ chi tiêu của Yuuka', 'ユウカの家計簿')}</button>
 						{#if game}<button type="button" class="open-book lg-press" onclick={() => (book = true)}><BookOpen size={18} /> {t('Trường - Khoa của ván này', '今回の学園と学科')}</button>
 						{:else}<a class="open-book lg-press" href="/co/truong-khoa"><BookOpen size={18} /> {t('Xem cả 27 Trường - Khoa', '27の学園・学科を見る')}</a>{/if}
 					</div>
@@ -621,12 +712,12 @@
 							<button type="button" class="main lg-press" onclick={() => (help = false)}>{t('Đã hiểu', 'わかった')}</button>
 						{:else if saved}
 							<button type="button" class="soft lg-press" disabled={broken} onclick={() => begin(null)}>{t('Ván mới', '新しく始める')}</button>
-							<button type="button" class="main lg-press" disabled={broken} onclick={() => begin(saved)}>{t(`Chơi tiếp vòng ${saved.round}`, `ラウンド${saved.round}から再開`)}</button>
+							<button type="button" class="main lg-press" disabled={broken} onclick={() => begin(saved)}>{t(`Chơi tiếp nhiệm vụ ${roundName(saved.round)}`, `任務${roundName(saved.round)}から再開`)}</button>
 						{:else}
 							<button type="button" class="main lg-press" disabled={broken} onclick={() => begin(null)}>{t('Bắt đầu', 'はじめる')}</button>
 						{/if}
 					</div>
-					{#if !saved || help}<p class="keys">{t('Phím tắt: D đổi quân, F mua EXP, E bán quân đang chọn, dấu cách để ra trận.', 'ショートカット：D 更新、F 経験値、E 売却、スペース 出撃')}</p>{/if}
+					{#if !saved || help}<p class="keys">{t('Phím tắt: D tuyển lại, F viết báo cáo, E cho em đang chọn về trường, dấu cách để xuất kích.', 'ショートカット：D 再募集、F レポート、E 学園に帰す、スペース 出撃')}</p>{/if}
 				{/if}
 			</div>
 		</div>
@@ -634,6 +725,11 @@
 	{#if book && game}
 		<div class="veil top" transition:fade={{ duration: 180 }}>
 			<TraitBook {units} open={game.open} roster={game.roster} owned={new Set(me?.pieces.map((it) => it.id))} active={traits} onClose={() => (book = false)} />
+		</div>
+	{/if}
+	{#if ledger}
+		<div class="veil top" transition:fade={{ duration: 180 }}>
+			<EconomyBook now={game && me && phase !== 'over' ? { level: me.level, xp: me.xp, gold: me.gold, streak: me.streak, round: game.round } : undefined} onClose={() => (ledger = false)} />
 		</div>
 	{/if}
 </div>
@@ -676,7 +772,7 @@
 		scrollbar-width: none;
 	}
 
-	/* Thanh vòng đấu */
+	/* Thanh nhiệm vụ */
 	.status {
 		position: relative;
 		z-index: 1;
@@ -687,9 +783,40 @@
 		font-size: 15px;
 	}
 	.round {
+		display: grid;
+		gap: 3px;
+		padding: 5px 14px 7px;
+		border-radius: 16px;
+		background: rgb(20 12 44 / 0.74);
 		font-size: 17px;
-		font-weight: 800;
+		line-height: 1.2;
 		white-space: nowrap;
+	}
+	.round b {
+		font-weight: 800;
+	}
+	/* Mỗi chấm là một nhiệm vụ của khu vực, tô theo kết quả */
+	.round ol {
+		display: flex;
+		gap: 4px;
+	}
+	.round li {
+		width: 9px;
+		height: 9px;
+		border-radius: 50%;
+		background: rgb(255 224 242 / 0.2);
+	}
+	.round .win {
+		background: #ffd45e;
+	}
+	.round .loss {
+		background: #6f9fd8;
+	}
+	.round .draw {
+		background: #d9c9ea;
+	}
+	.round .now {
+		box-shadow: 0 0 0 2px #ffa9cf;
 	}
 	.versus {
 		display: flex;
@@ -698,8 +825,8 @@
 		margin: 0 auto;
 		padding: 3px 14px 3px 12px;
 		border-radius: 99px;
-		background: rgb(255 111 145 / 0.16);
-		box-shadow: inset 0 0 0 1px rgb(255 111 145 / 0.4);
+		background: rgb(62 22 56 / 0.84);
+		box-shadow: inset 0 0 0 1px rgb(255 111 145 / 0.5);
 		white-space: nowrap;
 	}
 	.versus img {
@@ -711,15 +838,15 @@
 	.lv {
 		color: rgb(255 235 246 / 0.82);
 	}
-	.hp {
+	.ap {
 		display: inline-flex;
 		align-items: center;
-		gap: 3px;
-		color: #ffb0c4;
+		color: #b6ffc4;
 		font-weight: 700;
 	}
 	.tools {
 		display: flex;
+		flex: none;
 		gap: 6px;
 		margin-left: auto;
 	}
@@ -732,11 +859,11 @@
 		width: 38px;
 		height: 38px;
 		border-radius: 50%;
-		background: rgb(255 224 242 / 0.1);
+		background: rgb(20 12 44 / 0.74);
 		cursor: pointer;
 	}
 	.tools button:hover {
-		background: rgb(255 224 242 / 0.2);
+		background: rgb(92 60 124 / 0.9);
 	}
 
 	.field {
@@ -764,18 +891,25 @@
 		position: absolute;
 		right: 6px;
 		bottom: 8px;
+		display: grid;
+		justify-items: end;
+		gap: 5px;
+		pointer-events: none;
+	}
+	.cap span {
 		padding: 4px 12px;
 		border-radius: 99px;
 		background: rgb(30 14 52 / 0.72);
-		box-shadow: inset 0 0 0 1px #ffd45e;
-		color: #ffe6a3;
-		font-size: 14px;
-		font-weight: 700;
-		pointer-events: none;
-	}
-	.cap.full {
 		box-shadow: inset 0 0 0 1px rgb(255 224 242 / 0.2);
 		color: rgb(255 235 246 / 0.86);
+		font-size: 14px;
+		font-weight: 700;
+	}
+	/* Còn chỗ trống thì viền vàng nhắc xếp thêm người */
+	.cap .free,
+	.cap .warn {
+		box-shadow: inset 0 0 0 1px #ffd45e;
+		color: #ffe6a3;
 	}
 	.podium {
 		position: absolute;
@@ -820,10 +954,10 @@
 		gap: 9px;
 		padding: 5px 12px 5px 6px;
 		border-radius: 14px;
-		background: rgb(30 14 52 / 0.55);
+		background: rgb(20 12 44 / 0.78);
 	}
 	.ranks .me {
-		background: linear-gradient(90deg, rgb(116 230 174 / 0.24), rgb(30 14 52 / 0.6));
+		background: linear-gradient(90deg, rgb(38 84 82 / 0.9), rgb(20 12 44 / 0.8));
 	}
 	.ranks .foe {
 		box-shadow: inset 0 0 0 1.5px rgb(255 111 145 / 0.7);
@@ -841,10 +975,17 @@
 		object-fit: cover;
 	}
 	.you {
+		width: auto;
+		padding: 0 9px;
+		border-radius: 99px;
 		background: #74e6ae;
 		color: #0d2b1c;
 		font-size: 14px;
 		font-weight: 800;
+	}
+	/* Thẻ đã ghi Sensei rồi, cạnh nó chỉ cần thanh AP */
+	.you + .who b {
+		display: none;
 	}
 	.who {
 		flex: 1;
@@ -877,6 +1018,9 @@
 		background: #74e6ae;
 	}
 	.ranks em {
+		display: inline-flex;
+		align-items: center;
+		justify-content: flex-end;
 		min-width: 26px;
 		font-size: 15px;
 		font-style: normal;
@@ -885,6 +1029,11 @@
 	}
 
 	/* Bảng sát thương */
+	.meter {
+		padding: 8px 10px 10px;
+		border-radius: 16px;
+		background: rgb(20 12 44 / 0.8);
+	}
 	.meter h2 {
 		margin-bottom: 6px;
 		font-size: 15px;
@@ -938,7 +1087,7 @@
 		background: #7dffb4;
 	}
 
-	/* Cửa hàng */
+	/* Khu tuyển sinh */
 	.shop {
 		grid-area: shop;
 		position: relative;
@@ -952,16 +1101,25 @@
 		padding: 12px 14px;
 		border-radius: 26px;
 		/* Kính giả: bàn cờ ngay phía trên vẽ lại liên tục, làm mờ nền thật ở đây tốn gần nửa số khung hình */
-		background: linear-gradient(180deg, rgb(92 60 124 / 0.62), rgb(34 16 58 / 0.8));
+		background: linear-gradient(180deg, rgb(74 52 116 / 0.8), rgb(28 16 54 / 0.9));
 		box-shadow: inset 0 0 0 1px rgb(255 224 242 / 0.2), var(--lg-inner-glow), var(--lg-shadow-float);
 	}
 	.level {
 		grid-area: level;
+		text-align: left;
+	}
+	:is(.level, .purse) {
+		border-radius: 10px;
+		cursor: pointer;
+	}
+	:is(.level, .purse):hover {
+		filter: brightness(1.15);
 	}
 	.lvl {
 		display: flex;
 		align-items: baseline;
 		justify-content: space-between;
+		white-space: nowrap;
 	}
 	.lvl b {
 		font-size: 18px;
@@ -992,18 +1150,20 @@
 	.actions {
 		grid-area: actions;
 		display: grid;
+		grid-auto-rows: minmax(0, 1fr);
 		gap: 7px;
 	}
 	.act {
 		display: flex;
 		align-items: center;
 		gap: 8px;
-		padding: 0 8px 0 14px;
+		padding: 0 8px 0 12px;
 		border-radius: 14px;
 		background: rgb(92 184 255 / 0.2);
 		box-shadow: inset 0 0 0 1px rgb(92 184 255 / 0.45);
 		font-size: 15px;
 		font-weight: 700;
+		white-space: nowrap;
 		cursor: pointer;
 	}
 	.roll {
@@ -1023,8 +1183,11 @@
 		font-weight: 800;
 	}
 	.act .free {
-		background: #7dffb4;
-		color: #0d2b1c;
+		display: inline-flex;
+		align-items: center;
+		gap: 3px;
+		margin-left: auto;
+		color: #bff4ff;
 	}
 	.act small {
 		font-size: 14px;
@@ -1036,7 +1199,7 @@
 	.cards {
 		grid-area: cards;
 		display: grid;
-		grid-template-columns: repeat(5, minmax(0, 1fr));
+		grid-template-columns: repeat(6, minmax(0, 1fr));
 		gap: 9px;
 		border-radius: 18px;
 	}
@@ -1048,6 +1211,34 @@
 		position: relative;
 		min-width: 0;
 		min-height: 0;
+	}
+	/* Ô thứ sáu chỉ có Special: viền xanh như trong trò chơi */
+	.soon {
+		display: grid;
+		grid-template-rows: auto 1fr 1fr;
+		justify-items: center;
+		align-items: end;
+		gap: 4px;
+		min-width: 0;
+		overflow: hidden;
+		border-radius: 16px;
+		background: rgb(47 155 232 / 0.1);
+		box-shadow: inset 0 0 0 1.5px rgb(92 184 255 / 0.4);
+		color: #bfe2ff;
+		font-size: 14px;
+		line-height: 1.25;
+		text-align: center;
+	}
+	.soon b {
+		width: 100%;
+		background: rgb(47 155 232 / 0.45);
+		color: #fff;
+		font-size: 13px;
+		line-height: 20px;
+	}
+	.soon span {
+		align-self: start;
+		padding-inline: 3px;
 	}
 	.peek {
 		position: absolute;
@@ -1077,6 +1268,24 @@
 		align-items: center;
 		align-content: center;
 		gap: 0 8px;
+	}
+	.purse {
+		display: grid;
+		justify-items: start;
+	}
+	.pips {
+		display: inline-flex;
+		gap: 3px;
+		margin-right: 3px;
+	}
+	.pips i {
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: rgb(255 224 242 / 0.22);
+	}
+	.pips .on {
+		background: #ffd45e;
 	}
 	.gold b {
 		display: inline-flex;
@@ -1161,12 +1370,19 @@
 		color: #ffe6a3;
 		font-size: 18px;
 	}
+	.sellzone strong {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		font-size: 22px;
+		font-weight: 900;
+	}
 	.sellzone.hot {
 		background: rgb(120 68 20 / 0.94);
 		box-shadow: inset 0 0 0 3px #ffd45e;
 	}
 
-	/* Kết quả một vòng */
+	/* Kết quả một nhiệm vụ */
 	.result {
 		position: absolute;
 		top: 46%;
@@ -1176,7 +1392,9 @@
 		display: grid;
 		justify-items: center;
 		gap: 4px;
+		width: max-content;
 		min-width: 290px;
+		max-width: calc(100% - 12px);
 		padding: 20px 30px 16px;
 		border-radius: 28px;
 		font-size: 16px;
@@ -1228,15 +1446,28 @@
 		bottom: 22%;
 		left: 50%;
 		z-index: 7;
-		padding: 9px 20px;
-		border-radius: 99px;
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		width: max-content;
+		max-width: calc(100% - 12px);
+		padding: 8px 20px 8px 8px;
+		border-radius: 24px;
 		background: rgb(30 14 52 / 0.92);
 		box-shadow: inset 0 0 0 1px rgb(255 224 242 / 0.25);
 		font-size: 15px;
 		font-weight: 700;
-		white-space: nowrap;
+		line-height: 1.4;
 		translate: -50% 0;
 		pointer-events: none;
+	}
+	.toast b {
+		flex: none;
+		padding: 1px 11px;
+		border-radius: 99px;
+		background: #7fdcff;
+		color: #06283a;
+		font-weight: 800;
 	}
 
 	/* Màn mở đầu, kết thúc, cách chơi */
@@ -1271,6 +1502,14 @@
 		padding: 28px 30px 24px;
 		border-radius: 34px;
 		text-align: center;
+	}
+	/* Đang chọn sân thì để lộ sân phía sau */
+	.playing .veil.clear {
+		background: rgb(14 5 28 / 0.25);
+	}
+	.panel:has(.how),
+	.panel.wide {
+		width: min(100%, 740px);
 	}
 	.panel h2 {
 		font-size: 34px;
@@ -1422,6 +1661,24 @@
 			padding: 10px 12px;
 		}
 	}
+	@media (min-width: 1100px) and (max-width: 1279px) {
+		.shop {
+			grid-template-columns: 180px minmax(0, 1fr) 176px;
+		}
+		.act {
+			gap: 5px;
+			padding: 0 6px 0 9px;
+		}
+		.unit {
+			display: none;
+		}
+		.cards {
+			gap: 7px;
+		}
+		.cap {
+			display: flex;
+		}
+	}
 	/* Màn hẹp: xếp dọc, bảng hạng và Trường - Khoa thành hai hàng cuộn ngang */
 	@media (max-width: 1099px) {
 		.game {
@@ -1441,7 +1698,7 @@
 			padding: 3px 9px 3px 3px;
 			border-radius: 99px;
 		}
-		/* Máu của mình luôn thấy, dù hàng này phải cuộn */
+		/* AP của mình luôn thấy, dù hàng này phải cuộn */
 		.ranks .me {
 			position: sticky;
 			left: 0;
@@ -1524,12 +1781,24 @@
 			gap: 6px;
 		}
 		.round {
+			padding: 3px 9px 5px;
+			border-radius: 12px;
 			font-size: 15px;
 		}
+		.round ol {
+			gap: 3px;
+		}
+		.round li {
+			width: 8px;
+			height: 8px;
+		}
 		.versus {
-			gap: 5px;
-			padding: 2px 10px 2px 8px;
+			gap: 4px;
+			padding: 2px 8px 2px 4px;
 			font-size: 14px;
+		}
+		.versus > :global(svg) {
+			display: none;
 		}
 		.versus img {
 			width: 26px;
@@ -1542,17 +1811,38 @@
 			width: 34px;
 			height: 34px;
 		}
+		/* Đã có trong bảng Cách chơi */
+		.tools .yard {
+			display: none;
+		}
 		.shop {
 			grid-template-rows: auto 92px 44px;
 		}
 		.cards {
-			gap: 5px;
+			gap: 4px;
 		}
-		/* Góc phải là giá tiền, góc trên trái là số bản đã có: nút xem chiêu đứng bên trái, ngang hàng với giá */
+		/* Hai Special của đối thủ đứng giữa mép trên, nút và số quân nép sang hai góc */
+		.podium {
+			gap: 5px;
+			padding-inline: 10px;
+		}
+		/* Nép vào góc trên phải để chừa giữa thẻ cho việc bấm tuyển */
 		.peek {
-			top: 35px;
-			right: auto;
-			left: 3px;
+			top: 2px;
+			right: 2px;
+			width: 26px;
+			height: 26px;
+		}
+		.wing .peek {
+			top: 19px;
+		}
+		.soon {
+			border-radius: 12px;
+			font-size: 13px;
+		}
+		.soon b {
+			line-height: 17px;
+			letter-spacing: -0.03em;
 		}
 		.odds,
 		.gold .streak {
@@ -1583,7 +1873,16 @@
 			font-size: 18px;
 		}
 		.sellzone {
+			flex-wrap: wrap;
+			align-content: center;
+			padding: 12px;
 			font-size: 16px;
+		}
+		.lvl b {
+			font-size: 17px;
+		}
+		.unit {
+			display: none;
 		}
 		.panel {
 			padding: 22px 18px 18px;
@@ -1591,6 +1890,15 @@
 		}
 		.panel h2 {
 			font-size: 28px;
+		}
+	}
+	/* Điện thoại nhỏ: đối thủ chỉ còn ảnh và AP */
+	@media (max-width: 379px) {
+		.versus b {
+			display: none;
+		}
+		.tools {
+			gap: 4px;
 		}
 	}
 </style>

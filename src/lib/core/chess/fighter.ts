@@ -1,4 +1,4 @@
-import type { Ailment, Mode, Op, Stat, Stats } from './ex';
+import type { Ailment, Mode, Op, Ride, Stat, Stats } from './ex';
 import { rangeStep } from './ex';
 import type { Spot } from './grid';
 import type { Entry, Star, UnitFacts } from './rules';
@@ -9,6 +9,9 @@ export interface Cover {
 	readonly spot: Spot;
 	readonly max: number;
 	left: number;
+	/** Ai dựng, và mô hình riêng của vật này nếu có. */
+	readonly by: Fighter;
+	readonly look: number | null;
 }
 export interface Shield {
 	left: number;
@@ -18,7 +21,7 @@ export interface Shield {
 export const TRAITS = [
 	'ex', 'blaze', 'backup', 'hymn', 'firework', 'decoy', 'slow', 'freeze', 'bond', 'zeal', 'stand', 'regen', 'crit', 'ink', 'finale', 'hunt', 'reload',
 	'leech', 'void', 'hollow', 'husk', 'raise', 'guard', 'charge',
-	'wall', 'rush', 'close', 'chase', 'pace', 'spray', 'splash', 'breach', 'reach', 'finish', 'follow', 'supply', 'scan', 'battle', 'full', 'encore', 'serve'
+	'wall', 'rush', 'close', 'chase', 'pace', 'spray', 'splash', 'breach', 'reach', 'finish', 'follow', 'supply', 'scan', 'battle', 'full', 'encore', 'serve', 'edge'
 ] as const;
 export type Trait = Record<(typeof TRAITS)[number], number>;
 
@@ -68,6 +71,14 @@ export interface ModeNow {
 	fired: number;
 	/** Phát nào cũng chí mạng. */
 	readonly sure: boolean;
+}
+
+/** Xe hoặc vật triệu hồi của một Special: lần kế tiếp của từng việc làm theo nhịp. */
+export interface Kit {
+	readonly op: Ride;
+	gun: number;
+	pulse: number;
+	boost: number;
 }
 
 export interface Fighter {
@@ -190,6 +201,15 @@ export interface Fighter {
 	/** Vật triệu hồi bằng EX: ai gọi, và có đứng yên không. */
 	owner: Fighter | null;
 	fixed: boolean;
+	kit: Kit | null;
+	/** Chỗ đứng ngoài bàn của một Special; Striker thì để trống. */
+	readonly wing: Spot | null;
+	/** Được Special cho vay Cost, nhân bản EX, hoặc cho thêm chỉ số mỗi lần tung EX. */
+	loan: { left: number; readonly until: number } | null;
+	copies: number;
+	perk: { left: number; readonly stats: Stats; readonly s: number } | null;
+	/** Hai người bạn mà Ibuki (Đồ bơi) chọn đầu trận. */
+	fans: readonly Fighter[];
 	/** Tổng kết sau trận. */
 	dealt: number;
 	taken: number;
@@ -220,6 +240,10 @@ export function addBoons(to: Fighter, stats: Stats, seconds: number, from: Fight
 	const fresh = (Object.entries(stats) as [Stat, number][]).map(([stat, value]) => ({ stat, value, until, by: from.uid, bad: from.side !== to.side }));
 	to.boons = [...to.boons.filter((it) => it.until > now && !fresh.some((o) => o.stat === it.stat && o.by === it.by && o.value < 0 === it.value < 0)), ...fresh];
 }
+/** Đang mang mấy hiệu ứng xấu. */
+export const illsOf = (it: Fighter, now: number): number =>
+	new Set(it.boons.filter((boon) => boon.bad && boon.until > now).map((boon) => boon.stat)).size + it.drips.filter((drip) => drip.until > now).length + it.brands.filter((brand) => brand.until > now).length +
+	[it.stunUntil, it.confusedUntil, it.slowUntil, it.wetUntil, it.scannedUntil, it.inkUntil, it.blaze?.until ?? 0].filter((until) => until > now).length;
 /** Xóa mọi hiệu ứng xấu đang có trên người. */
 export function cleanse(it: Fighter): void {
 	it.boons = it.boons.filter((boon) => !boon.bad);

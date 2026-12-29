@@ -307,7 +307,9 @@ export async function loadBlueArchiveChibi(
 		if (currentAction && currentAction !== nextAction) {
 			nextAction.reset();
 			nextAction.play();
-			currentAction.crossFadeTo(nextAction, fade, false);
+			// Vài mô hình giấu đạo cụ ở rất xa, hòa hai động tác thì hình bị kéo giãn ngang màn
+			if (gltf.scene.userData.cat_thang) currentAction.stop();
+			else currentAction.crossFadeTo(nextAction, fade, false);
 		} else if (!currentAction) {
 			nextAction.reset();
 			nextAction.play();

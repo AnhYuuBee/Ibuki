@@ -6,9 +6,18 @@ export interface Spot {
 	readonly r: number;
 }
 const FIELD_ROWS = ROWS * 2;
+/** Mọi ô của bàn chung. */
+export const FIELD: readonly Spot[] = Array.from({ length: FIELD_ROWS * COLS }, (_, i) => ({ c: i % COLS, r: Math.floor(i / COLS) }));
+export const inField = ({ r }: Spot) => r >= 0 && r < FIELD_ROWS;
 
 /** Ô của một quân trên bàn chung 7×8; bên 1 là hình quay ngược của bên 0. */
 export const fieldSpot = ({ c, r }: Spot, side: 0 | 1): Spot => (side === 0 ? { c, r: ROWS + r } : { c: COLS - 1 - c, r: ROWS - 1 - r });
+
+/** Chỗ đứng của một Special: phía sau hàng cuối, ngoài bàn cờ. */
+export const wingSpot = (seat: number, side: 0 | 1): Spot => {
+	const c = seat ? COLS - 2 : 1;
+	return side === 0 ? { c, r: FIELD_ROWS } : { c: COLS - 1 - c, r: -1 };
+};
 
 export function distance(a: Spot, b: Spot): number {
 	const ax = a.c - (a.r - (a.r & 1)) / 2;

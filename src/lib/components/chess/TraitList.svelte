@@ -1,6 +1,6 @@
 <!-- Các trường và khoa đang có trên bàn và mốc kế tiếp. Màn hẹp thu lại thành một hàng cuộn ngang. -->
 <script lang="ts">
-	import { TOP_STEP, type GroupCount } from '#lib/core/chess/rules';
+	import type { GroupCount } from '#lib/core/chess/rules';
 	import { t, tx } from '#lib/i18n';
 	import TraitIcon from './TraitIcon.svelte';
 	import { groupTitle, type Units } from './unit-info';
@@ -26,7 +26,7 @@
 				<b class="count">{count}</b>
 				<span class="info">
 					<b>{groupTitle(rule, units)}</b>
-					<small>{#each rule.steps as step, i (step)}<i class:now={tier === i + 1} class:shut={step > TOP_STEP.get(rule.key)!}>{step}</i>{/each}</small>
+					<small>{#each rule.steps as step, i (step)}<i class:now={tier === i + 1}>{step}</i>{/each}</small>
 					{#if note}<em>{note}</em>{/if}
 				</span>
 			</button>
@@ -43,7 +43,7 @@
 			{/if}
 		</li>
 	{:else}
-		<li class="none">{t('Đưa quân lên bàn để kích hoạt Trường - Khoa.', '生徒を配置すると学園・学科の効果が発動します。')}</li>
+		<li class="none">{t('Đưa học sinh lên bàn để kích hoạt Trường - Khoa.', '生徒を配置すると学園・学科の効果が発動します。')}</li>
 	{/each}
 </ul>
 
@@ -55,11 +55,11 @@
 	}
 	li {
 		border-radius: 14px;
-		background: rgb(30 14 52 / 0.55);
+		background: rgb(20 12 44 / 0.8);
 		color: rgb(255 235 246 / 0.72);
 	}
 	li.on {
-		background: linear-gradient(90deg, color-mix(in srgb, var(--tier) 26%, rgb(30 14 52 / 0.75)), rgb(30 14 52 / 0.6));
+		background: linear-gradient(90deg, color-mix(in srgb, var(--tier) 26%, rgb(20 12 44 / 0.86)), rgb(20 12 44 / 0.8));
 		color: #fff3f9;
 	}
 	.none {
@@ -99,9 +99,6 @@
 	small i {
 		opacity: 0.6;
 		font-style: normal;
-	}
-	small i.shut {
-		opacity: 0.3;
 	}
 	small i.now {
 		color: var(--tier);

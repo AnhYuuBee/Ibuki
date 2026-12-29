@@ -39,11 +39,11 @@ const OUTFITS = {
 
 const ANNIVERSARY = 3;
 const UNIQUE = 1;
-/** Gương mặt chủ lực của trường, quy tắc chung xếp hơi thấp nên nâng lên 4 vàng. */
+/** Gương mặt chủ lực của trường, quy tắc chung xếp hơi thấp nên nâng lên 4 Credit. */
 const LEADS = new Set([10005, 10008, 10013, 10048, 10017, 10000, 10119, 10011]);
 const LEAD_NOTE = 'Chủ lực của trường';
 /**
- * Giá chỉnh lại (27/12/2026) để trường nào cũng có em rẻ mở đầu và em 4–5 vàng làm chủ lực,
+ * Giá chỉnh lại (27/12/2026) để trường nào cũng có em rẻ mở đầu và em giá 4–5 Credit làm chủ lực,
  * vì quy tắc chung chỉ nhìn từng em nên có trường toàn em đắt, có trường toàn em rẻ.
  */
 const TUNED = new Map([
@@ -169,9 +169,9 @@ Dữ liệu gốc lấy từ SchaleDB. Bluearchive.wiki chặn đọc tự độ
 
 - Một **Trường**.
 - Một **Khoa**: bản thường thuộc khoa chiến đấu, bản trang phục thuộc khoa trang phục. Ví dụ Seia là Trinity · Hậu cần, còn Seia (Đồ bơi) là Trinity · Đồ bơi.
-- Riêng **${DUAL.size} em** có thêm một khoa chiến đấu nữa, vì kỹ năng thật của các em ấy có hai vai rõ ràng. Mọi em 5 vàng đều có hai khoa.
+- Riêng **${DUAL.size} em** có thêm một khoa chiến đấu nữa, vì kỹ năng thật của các em ấy có hai vai rõ ràng. Mọi em giá 5 Credit đều có hai khoa.
 - Máu, tầm bắn và chỗ đứng theo **cách đánh** (mục \`job\` trong file JSON), kể cả khi bản trang phục không thuộc khoa chiến đấu đó.
-- Một **giá** từ 1 đến 5 vàng.
+- Một **giá** từ 1 đến 5 Credit.
 
 ## Quy tắc giá
 
@@ -183,11 +183,11 @@ Dữ liệu gốc lấy từ SchaleDB. Bluearchive.wiki chặn đọc tự độ
 | 2 | 3★ có chiêu EX tối đa 3 Cost | ${count((it) => it.cost === 2 && isStriker(it))} | ${count((it) => it.cost === 2 && !isStriker(it))} |
 | 1 | 1★ và 2★ | ${count((it) => it.cost === 1 && isStriker(it))} | ${count((it) => it.cost === 1 && !isStriker(it))} |
 
-Chủ lực được nâng lên 4 vàng: ${[...LEADS].filter((id) => !TUNED.has(id)).map((id) => latin(byId.get(id))).join(', ')}.
+Chủ lực được nâng lên 4 Credit: ${[...LEADS].filter((id) => !TUNED.has(id)).map((id) => latin(byId.get(id))).join(', ')}.
 
-Riêng ${TUNED.size} em sau được chỉnh khác quy tắc, để trường nào cũng có em rẻ mở đầu và em 4–5 vàng làm chủ lực:
+Riêng ${TUNED.size} em sau được chỉnh khác quy tắc, để trường nào cũng có em rẻ mở đầu và em giá 4–5 Credit làm chủ lực:
 
-${COSTS.toReversed().map((cost) => `- **${cost} vàng:** ${[...TUNED].filter(([, it]) => it === cost).map(([id]) => fullName(byId.get(id))).join(', ')}.`).join('\n')}
+${COSTS.toReversed().map((cost) => `- **${cost} Credit:** ${[...TUNED].filter(([, it]) => it === cost).map(([id]) => fullName(byId.get(id))).join(', ')}.`).join('\n')}
 
 Shiroko*Terror được tính là người khác với Shiroko. Shunling là dạng nhỏ của Shun nên tính chung một người.
 

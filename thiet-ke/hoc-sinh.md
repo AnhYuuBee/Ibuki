@@ -8,9 +8,9 @@ Dữ liệu gốc lấy từ SchaleDB. Bluearchive.wiki chặn đọc tự độ
 
 - Một **Trường**.
 - Một **Khoa**: bản thường thuộc khoa chiến đấu, bản trang phục thuộc khoa trang phục. Ví dụ Seia là Trinity · Hậu cần, còn Seia (Đồ bơi) là Trinity · Đồ bơi.
-- Riêng **50 em** có thêm một khoa chiến đấu nữa, vì kỹ năng thật của các em ấy có hai vai rõ ràng. Mọi em 5 vàng đều có hai khoa.
+- Riêng **50 em** có thêm một khoa chiến đấu nữa, vì kỹ năng thật của các em ấy có hai vai rõ ràng. Mọi em giá 5 Credit đều có hai khoa.
 - Máu, tầm bắn và chỗ đứng theo **cách đánh** (mục `job` trong file JSON), kể cả khi bản trang phục không thuộc khoa chiến đấu đó.
-- Một **giá** từ 1 đến 5 vàng.
+- Một **giá** từ 1 đến 5 Credit.
 
 ## Quy tắc giá
 
@@ -22,15 +22,15 @@ Dữ liệu gốc lấy từ SchaleDB. Bluearchive.wiki chặn đọc tự độ
 | 2 | 3★ có chiêu EX tối đa 3 Cost | 37 | 22 |
 | 1 | 1★ và 2★ | 44 | 27 |
 
-Chủ lực được nâng lên 4 vàng: Hoshino, Neru, Tsurugi, Saori, Aru, Nagusa, Shun.
+Chủ lực được nâng lên 4 Credit: Hoshino, Neru, Tsurugi, Saori, Aru, Nagusa, Shun.
 
-Riêng 20 em sau được chỉnh khác quy tắc, để trường nào cũng có em rẻ mở đầu và em 4–5 vàng làm chủ lực:
+Riêng 20 em sau được chỉnh khác quy tắc, để trường nào cũng có em rẻ mở đầu và em giá 4–5 Credit làm chủ lực:
 
-- **5 vàng:** Cherino, Shunling (Đồ bơi), Niko, Kanoe, Misaka Mikoto.
-- **4 vàng:** Eri, Konoka.
-- **3 vàng:** Kanna (Đồ bơi), Nozomi.
-- **2 vàng:** Atsuko, Eimi (Lâm chiến), Natsu (Ban nhạc).
-- **1 vàng:** Misaki, Kokona, Mina, Miyo, Fuyu, Haruka (Váy dạ hội), Chinatsu (Suối nước nóng), Juri (Làm thêm).
+- **5 Credit:** Cherino, Shunling (Đồ bơi), Niko, Kanoe, Misaka Mikoto.
+- **4 Credit:** Eri, Konoka.
+- **3 Credit:** Kanna (Đồ bơi), Nozomi.
+- **2 Credit:** Atsuko, Eimi (Lâm chiến), Natsu (Ban nhạc).
+- **1 Credit:** Misaki, Kokona, Mina, Miyo, Fuyu, Haruka (Váy dạ hội), Chinatsu (Suối nước nóng), Juri (Làm thêm).
 
 Shiroko*Terror được tính là người khác với Shiroko. Shunling là dạng nhỏ của Shun nên tính chung một người.
 

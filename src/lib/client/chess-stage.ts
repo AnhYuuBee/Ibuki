@@ -2,10 +2,13 @@ import type * as ThreeNS from 'three';
 import { BULLET_META } from '#lib/core/combat-meta';
 import { getStudentIconUrl } from '#lib/core/assets';
 import { fieldSpot, FULL_COST, isGhost, place, shieldOf, TICK, type Battle, type BattleEvent, type Cover, type Fighter, type Note, type Spot, type Zone } from '#lib/core/chess/battle';
-import { COST_MANA, looksOf, LOOK, PANCHAN_BY, SERIES_GAP } from '#lib/core/chess/ex';
+import { aboard, COST_MANA, looksOf, LOOK, PANCHAN_BY, SERIES_GAP } from '#lib/core/chess/ex';
 import type { Bomb } from '#lib/core/chess/fighter';
-import { BENCH, COLS, COST_COLOR, ENTRY, ROWS, type Star } from '#lib/core/chess/rules';
+import { ON_BENCH, ON_WING } from '#lib/core/chess/game';
+import { inField, wingSpot } from '#lib/core/chess/grid';
+import { BENCH, COLS, COST_COLOR, ENTRY, isSpecial, ROWS, WING_LEVELS, type Star } from '#lib/core/chess/rules';
 import { t } from '#lib/i18n';
+import { ARENAS, BACK_Z, LAYOUT, POSE, viewFor, type ArenaId } from './arena';
 import type { ThreeModule } from './chibi-library';
 import { ChessModels, type ClipName, type Puppet } from './chess-models';
 
@@ -15,7 +18,7 @@ export interface StagePiece {
 	readonly star: Star;
 	readonly side: 0 | 1;
 	readonly c: number;
-	/** −1 là hàng chờ. */
+	/** −1 là hàng chờ, −2 là chỗ Special ngoài bàn. */
 	readonly r: number;
 }
 export type Cell = Spot;
@@ -96,16 +99,16 @@ interface Patch {
 	left: number;
 }
 
-const BENCH_Z = ((ROWS * 2 - 1) / 2) * 0.866 + 1.32;
+/** Hai vị khách ra giữa sân thì diễn động tác EX suốt lúc ở lại: Miku hát, Izumi (Năm mới) bán bánh. */
+const PERFORMERS: ReadonlySet<number> = new Set([20007, 20043]);
 const STAR_SCALE: Readonly<Record<Star, number>> = { 1: 1, 2: 1.09, 3: 1.22 };
 const STAR_COLOR: Readonly<Record<Star, string>> = { 1: '#e8d9e6', 2: '#8fd3ff', 3: '#ffd45e' };
 const SIDE_COLOR = ['#74e6ae', '#ff6f91'] as const;
-const FOV = 26;
 const GHOST_COLOR = '#a48bff';
 /** Thời gian vật triệu hồi diễn động tác vào sân, và thời gian biến đi. */
 const RISE_TIME = 0.9;
 const LEAVE_TIME = 0.8;
-const ZONE_COLOR: Readonly<Record<Exclude<Zone['kind'], 'storm'>, string>> = { smoke: '#dfe5f2', fire: '#ff7a3d', aura: '#7dffb4', device: '#ff5c8a' };
+const ZONE_COLOR: Readonly<Record<Exclude<Zone['kind'], 'storm'>, string>> = { smoke: '#dfe5f2', fire: '#ff7a3d', aura: '#7dffb4', device: '#ff5c8a', heal: '#8dffca', gas: '#a6e85c', ice: '#a5e8ff', mine: '#ff6f7f' };
 const BOMB_COLOR: Readonly<Record<Bomb['kind'], string>> = { vali: '#7fe8d4', store: '#ff8fae' };
 /** EX của Nexon dài 1,3–9,5 giây; tua nhanh hơn mức này thì không còn nhìn ra động tác. */
 const EX_FASTEST = 2.4;
@@ -117,6 +120,7 @@ const NOTES: Readonly<Record<Note, () => readonly [string, string]>> = {
 	battle: () => [t('Khai hỏa!', '全力戦闘！'), '#ff9fb6'],
 	hymn: () => [t('Thánh ca', '聖歌'), '#fff0b8'],
 	backup: () => [t('Bản sao lưu', 'バックアップ'), '#8fd3ff'],
+	copy: () => [t('Nhân bản EX!', 'EXコピー！'), '#8fd3ff'],
 	focus: () => [t('Mục tiêu', '目標'), '#ffb35c'],
 	decoy: () => [t('Thế thân!', '身代わりの術！'), '#ffc98a'],
 	masterpiece: () => [t('Kiệt tác!', '傑作！'), '#ffd0f0'],
@@ -156,9 +160,6 @@ const STATES: readonly { readonly on: (it: Fighter, now: number) => boolean; rea
 	{ on: (it, now) => it.boons.some((o) => !o.bad && o.until > now), mark: '▲', color: '#8dffca' }
 ];
 
-const spotOf = ({ side, c, r }: Pick<StagePiece, 'side' | 'c' | 'r'>) =>
-	r < 0 ? { x: (c - (BENCH - 1) / 2) * 0.86, z: BENCH_Z } : place(fieldSpot({ c, r }, side));
-
 /**
  * Bàn cờ 3D: khung dưới vẽ bàn và nhân vật bằng WebGL, khung trên vẽ thanh máu, đường đạn và số sát thương.
  * Luật chơi nằm hết trong `Battle`; ở đây chỉ chạy đồng hồ và diễn lại những gì vừa xảy ra.
@@ -174,6 +175,14 @@ export class ChessStage {
 	readonly #pen: CanvasRenderingContext2D;
 	readonly #tiles: ThreeNS.InstancedMesh;
 	readonly #seats: ThreeNS.InstancedMesh;
+	readonly #perches: ThreeNS.InstancedMesh;
+	/** Bóng tối phủ lên chỗ Special chưa mở. */
+	readonly #shut: ThreeNS.InstancedMesh;
+	#arena: ArenaId = 'shittim';
+	#layout: (typeof LAYOUT)[keyof typeof LAYOUT] = LAYOUT.wide;
+	#pieces: readonly StagePiece[] = [];
+	/** Đang mở mấy chỗ Special. */
+	#wings = 0;
 	readonly #dolls = new Map<number, Doll>();
 	readonly #floaters: Floater[] = [];
 	readonly #tracers: Tracer[] = [];
@@ -184,7 +193,7 @@ export class ChessStage {
 	#battle: Battle | null = null;
 	#onEnd: (() => void) | null = null;
 	#clock = 0;
-	#held: { uid: number; x: number; z: number } | null = null;
+	#held: { uid: number; x: number; z: number; special: boolean } | null = null;
 	#podium: readonly ReadonlySet<string>[] = [new Set(), new Set()];
 	#lit: readonly ReadonlySet<string>[] = [new Set(), new Set()];
 	#lamps: ThreeNS.InstancedMesh | null = null;
@@ -198,6 +207,7 @@ export class ChessStage {
 	#haze: ThreeNS.Texture | null = null;
 	#sandbags: ThreeNS.Group | null = null;
 	#crate: ThreeNS.Mesh | null = null;
+	#mine: ThreeNS.Group | null = null;
 	#dish: ThreeNS.Group | null = null;
 	#train: ThreeNS.Group | null = null;
 	#log: ThreeNS.Mesh | null = null;
@@ -231,7 +241,7 @@ export class ChessStage {
 		this.#pen = overlay.getContext('2d')!;
 		this.#renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
 		this.#renderer.setClearColor(0x000000, 0);
-		this.#camera = new THREE.PerspectiveCamera(FOV, 1, 1, 80);
+		this.#camera = new THREE.PerspectiveCamera();
 		const scene = (this.#scene = new THREE.Scene());
 		scene.add(new THREE.HemisphereLight(0xfff8fc, 0xf7d6e7, 1.5));
 		const key = new THREE.DirectionalLight(0xffffff, 1.55);
@@ -245,9 +255,20 @@ export class ChessStage {
 			beam: new THREE.PlaneGeometry(1, 1).translate(0.5, 0, 0).rotateX(-Math.PI / 2),
 			shadow: new THREE.MeshBasicMaterial({ map: this.#shadowTexture(), transparent: true, depthWrite: false, opacity: 0.55 })
 		};
-		this.#tiles = this.#hexes();
-		this.#seats = this.#benchSeats();
-		scene.add(this.#plate(), this.#tiles, this.#seats);
+		// Sàn, ô và ghế đã có trong ảnh dựng sẵn (Arena.svelte); ở đây chỉ thắp sáng những chỗ cần chú ý
+		const lights = (sides: number, radius: number, many: number, turn = 0) => {
+			const mesh = new THREE.InstancedMesh(new THREE.CircleGeometry(radius, sides, turn).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: this.#glowTexture(sides), transparent: true, depthWrite: false }), many);
+			mesh.renderOrder = -2;
+			mesh.frustumCulled = false;
+			return mesh;
+		};
+		this.#tiles = lights(6, 0.535, COLS * ROWS * 2, Math.PI / 6);
+		this.#seats = lights(40, 0.38, BENCH);
+		this.#perches = lights(48, 0.47, WING_LEVELS.length);
+		this.#shut = new THREE.InstancedMesh(new THREE.CircleGeometry(0.505, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.66, depthWrite: false }), WING_LEVELS.length);
+		this.#shut.renderOrder = -3;
+		this.#shut.frustumCulled = false;
+		scene.add(this.#tiles, this.#seats, this.#perches, this.#shut);
 		this.#paint();
 
 		this.#resize = new ResizeObserver(() => this.#fit());
@@ -270,81 +291,86 @@ export class ChessStage {
 		g.fillRect(0, 0, 64, 64);
 		return new this.#three.CanvasTexture(c);
 	}
-	#plate(): ThreeNS.Object3D {
-		const THREE = this.#three;
-		const w = COLS + 1.1;
-		const h = ROWS * 2 * 0.866 + 0.75;
-		const shape = new THREE.Shape();
-		const [x, y, r] = [-w / 2, -h / 2, 0.55];
-		shape.moveTo(x + r, y).lineTo(x + w - r, y).quadraticCurveTo(x + w, y, x + w, y + r).lineTo(x + w, y + h - r).quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-		shape.lineTo(x + r, y + h).quadraticCurveTo(x, y + h, x, y + h - r).lineTo(x, y + r).quadraticCurveTo(x, y, x + r, y);
-		const group = new THREE.Group();
-		const fill = new THREE.Mesh(new THREE.ShapeGeometry(shape, 10).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x1b0d38, transparent: true, opacity: 0.62, depthWrite: false }));
-		fill.position.y = -0.03;
-		fill.renderOrder = -4;
-		const edge = new THREE.LineLoop(
-			new THREE.BufferGeometry().setFromPoints(shape.getPoints(10)).rotateX(-Math.PI / 2),
-			new THREE.LineBasicMaterial({ color: 0xffb3d9, transparent: true, opacity: 0.5 })
-		);
-		edge.renderOrder = -3;
-		group.add(fill, edge);
-		return group;
-	}
-	#hexes(): ThreeNS.InstancedMesh {
-		const THREE = this.#three;
-		// Viền sáng, lòng mờ: mỗi ô là một vòng sáu cạnh nằm trên một tấm sáu cạnh
-		const face = new THREE.CircleGeometry(0.535, 6, Math.PI / 6).rotateX(-Math.PI / 2);
-		const mesh = new THREE.InstancedMesh(face, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.42, depthWrite: false }), COLS * ROWS * 2);
-		mesh.renderOrder = -2;
-		const lines: number[] = [];
-		const m = new THREE.Matrix4();
-		for (let r = 0; r < ROWS * 2; r++) {
-			for (let c = 0; c < COLS; c++) {
-				const { x, z } = place({ c, r });
-				mesh.setMatrixAt(r * COLS + c, m.makeTranslation(x, 0, z));
-				for (let k = 0; k < 6; k++) {
-					for (const a of [k, k + 1]) {
-						const angle = Math.PI / 6 + (a * Math.PI) / 3;
-						lines.push(x + Math.cos(angle) * 0.535, 0.004, z + Math.sin(angle) * 0.535);
-					}
-				}
+	/** Đốm sáng tròn hoặc sáu cạnh: rực ở viền, dịu dần vào giữa. */
+	#glowTexture(sides: number): ThreeNS.Texture {
+		const c = document.createElement('canvas');
+		c.width = c.height = 128;
+		const g = c.getContext('2d')!;
+		for (let i = 0; i < 64; i++) {
+			const k = 1 - i / 64;
+			// Xếp chồng nhiều hình nhỏ dần, mỗi hình xóa bớt lòng của hình trước
+			g.beginPath();
+			for (let j = 0; j < sides; j++) {
+				const angle = (j * 2 * Math.PI) / sides + (sides === 6 ? Math.PI / 6 : 0);
+				g.lineTo(64 + Math.cos(angle) * 64 * k, 64 + Math.sin(angle) * 64 * k);
 			}
+			g.closePath();
+			g.fillStyle = '#000';
+			g.globalCompositeOperation = 'destination-out';
+			g.fill();
+			g.globalCompositeOperation = 'source-over';
+			g.fillStyle = `rgba(255,255,255,${0.3 + 0.7 * k ** 9})`;
+			g.fill();
 		}
-		const grid = new THREE.LineSegments(
-			new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(lines, 3)),
-			new THREE.LineBasicMaterial({ color: 0xffd6ec, transparent: true, opacity: 0.3 })
-		);
-		grid.renderOrder = -1;
-		mesh.add(grid);
-		return mesh;
+		return new this.#three.CanvasTexture(c);
 	}
-	#benchSeats(): ThreeNS.InstancedMesh {
-		const THREE = this.#three;
-		const mesh = new THREE.InstancedMesh(new THREE.CircleGeometry(0.4, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.4, depthWrite: false }), BENCH);
-		mesh.renderOrder = -2;
-		const m = new THREE.Matrix4();
-		for (let i = 0; i < BENCH; i++) {
-			const { x, z } = spotOf({ side: 0, c: i, r: -1 });
-			mesh.setMatrixAt(i, m.makeTranslation(x, 0, z));
-		}
-		return mesh;
+	/** Chỗ đứng của một Special trên màn; `c` là cột của chỗ đó trong luật chơi. */
+	#perch(c: number, side: 0 | 1): { x: number; z: number } {
+		const { x, z } = this.#layout;
+		return { x: c < COLS / 2 ? -x : x, z: side === 0 ? z : -z };
 	}
-	/** Tô lại màu ô: phe mình hồng, phe địch xanh, sáng lên khi đang cầm một quân. */
+	#spotOf({ side, c, r }: Pick<StagePiece, 'side' | 'c' | 'r'>): { x: number; z: number } {
+		if (r === ON_BENCH) return { x: (c - (BENCH - 1) / 2) * 0.86, z: this.#layout.bench };
+		return r === ON_WING ? this.#perch(wingSpot(c, side).c, side) : place(fieldSpot({ c, r }, side));
+	}
+	/** Đổi màu đèn báo cho hợp với sân đang dùng. */
+	setArena(arena: ArenaId): void {
+		if (this.#arena === arena) return;
+		this.#arena = arena;
+		this.#stale = true;
+		this.#paint();
+	}
+	/** Mở thêm chỗ Special khi lên cấp. */
+	setWings(open: number): void {
+		if (this.#wings === open) return;
+		this.#wings = open;
+		this.#stale = true;
+		this.#paint();
+	}
+	/** Thắp sáng ô có sân khấu, có đèn lồng, và những chỗ đặt được khi đang cầm một quân; ô nào không có gì thì tắt hẳn. */
 	#paint(): void {
-		const color = new this.#three.Color();
-		const held = this.#held !== null;
+		const THREE = this.#three;
+		const theme = ARENAS[this.#arena];
+		const color = new THREE.Color();
+		const m = new THREE.Matrix4();
+		const light = (mesh: ThreeNS.InstancedMesh, i: number, { x, z }: { x: number; z: number }, tint: string | false) => {
+			mesh.setMatrixAt(i, tint ? m.makeTranslation(x, 0.002, z) : m.makeScale(0, 0, 0));
+			if (tint) mesh.setColorAt(i, color.set(tint));
+		};
+		const special = this.#held?.special ?? false;
+		const held = this.#held !== null && !special;
+		const over = this.#over;
 		for (let r = 0; r < ROWS * 2; r++) {
 			for (let c = 0; c < COLS; c++) {
 				const mine = r >= ROWS;
-				const hot = this.#over && this.#over.r >= 0 && this.#over.c === c && this.#over.r + ROWS === r;
-				const lit = this.#podium[mine ? 0 : 1].has(`${c},${r}`);
-				const lamp = this.#lit[mine ? 0 : 1].has(`${c},${r}`);
-				color.set(hot ? '#ff9ccf' : lit ? (mine ? '#ffcf5a' : '#c9a2ff') : lamp ? (mine ? '#e8663a' : '#a8486a') : mine ? (held || this.#placing ? '#a4447f' : '#5a2a66') : '#2b3a78');
-				this.#tiles.setColorAt(r * COLS + c, color);
+				const key = `${c},${r}`;
+				const hot = !special && over !== null && over.r >= 0 && over.c === c && over.r + ROWS === r;
+				const tint = hot ? theme.hot : this.#podium[mine ? 0 : 1].has(key) ? '#ffc63e' : this.#lit[mine ? 0 : 1].has(key) ? '#ff7a3c' : mine && (held || this.#placing) && theme.place;
+				light(this.#tiles, r * COLS + c, place({ c, r }), tint);
 			}
 		}
-		for (let i = 0; i < BENCH; i++) this.#seats.setColorAt(i, color.set(this.#over?.r === -1 && this.#over.c === i ? '#ff9ccf' : held ? '#7a4a9c' : '#4a3474'));
-		this.#tiles.instanceColor!.needsUpdate = this.#seats.instanceColor!.needsUpdate = true;
+		for (let i = 0; i < BENCH; i++) light(this.#seats, i, this.#spotOf({ side: 0, c: i, r: ON_BENCH }), over?.r === ON_BENCH && over.c === i ? theme.hot : this.#held !== null && theme.place);
+		for (let i = 0; i < WING_LEVELS.length; i++) {
+			const at = this.#spotOf({ side: 0, c: i, r: ON_WING });
+			const open = i < this.#wings;
+			const hot = over !== null && (over.r === ON_WING ? over.c === i : over.r >= 0);
+			light(this.#perches, i, at, open && special && (hot ? theme.hot : theme.place));
+			light(this.#shut, i, at, !open && theme.shut);
+		}
+		for (const mesh of [this.#tiles, this.#seats, this.#perches, this.#shut]) {
+			mesh.instanceMatrix.needsUpdate = true;
+			if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+		}
 	}
 
 	/** Tô các ô có sân khấu của hai bên; `placing` là đang chọn chỗ đặt. */
@@ -396,9 +422,8 @@ export class ChessStage {
 		this.#paint();
 	}
 
-	/** Lùi máy quay vừa đủ để cả bàn, hàng chờ và thanh máu hàng sau cùng nằm gọn trong khung. */
+	/** Đặt máy quay trùng với góc đã dựng ảnh sân đấu, rồi cắt đúng phần khung hình mà ô này đang chiếm. */
 	#fit(): void {
-		const THREE = this.#three;
 		const w = this.#canvas.clientWidth;
 		const h = this.#canvas.clientHeight;
 		if (!w || !h) return;
@@ -412,45 +437,33 @@ export class ChessStage {
 		this.#overlay.width = Math.round(w * Math.max(1, devicePixelRatio));
 		this.#overlay.height = Math.round(h * Math.max(1, devicePixelRatio));
 
-		const back = -((ROWS * 2 - 1) / 2) * 0.866;
-		const corners = [
-			[-3.6, 1.85, back], [3.6, 1.85, back], [-4.05, 0, back - 0.5], [4.05, 0, back - 0.5],
-			[-4.05, 0, BENCH_Z], [4.05, 0, BENCH_Z], [0, 0, BENCH_Z + 0.55]
-		].map(([x, y, z]) => new THREE.Vector3(x, y, z));
-		const camera = this.#camera;
-		camera.aspect = w / h;
-		// Màn dọc bị giới hạn bề ngang nên nhìn từ trên xuống nhiều hơn, tận dụng chiều cao còn thừa
-		this.#pitch = ((camera.aspect < 0.9 ? 60 : camera.aspect < 1.2 ? 53 : 46) * Math.PI) / 180;
-		let distance = 20;
-		let look = 0;
-		const p = new THREE.Vector3();
-		for (let i = 0; i < 14; i++) {
-			camera.position.set(0, Math.sin(this.#pitch) * distance, look + Math.cos(this.#pitch) * distance);
-			camera.lookAt(0, 0, look);
-			camera.updateProjectionMatrix();
-			camera.updateMatrixWorld();
-			let [left, top, bottom] = [0, -Infinity, Infinity];
-			for (const corner of corners) {
-				p.copy(corner).project(camera);
-				left = Math.max(left, Math.abs(p.x));
-				top = Math.max(top, p.y);
-				bottom = Math.min(bottom, p.y);
-			}
-			const middle = (top + bottom) / 2;
-			look -= (middle * distance * Math.tan((FOV * Math.PI) / 360)) / Math.sin(this.#pitch);
-			distance *= Math.max(left / 0.985, (top - bottom) / 2 / 0.97);
+		const view = viewFor(w, h);
+		if (LAYOUT[view.layout] !== this.#layout) {
+			this.#layout = LAYOUT[view.layout];
+			this.#paint();
+			this.setPieces(this.#pieces);
 		}
+		const camera = this.#camera;
+		const pose = POSE[view.layout];
+		const { x, y, scale } = view;
+		this.#pitch = pose.pitch;
+		camera.position.set(0, pose.y, pose.z);
+		camera.lookAt(0, 0, pose.look);
+		camera.updateMatrixWorld();
+		camera.projectionMatrix.makePerspective(-x / scale, (w - x) / scale, y / scale, (y - h) / scale, 1, 80);
+		camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
 	}
 
 	/* ---------- Quân cờ ---------- */
 
 	/** Đưa bàn về đúng danh sách này; quân mới tự tải, quân thừa biến đi. Đang đánh thì bỏ qua. */
 	setPieces(pieces: readonly StagePiece[]): void {
+		this.#pieces = pieces;
 		if (this.#battle) return;
 		const wanted = new Set(pieces.map((it) => it.uid));
 		for (const doll of this.#dolls.values()) if (!wanted.has(doll.uid)) doll.gone = true;
 		for (const piece of pieces) {
-			const { x, z } = spotOf(piece);
+			const { x, z } = this.#spotOf(piece);
 			let doll = this.#dolls.get(piece.uid);
 			if (doll && doll.id !== piece.id) {
 				this.#drop(doll);
@@ -552,7 +565,7 @@ export class ChessStage {
 		let best: number | null = null;
 		let nearest = Infinity;
 		for (const doll of this.#dolls.values()) {
-			if (doll.gone || (doll.fighter && doll.fighter.hp <= 0)) continue;
+			if (doll.gone || (doll.fighter && doll.fighter.hp <= 0) || this.#vanished(doll)) continue;
 			const { x, z } = doll.group.position;
 			const feet = this.#project(x, 0, z);
 			const head = this.#project(x, 1.05, z);
@@ -563,15 +576,15 @@ export class ChessStage {
 		}
 		return best;
 	}
-	/** Ô của phe mình hoặc chỗ hàng chờ dưới con trỏ. */
+	/** Ô của phe mình, chỗ hàng chờ hoặc chỗ Special dưới con trỏ. */
 	cellAt(clientX: number, clientY: number): Cell | null {
 		const p = this.#ground(clientX, clientY);
 		if (!p) return null;
 		let best: Cell | null = null;
 		let nearest = 0.72;
-		for (let r = -1; r < ROWS; r++) {
-			for (let c = 0; c < (r < 0 ? BENCH : COLS); c++) {
-				const { x, z } = spotOf({ side: 0, c, r });
+		for (let r = ON_WING; r < ROWS; r++) {
+			for (let c = 0; c < (r === ON_WING ? WING_LEVELS.length : r === ON_BENCH ? BENCH : COLS); c++) {
+				const { x, z } = this.#spotOf({ side: 0, c, r });
 				const d = Math.hypot(p.x - x, p.z - z);
 				if (d < nearest) [best, nearest] = [{ c, r }, d];
 			}
@@ -581,7 +594,7 @@ export class ChessStage {
 	grab(uid: number): void {
 		const doll = this.#dolls.get(uid);
 		if (!doll) return;
-		this.#held = { uid, x: doll.x, z: doll.z };
+		this.#held = { uid, x: doll.x, z: doll.z, special: isSpecial(doll.id) };
 		doll.puppet?.play('pickup');
 		this.#paint();
 	}
@@ -615,7 +628,7 @@ export class ChessStage {
 		this.#onEnd = onEnd;
 		this.#clock = -0.7;
 		this.#showing = false;
-		for (const fighter of battle.fighters) {
+		for (const fighter of [...battle.fighters, ...battle.specials]) {
 			const doll = this.#dolls.get(fighter.uid);
 			if (!doll) continue;
 			doll.fighter = fighter;
@@ -673,6 +686,8 @@ export class ChessStage {
 				if (!doll) return;
 				doll.busyUntil = doll.castUntil = this.#clock + event.seconds;
 				doll.puppet?.play(event.act ? 'ex2' : 'ex', { seconds: event.seconds, fastest: EX_FASTEST, once: true, fade: 0.1, restart: true });
+				// Xe khai hỏa thì chỉ diễn động tác, không phải một lần tung EX
+				if (event.from.owner) return;
 				const { x, z } = doll.group.position;
 				this.#flash('ring', x, z, 0.2, 0.75, '#fff2b8', 0.45);
 				this.#float('EX', x, 1.55, z, '#ffe48a', 17);
@@ -688,7 +703,7 @@ export class ChessStage {
 			case 'effect': {
 				const color = event.shape === 'aura' ? '#9dffd0' : BULLET_META[event.from.facts.bulletType].solid;
 				const at = place(event.at);
-				const back = event.from.side === 0 ? BENCH_Z : -BENCH_Z;
+				const back = event.from.side === 0 ? BACK_Z + 1.32 : -BACK_Z - 1.32;
 				if (event.shape === 'shell') {
 					// Pháo của Toramaru và của Tiệc trà bắn từ sau hàng quân, ngoài bàn cờ
 					const tint = event.from.entry.school === 'Trinity' ? '#ffe08a' : '#ff9a4d';
@@ -751,9 +766,8 @@ export class ChessStage {
 					this.#flash('beam', at.x - event.size, at.z, reach, reach, color, 0.55);
 					this.#flash('beam', at.x, at.z - event.size, reach, reach, color, 0.55).rotation.y = -Math.PI / 2;
 				} else {
-					const doll = this.#dolls.get(event.from.uid);
-					if (!doll) return;
-					const { x, z } = doll.group.position;
+					// Special bắn từ ngay sau hàng cuối, đúng chỗ luật chơi tính, chứ không phải từ chỗ em ấy đứng trên màn
+					const { x, z } = event.from.wing ? place(event.from.spot) : this.#at(event.from);
 					// Tia bắn xuyên dừng ở mép bàn
 					const far = Math.hypot(at.x - x, at.z - z) || 1;
 					const edge = (from: number, step: number, half: number) => (step ? (Math.sign(step) * half - from) / step : Infinity);
@@ -849,7 +863,11 @@ export class ChessStage {
 		}
 	}
 	#at(fighter: Fighter): { x: number; z: number } {
-		return this.#dolls.get(fighter.uid)?.group.position ?? place(fighter.spot);
+		return this.#dolls.get(fighter.uid)?.group.position ?? this.#where(fighter, fighter.spot);
+	}
+	/** Vị trí trên màn của một ô; Special ngoài bàn thì theo bố cục, không theo ô. */
+	#where(fighter: Fighter, spot: Spot): { x: number; z: number } {
+		return fighter.wing && !inField(spot) ? this.#perch(spot.c, fighter.side) : place(spot);
 	}
 	#float(text: string, x: number, y: number, z: number, color: string, size: number, life = 0.85): void {
 		if (this.#floaters.length > 60) this.#floaters.shift();
@@ -959,15 +977,22 @@ export class ChessStage {
 		const size = zone.r * 0.93 + 0.5;
 		const group = new THREE.Group();
 		const glow = (opacity: number) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide });
-		const floor = new THREE.Mesh(this.#shapes.disc, glow(0.14));
-		const rim = new THREE.Mesh(this.#sector(360, 0.95), glow(0.5));
+		const { lane } = zone;
+		const floor = new THREE.Mesh(lane ? this.#shapes.beam : this.#shapes.disc, glow(0.14));
+		const rim = new THREE.Mesh(this.#sector(360, 0.95), glow(zone.kind === 'mine' ? 0.22 : 0.5));
 		floor.position.y = 0.014;
 		rim.position.y = 0.018;
 		floor.scale.set(size, 1, size);
 		rim.scale.set(size, 1, size);
+		if (lane) {
+			floor.scale.set(lane * 2 + 1, 1, 0.9);
+			floor.position.x = -lane - 0.5;
+			rim.visible = false;
+		}
 		group.add(floor, rim);
+		if (zone.kind === 'mine') group.add(this.#bury());
 		const puffs: { sprite: ThreeNS.Sprite; x: number; z: number; shift: number }[] = [];
-		const many = zone.kind === 'smoke' ? 9 + zone.r * 7 : zone.kind === 'fire' ? 7 : 0;
+		const many = zone.kind === 'smoke' || (zone.kind === 'gas' && !lane) ? 9 + zone.r * 7 : lane ? 14 : zone.kind === 'fire' ? 7 : zone.kind === 'ice' ? 8 : 0;
 		if (many) this.#haze ??= this.#shadowTexture('255,255,255');
 		for (let i = 0; i < many; i++) {
 			const [turn, far] = [i * 2.4, Math.sqrt((i + 0.5) / many) * size * 0.85];
@@ -976,7 +1001,7 @@ export class ChessStage {
 				blending: zone.kind === 'fire' ? THREE.AdditiveBlending : THREE.NormalBlending
 			}));
 			group.add(sprite);
-			puffs.push({ sprite, x: Math.cos(turn) * far, z: Math.sin(turn) * far, shift: (i * 0.618) % 1 });
+			puffs.push({ sprite, x: lane ? ((i + 0.5) / many - 0.5) * (lane * 2 + 1) : Math.cos(turn) * far, z: lane ? Math.sin(turn) * 0.25 : Math.sin(turn) * far, shift: (i * 0.618) % 1 });
 		}
 		const { x, z } = place(zone.spot);
 		group.position.set(x, 0, z);
@@ -987,6 +1012,19 @@ export class ChessStage {
 			return true;
 		});
 		this.#patches.set(zone, { group, floor, puffs, thing, age: 0, left: Infinity });
+	}
+	/** Quả mìn của Akane (Bunny Girl): đế tròn dẹt, đèn đỏ ở giữa. */
+	#bury(): ThreeNS.Group {
+		if (!this.#mine) {
+			const THREE = this.#three;
+			this.#mine = new THREE.Group();
+			const body = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.21, 0.08, 24), new THREE.MeshLambertMaterial({ color: 0x3a3550 }));
+			const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 10), new THREE.MeshBasicMaterial({ color: 0xff5470 }));
+			body.position.y = 0.04;
+			lamp.position.y = 0.09;
+			this.#mine.add(body, lamp);
+		}
+		return this.#mine.clone();
 	}
 	#fold(patch: Patch): void {
 		patch.left = Math.min(patch.left, 0.35);
@@ -1024,13 +1062,13 @@ export class ChessStage {
 				patch.group.position.set(x, 0, z);
 			}
 			patch.group.scale.setScalar(0.6 + show * 0.4);
-			patch.floor.material.opacity = (zone.kind === 'smoke' ? 0.26 : 0.14 + Math.sin(patch.age * 5) * 0.04) * show;
+			patch.floor.material.opacity = (zone.kind === 'smoke' ? 0.26 : zone.kind === 'ice' ? 0.4 : zone.kind === 'mine' ? 0.05 : 0.14 + Math.sin(patch.age * 5) * 0.04) * show;
 			const fire = zone.kind === 'fire';
 			for (const { sprite, x, z, shift } of patch.puffs) {
 				const t = (patch.age * (fire ? 1.5 : 0.32) + shift) % 1;
 				sprite.position.set(x, fire ? 0.1 + t * 0.55 : 0.28 + t * 0.45, z);
 				sprite.scale.setScalar(fire ? 0.5 * (1 - t * 0.75) : 0.95 + t * 0.6);
-				sprite.material.opacity = Math.sin(t * Math.PI) * (fire ? 0.95 : 0.42) * show;
+				sprite.material.opacity = Math.sin(t * Math.PI) * (fire ? 0.95 : zone.kind === 'ice' ? 0.2 : 0.42) * show;
 			}
 		}
 	}
@@ -1147,9 +1185,20 @@ export class ChessStage {
 			const mesh = this.#covers.get(cover);
 			if (cover.left <= 0) {
 				if (!mesh) continue;
-				mesh.removeFromParent();
+				// Vật có mô hình riêng thì tự diễn cảnh đổ rồi mới biến đi
+				if (cover.look === null) mesh.removeFromParent();
 				this.#covers.delete(cover);
 				this.#flash('ring', x, z, 0.2, 0.8, '#ffe0a8', 0.45);
+			} else if (!mesh && cover.look !== null) {
+				// Kirino leo lên ghế cứu hộ, Mimori bày ô và ghế dài ngay cạnh em được che
+				const [dx, dz] = aboard(cover.look) ? [0.46, 0.12] : [0.1, -0.42];
+				const thing = this.#thing(cover.look, (_, group) => {
+					group.position.set(x + dx, 0, z + (cover.side === 0 ? dz : -dz));
+					group.rotation.y = cover.side === 0 ? Math.PI : 0;
+					return cover.left > 0;
+				});
+				this.#covers.set(cover, thing.group);
+				this.#flash('ring', x, z, 0.2, 0.8, '#6fb6ff', 0.5);
 			} else if (!mesh) {
 				if (!this.#sandbags) {
 					this.#sandbags = new THREE.Group();
@@ -1249,6 +1298,7 @@ export class ChessStage {
 				for (const doll of this.#dolls.values()) {
 					if (!doll.fighter) continue;
 					if (doll.fighter.hp <= 0) doll.puppet?.play('death', { once: true, seconds: 1.1 });
+					else if (doll.fighter.wing && battle.winner !== doll.side) doll.puppet?.play('idle', { fade: 0.25 });
 					else {
 						doll.busyUntil = Infinity;
 						doll.yaw = 0;
@@ -1314,8 +1364,8 @@ export class ChessStage {
 		}
 		if (fighter && this.#battle) {
 			const now = Math.min(this.#clock, this.#battle.time);
-			const a = place(fighter.from);
-			const b = place(fighter.spot);
+			const a = this.#where(fighter, fighter.from);
+			const b = this.#where(fighter, fighter.spot);
 			const t = fighter.moveEnd > fighter.moveStart ? Math.min(1, Math.max(0, (this.#clock - fighter.moveStart) / (fighter.moveEnd - fighter.moveStart))) : 1;
 			if (fighter.hp <= 0) {
 				doll.fallen += dt;
@@ -1332,7 +1382,8 @@ export class ChessStage {
 				} else if (moving) {
 					doll.busyUntil = 0;
 					puppet?.play('run', { fade: 0.1 });
-				} else if (this.#clock >= doll.busyUntil) puppet?.play(fighter.stunUntil > now ? 'idle' : 'aim', { fade: 0.14 });
+				} else if (fighter.wing && inField(fighter.spot) && PERFORMERS.has(fighter.id)) puppet?.play('ex', { fade: 0.2 });
+				else if (this.#clock >= doll.busyUntil) puppet?.play(fighter.stunUntil > now ? 'idle' : 'aim', { fade: 0.14 });
 			}
 		} else {
 			const goal = held ? this.#held! : doll;
@@ -1362,7 +1413,11 @@ export class ChessStage {
 	}
 
 	#vanished({ fighter }: Doll): boolean {
-		return Boolean(fighter && this.#battle && !this.#battle.over && fighter.goneUntil > this.#battle.time);
+		const battle = this.#battle;
+		if (!fighter || !battle) return false;
+		// Đã lên xe ra sân, hoặc đang ngồi trên ghế cứu hộ, thì chỗ ngoài bàn để trống
+		if (fighter.wing) return battle.fighters.some((it) => it.owner === fighter && it.hp > 0 && aboard(it.look)) || battle.covers.some((it) => it.by === fighter && it.left > 0 && it.look !== null && aboard(it.look));
+		return !battle.over && fighter.goneUntil > battle.time;
 	}
 
 	#project(x: number, y: number, z: number): { x: number; y: number } {
@@ -1408,6 +1463,7 @@ export class ChessStage {
 		g.globalAlpha = 1;
 
 		if (this.#battle) this.#drawField(g, this.#battle);
+		else this.#drawPerches(g);
 		for (const doll of [...this.#dolls.values()].sort((a, b) => a.group.position.z - b.group.position.z)) {
 			// SRT mai phục thì thanh máu mờ đi, như chưa ai để ý
 			g.globalAlpha = doll.fighter && this.#battle && doll.fighter.hiddenUntil > this.#battle.time ? 0.4 : 1;
@@ -1438,6 +1494,28 @@ export class ChessStage {
 		g.globalAlpha = 1;
 	}
 
+	/** Chữ trên các chỗ Special còn trống: đã mở thì ghi tên khu, chưa mở thì ghi cấp cần tới. */
+	#drawPerches(g: CanvasRenderingContext2D): void {
+		const taken = new Set(this.#pieces.filter((it) => it.side === 0 && it.r === ON_WING && it.uid !== this.#held?.uid).map((it) => it.c));
+		g.textAlign = 'center';
+		g.textBaseline = 'middle';
+		g.lineJoin = 'round';
+		g.lineWidth = 3;
+		g.strokeStyle = 'rgba(12,6,30,.85)';
+		for (const [c, level] of WING_LEVELS.entries()) {
+			// Em đang được kéo tới đúng chỗ này thì thôi, chữ sẽ đè lên người
+			if (taken.has(c) || (this.#held?.special && this.#over?.r === ON_WING && this.#over.c === c)) continue;
+			const { x, z } = this.#spotOf({ side: 0, c, r: ON_WING });
+			const at = this.#project(x, 0, z);
+			const metre = this.#project(x + 1, 0, z).x - at.x;
+			const open = c < this.#wings;
+			g.font = `800 ${Math.max(13, Math.min(15, metre * 0.18))}px 'Be Vietnam Pro', system-ui, sans-serif`;
+			g.fillStyle = open ? '#d3ecff' : '#a99fd0';
+			const text = open ? 'Special' : t(`Cấp ${level}`, `Lv.${level}`);
+			g.strokeText(text, at.x, at.y);
+			g.fillText(text, at.x, at.y);
+		}
+	}
 	/** Phần của cả đội: thanh Cost của Hậu cần ở mép bàn, và độ bền của từng vật che chắn. */
 	#drawField(g: CanvasRenderingContext2D, battle: Battle): void {
 		const pill = (x: number, y: number, w: number, h: number, color: string) => {
@@ -1548,14 +1626,23 @@ export class ChessStage {
 				g.roundRect(x0, y0, width, h, Math.min(h, width) / 2);
 				g.fill();
 			};
-			box(left - 1.5, w + 3, tall * 1.75 + 3, y - 1.5, 'rgba(18,6,36,.82)');
-			box(left, (w * fighter.hp) / full, tall, y, isGhost(fighter) && !fighter.owner ? GHOST_COLOR : SIDE_COLOR[doll.side]);
-			box(left + (w * fighter.hp) / full, (w * shield) / full, tall, y, '#f4f1ff');
-			if (!fighter.owner) {
-				box(left, w * Math.min(1, fighter.mana / fighter.maxMana), tall * 0.6, y + tall * 1.15, '#5cb8ff');
+			const energy = (top: number, h: number) => {
+				// Nagisa cho vay thì có lúc năng lượng đang âm
+				box(left, w * Math.min(1, Math.max(0, fighter.mana) / fighter.maxMana), h, top, '#5cb8ff');
 				// Mỗi vạch chia là một Cost thật của chiêu
 				g.fillStyle = 'rgba(18,6,36,.82)';
-				for (let i = COST_MANA; i < fighter.maxMana - 1; i += COST_MANA) g.fillRect(left + (w * i) / fighter.maxMana - 0.5, y + tall * 1.15, 1, tall * 0.6);
+				for (let i = COST_MANA; i < fighter.maxMana - 1; i += COST_MANA) g.fillRect(left + (w * i) / fighter.maxMana - 0.5, top, 1, h);
+			};
+			if (fighter.wing) {
+				// Special không trúng đòn nên không có thanh máu
+				box(left - 1.5, w + 3, tall + 3, y + tall * 0.75 - 1.5, 'rgba(18,6,36,.82)');
+				energy(y + tall * 0.75, tall);
+				y += tall * 0.75;
+			} else {
+				box(left - 1.5, w + 3, tall * 1.75 + 3, y - 1.5, 'rgba(18,6,36,.82)');
+				box(left, (w * fighter.hp) / full, tall, y, isGhost(fighter) && !fighter.owner ? GHOST_COLOR : SIDE_COLOR[doll.side]);
+				box(left + (w * fighter.hp) / full, (w * shield) / full, tall, y, '#f4f1ff');
+				if (!fighter.owner) energy(y + tall * 1.15, tall * 0.6);
 			}
 			const now = this.#battle?.time ?? 0;
 			const states = STATES.filter((it) => it.on(fighter, now)).slice(0, 2);
@@ -1648,7 +1735,7 @@ export class ChessStage {
 		let icon = this.#icons.get(id);
 		if (!icon) {
 			icon = new Image();
-			icon.src = getStudentIconUrl(id);
+			icon.src = getStudentIconUrl(id % 100000);
 			this.#icons.set(id, icon);
 		}
 		return icon;

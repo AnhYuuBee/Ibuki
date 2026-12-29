@@ -1,12 +1,14 @@
-<!-- Bảng thông tin của quân đang chọn: chỉ số, kỹ năng EX, trường, khoa và nút bán. -->
+<!-- Bảng thông tin của học sinh đang chọn: chỉ số, kỹ năng EX, trường, khoa và nút cho về trường. -->
 <script lang="ts">
-	import { Coins, Crown, Heart, X } from 'lucide-svelte';
+	import { Crown, Heart, School, X } from 'lucide-svelte';
 	import TypeIcon from '#lib/components/students/TypeIcon.svelte';
 	import { getSkillIconUrl, getStudentIconUrl } from '#lib/core/assets';
 	import { ARMOR_META, BULLET_META } from '#lib/core/combat-meta';
+	import { wingRhythm } from '#lib/core/chess/battle';
 	import { SHIFTERS } from '#lib/core/chess/groups';
 	import { baseStats, COST_COLOR, sellPrice, skillText, type Star } from '#lib/core/chess/rules';
 	import { num, t, tx } from '#lib/i18n';
+	import ItemIcon from './ItemIcon.svelte';
 	import TraitIcon from './TraitIcon.svelte';
 	import { entryOf, groupsOfUnit, groupTitle, type UnitInfo, type Units } from './unit-info';
 
@@ -28,6 +30,8 @@
 
 	const entry = $derived(entryOf(unit.student.id));
 	const stats = $derived(baseStats(entry, star));
+	/** Special không đứng trên bàn nên chỉ có nhịp tung EX, không có máu, sức bắn hay tầm. */
+	const rhythm = $derived(entry.squad === 'special' ? wingRhythm(entry, star) : null);
 	const shifter = $derived(SHIFTERS.find((it) => it.id === unit.student.id));
 </script>
 
@@ -43,12 +47,20 @@
 		</div>
 		<button type="button" class="close" onclick={onClose} aria-label={t('Đóng', '閉じる')}><X size={18} /></button>
 	</header>
-	<dl>
-		<div><dt>HP</dt><dd>{num(stats.hp)}</dd></div>
-		<div><dt>{t('Sức bắn', '攻撃力')}</dt><dd>{num(stats.atk)}</dd></div>
-		<div><dt>{t('Phát/giây', '発/秒')}</dt><dd>{num(stats.rate)}</dd></div>
-		<div><dt>{t('Tầm', '射程')}</dt><dd>{stats.range}</dd></div>
-	</dl>
+	{#if rhythm}
+		<p class="wing"><b>Special</b> {t('Đứng ngoài bàn, không trúng đòn, chỉ tung EX.', '盤の外で戦い、攻撃を受けません。使うのはEXスキルだけです。')}</p>
+		<dl class="two">
+			<div><dt>{t('EX đầu trận', '最初のEX')}</dt><dd>{num(Math.round(rhythm.first))} {t('giây', '秒')}</dd></div>
+			<div><dt>{t('Các lần sau cách nhau', '2回目以降の間隔')}</dt><dd>{num(Math.round(rhythm.every))} {t('giây', '秒')}</dd></div>
+		</dl>
+	{:else}
+		<dl>
+			<div><dt>HP</dt><dd>{num(stats.hp)}</dd></div>
+			<div><dt>{t('Sức bắn', '攻撃力')}</dt><dd>{num(stats.atk)}</dd></div>
+			<div><dt>{t('Phát/giây', '発/秒')}</dt><dd>{num(stats.rate)}</dd></div>
+			<div><dt>{t('Tầm', '射程')}</dt><dd>{stats.range}</dd></div>
+		</dl>
+	{/if}
 	<div class="skill">
 		{#if unit.exIcon}<img src={getSkillIconUrl(unit.exIcon)} alt="" style:background={BULLET_META[unit.student.bulletType].solid} />{/if}
 		<div>
@@ -75,7 +87,7 @@
 			{:else if onCrown}
 				<button type="button" class="crown lg-press" onclick={onCrown}><Crown size={17} /> {t('Phong Hội Trưởng', '会長に任命')}</button>
 			{/if}
-			<button type="button" class="lg-press" disabled={!sellable} onclick={onSell}><Coins size={17} /> {t('Bán lấy', '売却')} {sellPrice(entry.cost, star)}</button>
+			<button type="button" class="lg-press" disabled={!sellable} onclick={onSell}><School size={17} /> {t('Cho về trường', '学園に帰す')} <span class="back">+{sellPrice(entry.cost, star)} <ItemIcon name="credit" size={28} /></span></button>
 		</div>
 	{/if}
 </section>
@@ -140,6 +152,16 @@
 		display: grid;
 		grid-template-columns: repeat(4, 1fr);
 		gap: 6px;
+	}
+	.two {
+		grid-template-columns: repeat(2, 1fr);
+	}
+	.wing b {
+		margin-right: 3px;
+		padding: 1px 9px;
+		border-radius: 99px;
+		background: #2f86d6;
+		color: #fff;
 	}
 	dl div {
 		padding: 5px 4px;
@@ -216,6 +238,7 @@
 		position: sticky;
 		bottom: 0;
 		display: flex;
+		flex-wrap: wrap;
 		gap: 8px;
 		margin: -8px -14px -14px;
 		padding: 18px 14px 14px;
@@ -237,6 +260,11 @@
 		font-size: 15px;
 		font-weight: 800;
 		cursor: pointer;
+	}
+	.back {
+		display: inline-flex;
+		align-items: center;
+		gap: 3px;
 	}
 	.acts .crown {
 		background: rgb(255 122 122 / 0.2);

@@ -1,0 +1,41 @@
+# Bày biện cho màn ngang: bàn ghế xếp hàng nhìn lên bảng đen, bàn đấu nằm giữa lớp.
+TREES = [(-8.9, -4.3), (10.3, 4.6)]
+PETALS = 1500
+
+# Bảng đen nằm ở khoảng trống giữa tên trang và thanh menu
+blackboard(-3.7, -6.0, 0.1)
+window(1.3, -6.9, 0.02, lit=1.5)
+window(4.3, -6.9, -0.05, broken=0.8, lit=1.5)
+window(11.6, -3.6, math.radians(-78), lit=1.8)
+window(12.0, -0.9, math.radians(-83), broken=1.1, lit=1.6)
+pillar(-6.5, -7.4, 1.9)
+pillar(6.5, -6.4, 1.1)
+pillar(-12.6, -1.0, 1.5)
+pillar(12.2, 2.0, 0.8)
+
+cherry(-8.9, -4.3, 1.0, 9000)
+cherry(10.3, 4.6, 0.72, 5500, lean=-0.4)
+lamppost(-6.7, -4.3, 2.2, 150, 1)
+lamppost(6.9, -4.2, 2.2, 150, -1)
+lamppost(-6.9, 5.6, 2.0, 120, 1)
+
+desk(-6.75, -0.55, 0.12, on=(books(3), milk()))
+desk(-8.8, -0.35, -0.1, on=(notebook(),))
+desk(-10.9, 0.0, 0.2, 0.06)
+desk(-6.9, 2.1, -0.16, on=(notebook(), books(2, 0.27, -0.1)))
+desk(-9.0, 2.35, 0.24, 0.1, tilt=(0.0, 0.1))
+desk(-11.2, 2.7, -0.2, on=(books(4),))
+desk(-9.6, 5.1, 0.35, 0.05, on=(notebook(),))
+desk(6.75, -1.0, -0.14, on=(tablet(),))
+desk(8.9, -1.3, 0.1, on=(books(4), notebook(0.16)))
+desk(8.95, -3.4, -0.1, on=(milk(), notebook(-0.05)))
+desk(6.85, 1.75, 0.2, on=(notebook(-0.1), milk(0.3)))
+desk(9.0, 1.4, -0.12, 0.08, tilt=(0.08, 0.0), on=(books(2),))
+desk(7.3, 5.6, -0.3, 0.04, on=(books(3, 0.1),))
+flowers(-6.15, 4.0, 0.42)
+flowers(6.1, 3.85, 0.42)
+flowers(-5.75, -3.95, 0.34, 90)
+flowers(5.75, -3.95, 0.34, 90)
+umbrella(-7.9, 3.75, 0.7, (0.5, 0.75))
+lantern((-6.35, 1.0), 20, WATER)
+lantern((6.2, 0.35), 20, WATER)

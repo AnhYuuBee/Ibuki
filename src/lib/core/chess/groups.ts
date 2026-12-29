@@ -210,17 +210,17 @@ export const GROUPS: readonly Group[] = [
 		rows: [row(x('Sát thương mỗi khi đồng đội gục', '仲間が倒れるごとの与ダメージ'), UP, 8, 16, 18), row(x('Tốc độ bắn mỗi khi đồng đội gục', '仲間が倒れるごとの攻撃速度'), UP, 6, 12, 14)],
 		extras: [
 			{ name: x('Đủ 5 em: Không bỏ ai lại', '5人：誰も置いていかない'), text: x('Em Abydos cuối cùng còn trụ nhận khiên bằng 25% HP.', '最後に残ったアビドス生は最大HP25%のシールドを得る。') },
-			{ name: x('Đợt nợ 1: đủ 12 điểm', '1回目：12ポイント'), text: x('Nhận vàng.', 'コインを獲得。') },
-			{ name: x('Đợt nợ 2: đủ 30 điểm', '2回目：30ポイント'), text: x('Nhận một học sinh 4 vàng.', 'コスト4の生徒を1人獲得。') },
-			{ name: x('Đợt nợ 3: đủ 55 điểm', '3回目：55ポイント'), text: x('Nhận vàng và một học sinh Abydos 5 vàng.', 'コインと、コスト5のアビドス生を1人獲得。') }
+			{ name: x('Đợt nợ 1: đủ 12 điểm', '1回目：12ポイント'), text: x('Nhận Credit.', 'クレジットを獲得。') },
+			{ name: x('Đợt nợ 2: đủ 30 điểm', '2回目：30ポイント'), text: x('Một học sinh giá 4 Credit xin vào đội.', '募集費用4クレジットの生徒が1人加入。') },
+			{ name: x('Đợt nợ 3: đủ 55 điểm', '3回目：55ポイント'), text: x('Nhận Credit và một học sinh Abydos giá 5 Credit.', 'クレジットを獲得し、募集費用5クレジットのアビドス生が1人加入。') }
 		]
 	},
 	{
 		key: 'Shanhaijing', kind: 'school', name: null, lead: 10069,
 		motto: x('Thực đơn hôm nay', '本日のお品書き'),
-		style: x('Đổi cách chơi theo từng vòng', '毎ラウンド変化'),
+		style: x('Đổi cách chơi theo từng nhiệm vụ', '任務ごとに変化'),
 		lore: x('Phố ẩm thực của Rumi, và những thứ Saya lén bỏ thêm vào.', 'ルミの営むグルメ街と、サヤがこっそり混ぜる怪しい薬。'),
-		how: x('Mỗi vòng bếp Shanhaijing dọn một món cho cả đội, báo trước khi vào trận. Bếp gom nguyên liệu sau mỗi trận: thắng được 2, thua được 4. Đủ 12 thì trận sau mở Đại Tiệc, dọn cả ba món cùng lúc.', 'ラウンドごとに料理が1品、味方全員にふるまわれる（戦闘前に発表）。戦闘後に食材が集まり、勝てば2、負ければ4。12集まると次の戦闘は大宴会になり、3品すべてが同時に出る。'),
+		how: x('Mỗi nhiệm vụ, bếp Shanhaijing dọn một món cho cả đội, báo trước khi vào trận. Bếp gom nguyên liệu sau mỗi trận: thắng được 2, thua được 4. Đủ 12 thì trận sau mở Đại Tiệc, dọn cả ba món cùng lúc.', '任務ごとに料理が1品、味方全員にふるまわれる（戦闘前に発表）。戦闘後に食材が集まり、勝てば2、負ければ4。12集まると次の戦闘は大宴会になり、3品すべてが同時に出る。'),
 		steps: [2, 3, 5],
 		rows: [
 			row(x('Mì cay: sát thương', '激辛麺：与ダメージ'), UP, 14, 22, 42),
@@ -264,7 +264,7 @@ export const GROUPS: readonly Group[] = [
 		motto: x('Lệnh bắt giữ', '逮捕状'),
 		style: x('Ít người, dễ ghép kèm', '少人数で組み込みやすい'),
 		lore: x('Trường cảnh sát của Kanna và Kirino. Còn Fubuki thì chỉ muốn vừa ăn donut vừa nghe radio.', 'カンナやキリノが通う警察学校。フブキはドーナツを食べながらラジオを聴いていたいだけ。'),
-		how: x('Vừa vào trận đã còng tay địch đắt giá nhất: em đó không làm được gì cho tới khi hết giờ và bị giảm giáp cả trận. Địch bị còng mà gục thì phá án xong, học sinh Valkyrie nghỉ tay ăn donut hồi máu.', '戦闘開始と同時に最もコストの高い敵に手錠をかけ、しばらく行動不能にし、防御力も戦闘終了まで下げる。手錠をかけた敵が倒れると事件解決。ヴァルキューレ生はドーナツ休憩でHPを回復する。'),
+		how: x('Vừa vào trận đã còng tay địch có giá tuyển cao nhất: em đó không làm được gì cho tới khi hết giờ và bị giảm giáp cả trận. Địch bị còng mà gục thì phá án xong, học sinh Valkyrie nghỉ tay ăn donut hồi máu.', '戦闘開始と同時に募集費用の最も高い敵に手錠をかけ、しばらく行動不能にし、防御力も戦闘終了まで下げる。手錠をかけた敵が倒れると事件解決。ヴァルキューレ生はドーナツ休憩でHPを回復する。'),
 		steps: [2, 3],
 		rows: [row(x('Thời gian còng', '拘束時間'), SECONDS, 3.5, 4), row(x('Số địch bị còng', '拘束人数'), PLAIN, 1, 2), row(x('Giáp của địch bị còng', '拘束した敵の防御力'), DOWN, 40, 45), row(x('Donut: hồi HP', 'ドーナツ：HP回復'), PART, 20, 20)]
 	},
@@ -371,15 +371,15 @@ export const GROUPS: readonly Group[] = [
 	{
 		key: 'festive', kind: 'outfit', name: x('Lễ hội', '祝祭科'), lead: 10031, color: '#ff8a5c',
 		motto: x('Bốc quẻ đầu năm', '新年のおみくじ'),
-		style: x('Gom vàng và quà', 'コインと報酬'),
+		style: x('Gom Credit và quà', 'クレジットと報酬'),
 		lore: x('Các em đi lễ đền đầu năm và xin quẻ.', '初詣でおみくじを引く生徒たち。'),
 		how: x('Cứ sau 3 trận có nhóm này trên bàn, bạn được bốc một quẻ. Mốc càng cao, quẻ càng dễ tốt.', 'この学科を盤面に置いて3戦するごとに、おみくじを1回引ける。人数が多いほど良いくじが出やすい。'),
 		steps: [2, 3, 5],
 		rows: [row(x('Vận may', '運勢'), LUCK, 1, 2, 3)],
 		extras: [
-			{ name: x('Đại cát', '大吉'), text: x('Một học sinh giá cao.', '高コストの生徒1人。') },
-			{ name: x('Trung cát', '中吉'), text: x('8 vàng.', '8コイン。') },
-			{ name: x('Tiểu cát', '小吉'), text: x('3 lượt đổi quân miễn phí.', '無料の入れ替え3回。') },
+			{ name: x('Đại cát', '大吉'), text: x('Một học sinh có giá tuyển cao.', '募集費用の高い生徒1人。') },
+			{ name: x('Trung cát', '中吉'), text: x('8 Credit.', '8クレジット。') },
+			{ name: x('Tiểu cát', '小吉'), text: x('3 vé tuyển lại, dùng thay Credit.', '再募集チケット3枚。') },
 			{ name: x('Đại hung', '大凶'), text: x('Không được gì, nhưng quẻ sau chắc chắn từ Trung cát trở lên.', '何ももらえないが、次は必ず中吉以上になる。') }
 		]
 	},

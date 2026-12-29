@@ -8,6 +8,8 @@ interface Template {
 	readonly scene: ThreeNS.Group;
 	readonly clips: ReadonlyMap<string, ThreeNS.AnimationClip>;
 	readonly switches: Switches;
+	/** Hòa hai động tác vào nhau thì hình bị kéo giãn, nên phải chuyển thẳng. */
+	readonly cut: boolean;
 	/** Đạo cụ chỉ hiện ra lúc tung EX. */
 	readonly props: readonly ThreeNS.Mesh[];
 	readonly dispose: () => void;
@@ -91,6 +93,7 @@ export class ChessModels {
 			scene: gltf.scene,
 			clips: new Map(gltf.animations.map((clip) => [clip.name, clip])),
 			switches,
+			cut: Boolean(gltf.scene.userData.cat_thang),
 			props: meshes.filter((mesh) => mesh.geometry.userData.chi_ex),
 			users: 0,
 			dispose: () => {
@@ -152,7 +155,10 @@ export class ChessModels {
 				action.clampWhenFinished = once;
 				action.timeScale = seconds ? Math.min(fastest, Math.max(1, clip.duration / seconds)) : 1;
 				action.setEffectiveWeight(1).play();
-				if (current && current !== action) current.crossFadeTo(action, fade, false);
+				if (current && current !== action) {
+					if (template.cut) current.stop();
+					else current.crossFadeTo(action, fade, false);
+				}
 				// Nhịp thở lệch nhau, không thì cả hàng cử động đều tăm tắp
 				else if (!current && !once) action.time = Math.random() * clip.duration;
 				current = action;

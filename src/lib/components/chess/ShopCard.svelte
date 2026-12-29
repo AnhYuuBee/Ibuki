@@ -1,4 +1,4 @@
-<!-- Một lá trong cửa hàng: ảnh chân dung, tên, trường, khoa và giá. -->
+<!-- Một học sinh đang chờ tuyển: ảnh chân dung, tên, trường, khoa và giá tuyển. -->
 <script lang="ts">
 	import { getStudentPortraitUrl } from '#lib/core/assets';
 	import { COST_COLOR } from '#lib/core/chess/rules';
@@ -10,28 +10,31 @@
 	interface Props {
 		unit: UnitInfo | null;
 		units: Units;
+		/** Ô chỉ có Special. */
+		wing?: boolean;
 		affordable: boolean;
 		/** Đang có mấy bản 1 sao, để nhắc sắp ghép được. */
 		owned: number;
 		completes: boolean;
 		onBuy: () => void;
 	}
-	let { unit, units, affordable, owned, completes, onBuy }: Props = $props();
+	let { unit, units, wing = false, affordable, owned, completes, onBuy }: Props = $props();
 	const entry = $derived(unit && entryOf(unit.student.id));
 </script>
 
 {#if unit && entry}
 	{@const s = unit.student}
-	<button type="button" class="card lg-press" class:poor={!affordable} class:owned={owned > 0} class:completes style:--cost={COST_COLOR[entry.cost]} onclick={onBuy}
-		aria-label={t(`Mua ${s.name}, ${entry.cost} vàng`, `${s.name}を${entry.cost}コインで購入`)}>
+	<button type="button" class="card lg-press" class:wing class:poor={!affordable} class:owned={owned > 0} class:completes style:--cost={COST_COLOR[entry.cost]} onclick={onBuy}
+		aria-label={t(`Tuyển ${s.name}, ${entry.cost} Credit`, `${s.name}を${entry.cost}クレジットで募集`)}>
 		<img src={getStudentPortraitUrl(s.id)} alt="" draggable="false" />
+		{#if wing}<span class="zone">Special</span>{/if}
 		<span class="types"><TypeIcon kind="bullet" value={s.bulletType} size={20} /><TypeIcon kind="armor" value={s.armorType} size={20} /></span>
-		{#if completes}<span class="up">{t('Lên sao', '★アップ')}</span>{:else if owned}<span class="up have">{owned}/3</span>{/if}
+		{#if completes}<span class="up"><span class="word">{t('Lên sao', '★アップ')}</span><span class="mark">★</span></span>{:else if owned}<span class="up have">{owned}/3</span>{/if}
 		<span class="traits">{#each groupsOfUnit(s.id) as group (group.key)}<i><TraitIcon rule={group} />{groupName(group, units)}</i>{/each}</span>
 		<span class="foot"><b>{s.baseName}</b><em>{entry.cost}</em></span>
 	</button>
 {:else}
-	<div class="card sold" aria-hidden="true"></div>
+	<div class="card sold" class:wing aria-hidden="true">{#if wing}<span class="zone">Special</span>{/if}</div>
 {/if}
 
 <style>
@@ -74,6 +77,26 @@
 		box-shadow: inset 0 0 0 1px rgb(255 224 242 / 0.1);
 		cursor: default;
 	}
+	.zone {
+		position: absolute;
+		inset: 0 0 auto;
+		padding-left: 8px;
+		background: #2f86d6;
+		color: #fff;
+		font-size: 13px;
+		font-weight: 800;
+		line-height: 22px;
+	}
+	.sold .zone {
+		opacity: 0.45;
+	}
+	.wing .types {
+		top: 1px;
+		right: 4px;
+	}
+	.wing .up {
+		top: 28px;
+	}
 	.poor img {
 		filter: grayscale(0.75) brightness(0.6);
 	}
@@ -109,6 +132,9 @@
 	.up.have {
 		background: rgb(20 8 38 / 0.82);
 		color: #ffe9b0;
+	}
+	.mark {
+		display: none;
 	}
 	.traits {
 		position: relative;
@@ -169,7 +195,7 @@
 		}
 		/* Ô chỉ rộng chừng 60 điểm ảnh: tên chiếm trọn hàng dưới, giá nằm trên góc ảnh */
 		.foot {
-			padding: 2px 3px 3px;
+			padding: 2px 1px 3px;
 		}
 		.foot b {
 			font-size: 13px;
@@ -184,10 +210,25 @@
 			height: 20px;
 			font-size: 13px;
 		}
+		.zone {
+			padding: 0;
+			letter-spacing: -0.03em;
+			line-height: 17px;
+			text-align: center;
+		}
+		.wing .up {
+			top: 21px;
+		}
+		.word {
+			display: none;
+		}
+		.mark {
+			display: inline;
+		}
 		.up {
 			top: 4px;
-			left: 4px;
-			padding: 0 5px;
+			left: 3px;
+			padding: 0 4px;
 			letter-spacing: -0.03em;
 			white-space: nowrap;
 		}

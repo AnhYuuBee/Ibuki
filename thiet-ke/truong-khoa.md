@@ -12,7 +12,7 @@ Có 27 nhóm: 12 Trường, 7 Khoa chiến đấu, 8 Khoa trang phục. Mỗi em
 2. **Ba loại nhóm có ba việc khác nhau.** Trường tạo lối chơi chính. Khoa chiến đấu đơn giản, dễ ghép kèm. Khoa trang phục là luật vui của các bản trang phục, và là khoa duy nhất của phần lớn các em ấy nên phải đủ mạnh để đứng một mình.
 3. **Mốc cao nhất phải thấy được bằng mắt**: xe tăng nã pháo, sóng biển tràn qua, pháo hoa nổ.
 4. **Mỗi nhóm nói gọn trong hai câu.** Dài hơn là quá phức tạp.
-5. **Kinh tế thì dồn lại rồi nhận một lần**, không nhỏ giọt vàng mỗi vòng.
+5. **Kinh tế thì dồn lại rồi nhận một lần**, không nhỏ giọt Credit mỗi nhiệm vụ.
 6. **Không có nhóm nào tự lao vào hàng sau của địch**, vì người chơi không có cách chống. Xung kích chỉ lao tới địch gần nhất.
 
 Điều 5 và 6 rút từ bài học của đội làm Đấu Trường Chân Lý (nguồn ở cuối).
@@ -26,7 +26,7 @@ Có 27 nhóm: 12 Trường, 7 Khoa chiến đấu, 8 Khoa trang phục. Mỗi em
 | Thủ chắc, kéo dài | Trinity, Phòng thủ, Tấn công, Phục vụ |
 | Tung kỹ năng liên tục | Millennium, Hậu cần, Sân khấu |
 | Tích lũy cho cuối ván | Shanhaijing (nguyên liệu), Thường ngày |
-| Gom vàng và quà | Abydos, Lễ hội |
+| Gom Credit và quà | Abydos, Lễ hội |
 | Tính vị trí đứng | Hyakkiyako (Đèn Lồng), Dạ hội, Sân khấu, Phòng thủ |
 | Phá đội hình địch | Valkyrie, Arius, Đồ bơi, Hỏa lực |
 | Dồn sức cho một em | Red Winter, Thể thao |
@@ -88,6 +88,7 @@ Vật che chắn là điểm nối giữa các khoa: Phòng thủ dựng, Hỏa 
 
 - Đủ số em ở một mốc thì hiệu quả được kích hoạt. Mốc cao thay cho mốc thấp, không cộng dồn hai mốc.
 - Hai quân cùng một học sinh chỉ tính là một em.
+- Special ở khu ngoài bàn cũng tính một em cho Trường và Khoa của mình. Nhờ vậy mọi mốc đều với tới được: từ cấp 8, 8 Striker cộng 2 Special là đủ cho mốc 10.
 
 ## Cách cân bằng
 
@@ -114,7 +115,20 @@ Sau đó cho các trường đánh vòng tròn với nhau, 120 trận mỗi cặ
 | 6–7 | 34% (Wild Hunt) tới 62% (Red Winter); riêng Liên Tuyến 7 em là 79% |
 | 8 | 34% (Gehenna) tới 59% (Trinity) |
 
-Abydos 5 em và Liên Tuyến 7 em thắng nhiều là do người chứ không do hiệu quả: muốn đủ số đó thì gần như phải có cả mấy em 4–5 vàng của nhóm. Tắt hiệu quả đi, hai đội này vẫn thắng 78% và 71% khi gặp đội cùng giá.
+Abydos 5 em và Liên Tuyến 7 em thắng nhiều là do người chứ không do hiệu quả: muốn đủ số đó thì gần như phải có cả mấy em giá 4–5 Credit của nhóm. Tắt hiệu quả đi, hai đội này vẫn thắng 78% và 71% khi gặp đội cùng giá.
+
+### Mốc cao khi có Special
+
+Đo ngày 29/12/2026: đội 9 Striker và 2 Special, đủ số em của trường, gặp đội cùng giá không có trường nào. 200 trận mỗi mốc.
+
+| Trường | Đủ 6 em | Đủ 8 em | Đủ 10 em |
+|---|---|---|---|
+| Gehenna | 89% | 97% | 100%, trận dài 11 giây |
+| Millennium | 94% | 100% | 100%, trận dài 11 giây |
+| Trinity | 88% | 100% | 100%, trận dài 17 giây |
+| Hyakkiyako | 94% | 100% | 100%, trận dài 13 giây |
+
+Liên Tuyến thắng 92% khi đủ 7 em và 100% khi đủ 9 em. Mốc cuối gần như chắc thắng là có chủ ý, vì phải dồn gần cả đội cho một trường.
 
 ### Kết quả đo 15 khoa
 
@@ -136,7 +150,6 @@ Nhóm tích lũy hoặc cho quà (Abydos, Shanhaijing, Lễ hội, Thường ng�
 
 ## Còn phải quyết
 
-- Khi có khu Special, mỗi Special có tính thêm một em cho Trường và Khoa của mình không? Mốc 10 và mốc 9 của Liên Tuyến đang chờ câu trả lời này; nếu có thì phải đo lại các mốc.
 - Lớp **Câu lạc bộ**: tạm gác, vì 27 nhóm đã nhiều.
 
 ## Đang có gì trong game
