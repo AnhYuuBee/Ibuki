@@ -28,7 +28,7 @@
 	}
 	.yards {
 		display: grid;
-		grid-template-columns: 1fr 1fr;
+		grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
 		gap: 16px;
 		width: 100%;
 	}
@@ -104,10 +104,28 @@
 			font-size: 28px;
 		}
 		.yards {
-			gap: 10px;
+			grid-template-columns: 1fr;
+			gap: 14px;
+		}
+		.yards button {
+			display: grid;
+			grid-template-columns: 132px 1fr;
+			grid-template-rows: auto 1fr;
+			gap: 2px 8px;
+		}
+		.view {
+			grid-row: 1 / 3;
+			align-self: start;
+			border-radius: 16px;
+		}
+		.view i {
+			top: 6px;
+			right: 6px;
+			width: 28px;
+			height: 28px;
 		}
 		b {
-			font-size: 16px;
+			font-size: 17px;
 			line-height: 1.25;
 		}
 	}

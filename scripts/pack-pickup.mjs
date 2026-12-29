@@ -112,7 +112,12 @@ const EXTRAS = [
 	{ id: 126007, name: 'Trực thăng của Ayane', file: 'Ayane (Swimsuit).glb', shift: [0, 0.4, 0], scale: 0.38, clips: vehicle('') },
 	{ id: 126017, name: 'Xe tăng của Rana', file: 'Rana.glb', scale: 0.56, clips: vehicle('SM032201_', { ex: 'Ex01' }) },
 	{ id: 120029, name: 'Ô và ghế dài của Mimori', file: 'Mimori (Swimsuit).glb', only: /CH0183_Prop/, scale: 0.72, clips: { rise: 'Exs_prop' } },
-	{ id: 126012, name: 'Ghế cứu hộ của Kirino', file: 'Kirino (Swimsuit).glb', scale: 0.72, clips: { idle: 'Normal_Ilde', rise: 'Appear', death: 'Vital_Death' } }
+	{ id: 126012, name: 'Ghế cứu hộ của Kirino', file: 'Kirino (Swimsuit).glb', scale: 0.72, clips: { idle: 'Normal_Ilde', rise: 'Appear', death: 'Vital_Death' } },
+	// Ibuki dạo chơi quanh sân đấu bãi biển, xem arena-ibuki.ts
+	{
+		id: 320060, name: 'Ibuki trên bãi biển', file: 'Ibuki (Swimsuit).glb',
+		clips: { idle: 'Cafe_Idle', walk: 'Cafe_Walk', joy: 'Cafe_Reaction', dig: 'Cafe_my_event094_sandbath_01', shell: 'Exs02', picnic: 'Exs03', sit: 'Victory_End_Interaction', wave: 'Formation_Idle', fan: 'Tactical_Start' }
+	}
 ];
 
 /* ---------- Đọc bằng three.js (không cần ảnh) để biết bộ phận nào thật sự hiện ra ---------- */

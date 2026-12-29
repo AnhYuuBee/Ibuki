@@ -1,27 +1,32 @@
-import { ARENAS, BACK_Z, LAYOUT, POSE, project, type ArenaId, type ArenaLayout, type ArenaView } from './arena';
+import { ARENAS, BACK_Z, FLOOR_Y, LAYOUT, POSE, onPlane, project, type ArenaId, type ArenaLayout, type ArenaView } from './arena';
+import type { Beach } from './arena-beach';
+import { BEACH, BeachPainter } from './arena-beach-gl';
 import SPOTS from './arena-spots.json';
+import { COMMON, HEART, PLACE, Program, readImage, rgb, textureOf } from './gl-program';
 import { COLS } from '#lib/core/chess/rules';
 
 /**
  * Phần sống động của sân đấu, vẽ chồng lên ảnh dựng sẵn bằng WebGL: nước gợn hay nắng lay trên sàn, vòng sáng quanh bàn,
  * đèn bật tắt được, khói cà phê, cánh hoa rơi và mọi thứ người xem chạm vào.
- * Mỗi sân cần ba ảnh trong static/san-dau: `<sân>-<màn>` là cảnh, `-san` là chỗ nào thuộc mặt sàn, `-den` là lúc tắt đèn còn sáng bao nhiêu phần.
+ * Mỗi sân cần các ảnh sau trong static/san-dau: `<sân>-<màn>` là cảnh, `-san` là chỗ nào thuộc mặt sàn, `-den` là lúc tắt đèn còn sáng bao nhiêu phần
+ * (chỉ khi sân có đèn), `-sau` là đồ vật nhô ra trước mặt sàn bao xa (chỉ khi có nhân vật chạy quanh sân).
  */
 export type Mood = 'plan' | 'fight' | 'won' | 'lost';
 
 type Point = readonly [x: number, y: number, z: number];
-interface Spots { readonly lamps: readonly Point[]; readonly cups: readonly Point[]; readonly steam: readonly Point[] }
+/** `shore` chỉ có ở sân bãi biển: tâm và bán kính của đường bờ. */
+interface Spots { readonly lamps: readonly Point[]; readonly cups: readonly Point[]; readonly steam: readonly Point[]; readonly shore?: Point }
 const spotsOf = (key: SceneKey) => (SPOTS as unknown as Readonly<Record<SceneKey, Spots>>)[key];
 type SceneKey = `${ArenaId}-${ArenaLayout}`;
 
-/** Mặt sàn hay mặt nước nằm thấp hơn mặt bàn chừng này. */
-const FLOOR_Y = -0.62;
 /** Vòng sáng quanh bàn: tâm theo z, rồi bán kính ngang và dọc. */
 const RING: Readonly<Record<SceneKey, Point>> = {
 	'shittim-wide': [0.35, 6.75, 6.75],
 	'shittim-tall': [0.45, 7.3, 7.3],
 	'cafe-wide': [0.35, 5.68, 5.58],
-	'cafe-tall': [0.7, 5.3, 6.3]
+	'cafe-tall': [0.7, 5.3, 6.3],
+	'ibuki-wide': [0.35, 5.9, 5.75],
+	'ibuki-tall': [0.4, 5.5, 6.2]
 };
 const MOTES = 34;
 const BURST = 110;
@@ -30,22 +35,6 @@ const GRID = [32, 20] as const;
 const MAX_LAMPS = Math.max(1, ...Object.values(SPOTS).map((it) => it.lamps.length));
 const TAPS = 3;
 
-const COMMON = `#version 300 es
-precision highp float;
-uniform vec2 size, axis;
-uniform vec3 eye;
-uniform vec2 turn;
-uniform float scale, time;
-`;
-/** Trái tim đặt đứng, tâm ở gốc, cao chừng 1; âm là bên trong. */
-const HEART = `
-float heart(vec2 q) {
-	q = vec2(abs(q.x), .55 - q.y);
-	if (q.x + q.y > 1.) return length(q - vec2(.25, .75)) - .35355;
-	vec2 a = q - vec2(0., 1.), b = q - .5 * max(q.x + q.y, 0.);
-	return sqrt(min(dot(a, a), dot(b, b))) * sign(q.x - q.y);
-}
-`;
 /** Lưới thưa phủ kín khung; mỗi góc lưới tính sẵn chỗ đó theo đèn nào. */
 const FLOOR_VERTEX = `${COMMON}
 uniform vec3 lamps[${MAX_LAMPS}];
@@ -109,7 +98,7 @@ void main() {
 	float far = length(p - vec2(0., ring.x));
 	if (open > .01) c = floorAt(c, p, open, far);
 	// Đang đánh thì xung quanh dịu xuống cho mắt dồn vào bàn
-	c *= 1. - fight * DIM * smoothstep(5.2, 9.5, far);
+	c = over(c * (1. - fight * DIM * smoothstep(5.2, 9.5, far)), p);
 	if (wave > 0. && wave < 1.) {
 		float d = far - 3. - wave * 13.;
 		c += waveTint * WAVE * (smoothstep(1.7, 0., abs(d)) * .3 + smoothstep(.16, 0., abs(d)) * .7) * (1. - wave) * (.12 + .88 * open);
@@ -119,6 +108,7 @@ void main() {
 const SCENE: Readonly<Record<ArenaId, string>> = {
 	shittim: `
 const float DIM = .34, WAVE = 1.;
+vec3 over(vec3 c, vec2 p) { return c; }
 vec2 sway(vec2 p, float wet) {
 	flow = vec2(
 		sin(p.y * 2.3 + time * .8 + sin(p.x * 1.4 + time * .37) * 1.4) + .5 * sin(p.y * 5.1 - time * 1.3 + p.x * 2.),
@@ -156,6 +146,7 @@ vec3 floorAt(vec3 c, vec2 p, float wet, float far) {
 }`,
 	cafe: `
 const float DIM = .4, WAVE = .7;
+vec3 over(vec3 c, vec2 p) { return c; }
 vec2 sway(vec2 p, float open) { return vec2(0.); }
 vec3 floorAt(vec3 c, vec2 p, float open, float far) {
 	// Nắng qua ô cửa lay nhẹ như có tán cây ngoài hiên
@@ -187,10 +178,11 @@ vec3 floorAt(vec3 c, vec2 p, float open, float far) {
 		c = mix(c, vec3(1., .98, .96), fade * band(h, 0., .08));
 	}
 	return c + open * star(p * .9, .3) * vec3(1., .93, .86) * .8;
-}`
+}`,
+	ibuki: BEACH
 };
 /** Các hạt bay: cánh hoa và trái tim rơi quanh năm, pháo hoa lúc thắng, chùm tim khi chạm. */
-const MOTE_VERTEX = `${COMMON}
+const MOTE_VERTEX = `${COMMON}${PLACE}
 uniform float sweet, burst;
 uniform vec4 from;
 out vec4 look;
@@ -218,11 +210,8 @@ void main() {
 		at = vec3(b * 26. - 13. + life * 3.4 + sin(time * .7 + i) * .4, 5.4 - life * 6., c * 15. - 9.5 + sin(time * .5 + i * 2.) * .3);
 		alpha = smoothstep(0., .08, life) * smoothstep(1., .93, life);
 	}
-	vec3 d = at - eye;
-	float depth = -d.y * turn.x - d.z * turn.y;
-	vec2 t = vec2(d.x, d.y * turn.y - d.z * turn.x) / depth;
-	vec2 px = axis + vec2(t.x, -t.y) * scale;
-	gl_Position = vec4(px / size * vec2(2., -2.) + vec2(-1., 1.), 0., 1.);
+	float depth;
+	place(at, depth);
 	gl_PointSize = (.15 + c * .1 + love * (burst > 0. || from.w >= 0. ? .1 : .03)) * scale / depth;
 	look = love > .5 ? vec4(sin(time * 1.6 + i) * .45, 1., alpha, 1. + hash(i + 5.)) : vec4(i * 1.7 + time * (1. + b * 1.6), abs(sin(time * (1.2 + a) + i)) * .75 + .25, alpha, 0.);
 }`;
@@ -247,14 +236,12 @@ void main() {
 	color = vec4(mix(vec3(1., .85, .93), vec3(1., .56, .76), q.x * .5 + .5) * a, a);
 }`;
 /** Khói cà phê: hai sợi uốn lượn trên mỗi tách. */
-const STEAM_VERTEX = `${COMMON}
+const STEAM_VERTEX = `${COMMON}${PLACE}
 in vec4 cup;
 out vec2 look;
 void main() {
-	vec3 d = cup.xyz + vec3(0., .38, 0.) - eye;
-	float depth = -d.y * turn.x - d.z * turn.y;
-	vec2 px = axis + vec2(d.x, -d.y * turn.y + d.z * turn.x) / depth * scale;
-	gl_Position = vec4(px / size * vec2(2., -2.) + vec2(-1., 1.), 0., 1.);
+	float depth;
+	place(cup.xyz + vec3(0., .38, 0.), depth);
 	gl_PointSize = .8 * scale / depth;
 	look = vec2(cup.w, float(gl_VertexID) * 1.7);
 }`;
@@ -277,10 +264,13 @@ interface Picture {
 	readonly plate: WebGLTexture;
 	readonly ground: WebGLTexture;
 	readonly dark: WebGLTexture;
+	readonly front: WebGLTexture | null;
 	/** Chỗ này có thuộc mặt sàn không, hỏi theo tọa độ ảnh 0 tới 1. */
 	readonly isFloor: (u: number, v: number) => boolean;
 }
 interface Tap { x: number; z: number; at: number }
+/** Vừa chạm trúng chỗ nào; `flat` là mặt sàn, không thì một món đồ. */
+export interface Touched { readonly x: number; readonly z: number; readonly flat: boolean }
 
 export interface ArenaMoment {
 	readonly arena: ArenaId;
@@ -288,27 +278,25 @@ export interface ArenaMoment {
 	readonly mood: Mood;
 	/** Dương là chuỗi thắng, âm là chuỗi thua. */
 	readonly streak: number;
-	/** Số Credit Cafe sẽ sinh ra, cũng là số tách bốc khói. */
+	/** Số Credit Cafe sẽ sinh ra, cũng là số tách bốc khói hay số pudding trên khay. */
 	readonly interest: number;
 	readonly width: number;
 	readonly height: number;
 	/** Số điểm ảnh thật cho một điểm CSS. */
 	readonly ratio: number;
-}
-
-/** Điểm chạm (tọa độ tan) kéo xuống mặt phẳng cao `y`. */
-function onPlane(layout: ArenaLayout, tx: number, ty: number, y: number): { x: number; z: number } {
-	const { pitch, y: up, z } = POSE[layout];
-	const k = (y - up) / (ty * Math.cos(pitch) - Math.sin(pitch));
-	return { x: tx * k, z: z - k * (Math.cos(pitch) + ty * Math.sin(pitch)) };
+	/** Chỉ sân bãi biển mới có. */
+	readonly beach: Beach | null;
 }
 
 export class ArenaPainter {
 	readonly #gl: WebGL2RenderingContext;
-	readonly #floors: Readonly<Record<ArenaId, Program>>;
+	readonly #floors = new Map<ArenaId, Program>();
 	readonly #motes: Program;
 	readonly #steam: Program;
 	readonly #cups: WebGLBuffer;
+	/** Sân không có đèn thì dùng tấm trắng này thay cho ảnh tắt đèn. */
+	readonly #white: WebGLTexture;
+	#shoreline: BeachPainter | null = null;
 	readonly #pictures = new Map<SceneKey, Picture | null>();
 	/** Đèn nào người xem đã tắt, và độ sáng đang có của từng đèn. */
 	readonly #lamps = new Map<SceneKey, { off: boolean; level: number }[]>();
@@ -328,17 +316,21 @@ export class ArenaPainter {
 
 	constructor(gl: WebGL2RenderingContext) {
 		this.#gl = gl;
-		const floor = (id: ArenaId) => new Program(gl, FLOOR_VERTEX, FLOOR.replace('//SCENE', SCENE[id]));
-		this.#floors = { shittim: floor('shittim'), cafe: floor('cafe') };
 		this.#motes = new Program(gl, MOTE_VERTEX, MOTE);
 		this.#steam = new Program(gl, STEAM_VERTEX, STEAM);
 		this.#cups = gl.createBuffer();
 		gl.bindVertexArray(gl.createVertexArray());
 		gl.bindBuffer(gl.ARRAY_BUFFER, this.#cups);
-		gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+		this.#white = textureOf(gl, new ImageData(new Uint8ClampedArray([255, 255, 255, 255]), 1, 1));
 		gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 	}
 
+	/** Sân nào chưa mở tới thì chưa biên dịch. */
+	#floorOf(id: ArenaId): Program {
+		const it = this.#floors.get(id) ?? new Program(this.#gl, FLOOR_VERTEX, FLOOR.replace('//SCENE', SCENE[id]));
+		this.#floors.set(id, it);
+		return it;
+	}
 	#pictureOf(key: SceneKey): Picture | null {
 		if (!this.#pictures.has(key)) {
 			this.#pictures.set(key, null);
@@ -348,32 +340,19 @@ export class ArenaPainter {
 	}
 	async #load(key: SceneKey): Promise<Picture> {
 		const gl = this.#gl;
-		const images = await Promise.all(
-			['', '-san', '-den'].map(async (part) => {
-				const image = new Image();
-				image.src = `/san-dau/${key}${part}.webp`;
-				await image.decode();
-				return image;
-			})
-		);
-		const [plate, ground, dark] = images.map((image, i) => {
-			const texture = gl.createTexture();
-			gl.activeTexture(gl.TEXTURE0);
-			gl.bindTexture(gl.TEXTURE_2D, texture);
-			gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
-			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-			if (i === 0) gl.generateMipmap(gl.TEXTURE_2D);
-			else gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-			return texture;
-		});
+		const spots = spotsOf(key);
+		const read = (part: string) => readImage(`/san-dau/${key}${part}.webp`);
+		const [plate, ground, dark, front] = await Promise.all([read(''), read('-san'), spots.lamps.length ? read('-den') : null, spots.shore ? read('-sau') : null]);
 		const small = document.createElement('canvas');
-		[small.width, small.height] = [256, Math.round((256 * images[1].naturalHeight) / images[1].naturalWidth)];
+		[small.width, small.height] = [256, Math.round((256 * ground.naturalHeight) / ground.naturalWidth)];
 		const pen = small.getContext('2d', { willReadFrequently: true })!;
-		pen.drawImage(images[1], 0, 0, small.width, small.height);
+		pen.drawImage(ground, 0, 0, small.width, small.height);
 		const { data } = pen.getImageData(0, 0, small.width, small.height);
 		return {
-			plate, ground, dark,
+			plate: textureOf(gl, plate, { mip: true }),
+			ground: textureOf(gl, ground),
+			dark: dark ? textureOf(gl, dark) : this.#white,
+			front: front && textureOf(gl, front),
 			isFloor: (u, v) => data[(Math.min(small.height - 1, Math.floor(v * small.height)) * small.width + Math.min(small.width - 1, Math.floor(u * small.width))) * 4] > 127
 		};
 	}
@@ -381,16 +360,23 @@ export class ArenaPainter {
 		return this.#lamps.get(key) ?? this.#lamps.set(key, spotsOf(key).lamps.map(() => ({ off: false, level: 1 }))).get(key)!;
 	}
 
-	/** Người xem chạm vào sân ở điểm (`tx`, `ty`) tính theo tan. Chạm trúng bàn cờ thì bỏ qua. */
-	touch(layout: ArenaLayout, tx: number, ty: number): void {
+	/** Điểm (`tx`, `ty`) của khung hình có phải mặt sàn trống không; ngoài ảnh hoặc chưa tải xong cũng là không. */
+	isFloor(layout: ArenaLayout, tx: number, ty: number): boolean {
+		const picture = this.#shown?.endsWith(layout) && this.#pictures.get(this.#shown);
+		const { x: half, top, bottom } = POSE[layout].span;
+		const [u, v] = [(tx + half) / half / 2, (top - ty) / (top - bottom)];
+		return !!picture && u >= 0 && v >= 0 && u <= 1 && v <= 1 && picture.isFloor(u, v);
+	}
+
+	/** Người xem chạm vào sân ở điểm (`tx`, `ty`) tính theo tan. Chạm trúng bàn cờ hay đèn thì trả về null. */
+	touch(layout: ArenaLayout, tx: number, ty: number): Touched | null {
 		const key = this.#shown;
-		const picture = key && this.#pictures.get(key);
-		if (!key || !picture || !key.endsWith(layout)) return;
+		if (!key || !this.#pictures.get(key) || !key.endsWith(layout)) return null;
 		const now = performance.now();
 		const { x: wing, z: row, bench } = LAYOUT[layout];
 		const top = onPlane(layout, tx, ty, 0);
-		if (Math.abs(top.x) < COLS / 2 + 0.7 && top.z > -Math.max(BACK_Z, layout === 'tall' ? row : 0) - 0.7 && top.z < bench + 0.6) return;
-		if (Math.hypot(Math.abs(top.x) - wing, Math.abs(top.z) - row) < 0.8) return;
+		if (Math.abs(top.x) < COLS / 2 + 0.7 && top.z > -Math.max(BACK_Z, layout === 'tall' ? row : 0) - 0.7 && top.z < bench + 0.6) return null;
+		if (Math.hypot(Math.abs(top.x) - wing, Math.abs(top.z) - row) < 0.8) return null;
 
 		// Đèn: chạm vào bóng hay thân đèn đều được
 		const depth = POSE[layout].y / Math.sin(POSE[layout].pitch);
@@ -403,20 +389,25 @@ export class ArenaPainter {
 		if (lamp >= 0) {
 			const it = this.#lampsOf(key)[lamp];
 			it.off = !it.off;
-			return;
+			return null;
 		}
 		const { x: half, top: high, bottom } = POSE[layout].span;
-		const [u, v] = [(tx + half) / half / 2, (high - ty) / (high - bottom)];
-		if (u < 0 || v < 0 || u > 1 || v > 1) return;
-		const flat = picture.isFloor(u, v);
+		if (Math.abs(tx) > half || ty > high || ty < bottom) return null;
+		const flat = this.isFloor(layout, tx, ty);
 		const at = onPlane(layout, tx, ty, flat ? FLOOR_Y : 0.1);
 		if (flat) this.#drops[this.#taps++ % TAPS] = { ...at, at: now };
 		else this.#pokes[this.#taps++ % TAPS] = { x: tx, z: ty, at: now };
 		if (key.startsWith('cafe')) this.#puffs.push({ at: [at.x, flat ? FLOOR_Y : 0.1, at.z], since: now });
+		return { ...at, flat };
+	}
+
+	/** Sân đang hiện rõ trên màn hình; đang tối đi để đổi cảnh thì chưa có. */
+	get showing(): ArenaId | null {
+		return this.#shown && this.#show > 0.6 ? (this.#shown.slice(0, this.#shown.indexOf('-')) as ArenaId) : null;
 	}
 
 	/** Vẽ một khung; trả về false khi ảnh của sân chưa tải xong. */
-	paint({ arena, view, mood, streak, interest, width, height, ratio }: ArenaMoment, now: number): boolean {
+	paint({ arena, view, mood, streak, interest, width, height, ratio, beach }: ArenaMoment, now: number): boolean {
 		const gl = this.#gl;
 		const dt = Math.min(0.1, (now - this.#last) / 1000);
 		this.#last = now;
@@ -430,8 +421,7 @@ export class ArenaPainter {
 		const picture = key && this.#pictures.get(key);
 		if (!key || !picture || !key.endsWith(view.layout)) return false;
 		if (!swap) this.#show = Math.min(1, this.#show + dt * 2.6);
-		const id: ArenaId = key.startsWith('cafe') ? 'cafe' : 'shittim';
-		const sweet = id === 'cafe';
+		const id = key.slice(0, key.indexOf('-')) as ArenaId;
 
 		this.#since += dt;
 		if (mood !== this.#mood) [this.#mood, this.#since] = [mood, mood === 'plan' ? 1e9 : 0];
@@ -454,7 +444,7 @@ export class ArenaPainter {
 		};
 
 		gl.disable(gl.BLEND);
-		const floor = use(this.#floors[id]);
+		const floor = use(this.#floorOf(id));
 		floor.set('span', pose.span.x, pose.span.top, pose.span.bottom);
 		floor.set('ring', ...RING[key]);
 		floor.set('rim', ...rgb(ARENAS[id].rim));
@@ -465,6 +455,11 @@ export class ArenaPainter {
 		this.#pokes.forEach(({ x, z, at }, i) => floor.set(`poke[${i}]`, x, z, Math.min(9, (now - at) / 1000)));
 		floor.set('wave', this.#since / (mood === 'fight' ? 1.3 : 2.2));
 		floor.set('waveTint', ...WAVE[mood === 'won' || mood === 'lost' ? mood : 'fight']);
+		const { shore, cups } = spotsOf(key);
+		if (shore) {
+			floor.set('shore', ...shore);
+			floor.set('gloom', mood === 'lost' ? Math.min(1, this.#since * 1.4) * Math.max(0, Math.min(1, (6 - this.#since) / 2)) : 0);
+		}
 		this.#lightLamps(floor, key, view.layout, dt, now);
 		([['plate', picture.plate], ['ground', picture.ground], ['dark', picture.dark]] as const).forEach(([name, texture], i) => {
 			gl.activeTexture(gl.TEXTURE0 + i);
@@ -475,9 +470,14 @@ export class ArenaPainter {
 
 		if (this.#show < 0.6) return true;
 		gl.enable(gl.BLEND);
+		if (picture.front) {
+			this.#shoreline ??= new BeachPainter(gl, this.#cups);
+			if (beach?.layout === view.layout) this.#shoreline.paint(use, { beach, layout: view.layout, front: picture.front, cups, interest, won: mood === 'won' ? this.#since : -1 }, now, dt);
+			return true;
+		}
 		this.#drawSteam(use, key, interest, dt);
 		const motes = use(this.#motes);
-		motes.set('sweet', sweet ? 1 : 0);
+		motes.set('sweet', id === 'cafe' ? 1 : 0);
 		motes.set('burst', 0);
 		motes.set('from', 0, 0, 0, -1);
 		gl.drawArrays(gl.POINTS, 0, MOTES);
@@ -529,6 +529,7 @@ export class ArenaPainter {
 		use(this.#steam);
 		gl.bindBuffer(gl.ARRAY_BUFFER, this.#cups);
 		gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
+		gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
 		gl.enableVertexAttribArray(0);
 		gl.drawArrays(gl.POINTS, 0, all.length);
 		gl.disableVertexAttribArray(0);
@@ -540,43 +541,3 @@ export class ArenaPainter {
 }
 
 const WAVE = { fight: [1, 0.62, 0.85], won: [1, 0.82, 0.4], lost: [0.35, 0.5, 1] } as const;
-
-function rgb(hex: string): [number, number, number] {
-	const n = parseInt(hex.slice(1), 16);
-	return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
-}
-
-/** Một cặp shader và các biến của nó. */
-class Program {
-	readonly #gl: WebGL2RenderingContext;
-	readonly #it: WebGLProgram;
-	readonly #places = new Map<string, WebGLUniformLocation | null>();
-
-	constructor(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
-		this.#gl = gl;
-		const it = (this.#it = gl.createProgram());
-		for (const [kind, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
-			const shader = gl.createShader(kind)!;
-			gl.shaderSource(shader, source);
-			gl.compileShader(shader);
-			gl.attachShader(it, shader);
-		}
-		gl.bindAttribLocation(it, 0, 'cup');
-		gl.linkProgram(it);
-		if (!gl.getProgramParameter(it, gl.LINK_STATUS)) throw new Error(gl.getAttachedShaders(it)!.map((o) => gl.getShaderInfoLog(o)).join('\n') || gl.getProgramInfoLog(it)!);
-	}
-	#place(name: string): WebGLUniformLocation | null {
-		if (!this.#places.has(name)) this.#places.set(name, this.#gl.getUniformLocation(this.#it, name));
-		return this.#places.get(name)!;
-	}
-	use(): void {
-		this.#gl.useProgram(this.#it);
-	}
-	set(name: string, ...v: number[]): void {
-		const { uniform1f, uniform2f, uniform3f, uniform4f } = this.#gl;
-		([uniform1f, uniform2f, uniform3f, uniform4f][v.length - 1] as (at: WebGLUniformLocation | null, ...v: number[]) => void).call(this.#gl, this.#place(name), ...v);
-	}
-	unit(name: string, i: number): void {
-		this.#gl.uniform1i(this.#place(name), i);
-	}
-}

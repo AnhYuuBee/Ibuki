@@ -5,7 +5,7 @@ canh.py tả cảnh, bay-wide.py và bay-tall.py xếp đồ cho màn ngang và 
 Máy quay của bàn cờ đứng yên nên cả cảnh được tính sáng sẵn thành ảnh, lúc chơi gần như không tốn gì.
 Góc máy ở đây phải khớp POSE trong src/lib/client/arena.ts.
 
-    python dung.py shittim|cafe wide|tall <thư mục ra> [--scale 0.33] [--samples 48] [--off | --mask]
+    python dung.py shittim|cafe|ibuki wide|tall <thư mục ra> [--scale 0.33] [--samples 48] [--off | --mask | --depth | --atlas]
 
 Trục tọa độ viết theo three.js: x sang phải, y lên trên, z về phía người xem.
 """
@@ -30,6 +30,8 @@ args.add_argument('--scale', type=float, default=1)
 args.add_argument('--samples', type=int, default=96)
 args.add_argument('--off', action='store_true', help='tắt đèn, để so ra phần sáng của đèn')
 args.add_argument('--mask', action='store_true', help='chỉ xem chỗ nào là mặt sàn, và ghi vị trí đèn cùng tách nóng cho trang web')
+args.add_argument('--depth', action='store_true', help='đồ vật nhô ra trước mặt sàn bao xa, để nhân vật chạy trên sân biết lúc nào bị che')
+args.add_argument('--atlas', action='store_true', help='các món rời trong SPRITES của cảnh, mỗi món một ô, nền trong suốt')
 args.add_argument('--crop', type=float, nargs=4, help='chỉ dựng một phần: trái dưới phải trên, từ 0 tới 1')
 A = args.parse_args(sys.argv[1:])
 HERE = ROOT / A.theme
@@ -461,8 +463,44 @@ if A.mask:
     c.samples, c.use_denoising, c.max_bounces = 8, False, 0
     spots = ROOT.parents[1] / 'src/lib/client/arena-spots.json'
     book = json.loads(spots.read_text(encoding='utf8')) if spots.exists() else {}
-    book[f'{A.theme}-{A.layout}'] = {k: [[round(v, 2) for v in at] for at in list_] for k, list_ in (('lamps', LAMPS), ('cups', CUPS), ('steam', STEAM))}
+    more = {k: [round(v, 4) for v in it] if isinstance(it, tuple) else [[round(v, 2) for v in at] for at in it] for k, it in globals().get('MORE', {}).items()}
+    book[f'{A.theme}-{A.layout}'] = {k: [[round(v, 2) for v in at] for at in list_] for k, list_ in (('lamps', LAMPS), ('cups', CUPS), ('steam', STEAM))} | more
     spots.write_text(json.dumps(dict(sorted(book.items())), indent='\t') + '\n', encoding='utf8')
+if A.depth:
+    # Trên tia nhìn, điểm này nằm trước mặt sàn bao nhiêu (0 tới DEEP mét)
+    DEEP = 6
+
+    def ahead(n):
+        look = n.add('ShaderNodeVectorMath', {0: n.pos, 1: co.location}, operation='SUBTRACT').outputs[0]
+        axis = co.matrix_basis.to_3x3() @ Vector((0, 0, -1))
+        here = n.add('ShaderNodeVectorMath', {0: look, 1: axis}, operation='DOT_PRODUCT').outputs[1]
+        fall = n.add('ShaderNodeSeparateXYZ', {0: look}).outputs[2]
+        floor = n.math('MULTIPLY', here, n.math('DIVIDE', WATER - co.location.z, fall))
+        return n.add('ShaderNodeEmission', {'Color': (1, 1, 1, 1), 'Strength': n.math('DIVIDE', n.math('SUBTRACT', floor, here), DEEP, clamp=True)}).outputs[0]
+    co.rotation_mode, near = 'XYZ', material('truoc', ahead)
+    for ob in bpy.data.objects:
+        if ob.type in ('MESH', 'CURVE'):
+            for i in range(len(ob.data.materials)):
+                ob.data.materials[i] = near
+    c.samples, c.use_adaptive_sampling, c.use_denoising, c.max_bounces = 1, False, False, 0
+    c.pixel_filter_type, c.filter_width = 'BOX', 0.01
+    r.filepath = r.filepath.replace('.exr', '-sau.exr')
+if A.atlas:
+    # Bốn cột hai hàng; máy quay song song nghiêng như góc nhìn của bàn, mỗi ô rộng CELL mét
+    CELL, PX, TILT = 0.72, 160, math.radians(50)
+    for ob in bpy.data.objects:
+        if ob.type in ('MESH', 'CURVE'):
+            ob.hide_render = True
+    for i, make in enumerate(SPRITES):
+        make((i % 4 - 1.5) * CELL, 0, (i // 4 - 0.5) * CELL / math.sin(TILT))
+    bm = bmesh.new()
+    bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=6)
+    add('hung-bong', bm, solid('hung', '#ffffff', 1), smooth=False).is_shadow_catcher = True
+    cam.type, cam.ortho_scale, cam.shift_y = 'ORTHO', CELL * 4, 0
+    co.location, co.rotation_euler = P(0, math.sin(TILT) * 9, math.cos(TILT) * 9), (math.pi / 2 - TILT, 0, 0)
+    r.resolution_x, r.resolution_y, r.film_transparent = PX * 4, PX * 2, True
+    r.image_settings.color_mode = 'RGBA'
+    r.filepath = r.filepath.replace(f'{A.layout}.exr', 'vat.exr')
 if A.crop:
     r.use_border = r.use_crop_to_border = True
     r.border_min_x, r.border_min_y, r.border_max_x, r.border_max_y = A.crop

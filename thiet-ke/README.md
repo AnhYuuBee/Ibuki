@@ -11,7 +11,7 @@ Nơi ghi lại những gì đã thống nhất cho trò chơi, để không ph�
 | Chiêu EX của từng học sinh | Đang chơi thử | Đủ 191 Striker và 93 Special dùng **Cost thật và hiệu quả EX thật** của chính mình. Cách quy đổi ở [chieu-ex.md](chieu-ex.md), số liệu ở `src/lib/core/chess/ex.json` |
 | Khu Special | Đang chơi thử | Luật ở [chieu-ex.md](chieu-ex.md#khu-special) |
 | Cấp Sensei, Credit, AP, nhiệm vụ | Đang chơi thử | Luật chép theo TFT mùa 19, tên gọi theo Blue Archive. Bảng tên và số liệu ở [loi-choi.md](loi-choi.md) |
-| Sân đấu | Đang chơi thử | Hai sân chọn được: lớp học ngập nước trong Hộp Shittim và Cafe của Schale tông hồng, dựng bằng Blender. Ý nghĩa từng chỗ và cách dựng lại ở [san-dau.md](san-dau.md) |
+| Sân đấu | Đang chơi thử | Ba sân chọn được: lớp học ngập nước trong Hộp Shittim, Cafe của Schale tông hồng và bãi biển của Ibuki (Đồ bơi), dựng bằng Blender. Ý nghĩa từng chỗ và cách dựng lại ở [san-dau.md](san-dau.md) |
 | Âm thanh, trang bị, chơi online | Để sau | – |
 
 Trạng thái đi theo thứ tự: chưa làm → đang chơi thử → **đã chốt**. Chỉ ghi "đã chốt" khi chủ dự án đồng ý.
@@ -42,6 +42,7 @@ Trạng thái đi theo thứ tự: chưa làm → đang chơi thử → **đã c
 | 29/12/2026 | Giữ luật TFT nhưng **cách gọi và mô tả phải đậm chất Blue Archive**, như Tộc - Hệ đã thành Trường - Khoa. Bộ tên cụ thể đang dùng thử, xem [loi-choi.md](loi-choi.md#tên-gọi). |
 | 29/12/2026 | Sân đấu phải **đẹp như sân của TFT**, không còn là các hình khối vẽ bằng code. |
 | 29/12/2026 | Thêm sân thứ hai kiểu **quán cà phê tông hồng**, cũng có tương tác quanh sân. |
+| 29/12/2026 | Thêm sân thứ ba **mang phong cách của Ibuki (Đồ bơi)** trên bãi biển; Ibuki chạy nhặt vỏ sò quanh sân. |
 
 ## Đề xuất, chờ quyết
 

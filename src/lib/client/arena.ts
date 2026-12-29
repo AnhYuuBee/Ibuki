@@ -18,6 +18,14 @@ export const ARENAS = {
 		place: '#ffe9c4',
 		hot: '#ffffff',
 		shut: '#2a0f22'
+	},
+	ibuki: {
+		name: { vi: 'Bãi biển của Ibuki', ja: 'イブキのビーチ' },
+		about: { vi: 'Ibuki (Đồ bơi) chạy quanh sân nhặt vỏ sò rồi đem về trang trí lâu đài cát. Số pudding trên khay là số Credit Cafe sẽ sinh ra. Chạm vào cát, nước biển, quả bóng và cả Ibuki thử nhé.', ja: 'イブキ(水着)が貝がらを集めて、砂のお城を飾ります。お皿のプリンの数が、カフェの収益です。砂や海、ビーチボール、そしてイブキにも触れてみてください。' },
+		rim: '#0e3a4c',
+		place: '#ff6fa6',
+		hot: '#ffffff',
+		shut: '#43230f'
 	}
 } as const satisfies Record<string, { readonly name: Text; readonly about: Text; readonly rim: string; readonly place: string; readonly hot: string; readonly shut: string }>;
 export type ArenaId = keyof typeof ARENAS;
@@ -29,6 +37,8 @@ export type ArenaId = keyof typeof ARENAS;
  */
 export type ArenaLayout = 'wide' | 'tall';
 
+/** Mặt sàn, mặt nước hay mặt cát quanh bàn nằm thấp hơn mặt bàn chừng này. */
+export const FLOOR_Y = -0.62;
 export const BACK_Z = ((ROWS * 2 - 1) / 2) * 0.866;
 /**
  * Màn ngang còn thừa hai bên nên Special đứng hai bên sườn đội mình; màn dọc thì đứng một hàng giữa bàn và hàng chờ.
@@ -60,6 +70,13 @@ export function project(layout: ArenaLayout, x: number, y: number, z: number): {
 	const [dy, dz] = [y - up, z - back];
 	const depth = -dy * Math.sin(pitch) - dz * Math.cos(pitch);
 	return { x: x / depth, y: (dy * Math.cos(pitch) - dz * Math.sin(pitch)) / depth };
+}
+
+/** Ngược lại với `project`: điểm (`tx`, `ty`) của khung hình kéo xuống mặt phẳng cao `y`. */
+export function onPlane(layout: ArenaLayout, tx: number, ty: number, y: number): { x: number; z: number } {
+	const { pitch, y: up, z } = POSE[layout];
+	const k = (y - up) / (ty * Math.cos(pitch) - Math.sin(pitch));
+	return { x: tx * k, z: z - k * (Math.cos(pitch) + ty * Math.sin(pitch)) };
 }
 
 /** Phóng to hết mức mà cả bàn, hàng chờ và thanh máu hàng sau cùng vẫn nằm gọn trong khung `w` × `h`. */

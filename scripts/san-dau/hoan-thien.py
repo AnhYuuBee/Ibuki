@@ -4,6 +4,8 @@ Chỉnh màu ảnh vừa dựng rồi xuất webp cho trang web.
     python hoan-thien.py <ảnh .exr> <ảnh ra .webp|.png> [--expose 1.0] [--quality 82] [--rim 0B0D26]
     python hoan-thien.py <mặt nạ .exr> <ảnh ra .webp> --mask
     python hoan-thien.py <ảnh .exr> <ảnh ra .webp> --lamps <ảnh tắt đèn .exr>
+    python hoan-thien.py <độ sâu .exr> <ảnh ra .webp> --depth
+    python hoan-thien.py <món rời .exr> <ảnh ra .webp> --atlas
 
 Các bước: phơi sáng, lóa sáng quanh đèn, nén dải sáng, tăng sắc, mờ dần ra màu rìa ở bốn mép.
 """
@@ -23,6 +25,8 @@ args.add_argument('--quality', type=int, default=82)
 args.add_argument('--edge', type=float, default=0.07)
 args.add_argument('--rim', default='0B0D26', help='màu ở bốn mép ảnh, trùng `rim` của sân trong arena.ts')
 args.add_argument('--mask', action='store_true')
+args.add_argument('--depth', action='store_true')
+args.add_argument('--atlas', action='store_true')
 args.add_argument('--lamps', help='ảnh cùng góc lúc tắt đèn: ghi ra tỉ lệ sáng khi tắt so với khi bật')
 A = args.parse_args()
 
@@ -36,6 +40,10 @@ def read(path):
 
 im = read(A.src)
 h, w = im.shape[:2]
+if A.depth:
+    # Không nén mất dữ liệu: mép đồ vật mà nhòe thì nhân vật bị viền răng cưa
+    Image.fromarray((np.clip(im[..., 0], 0, 1) * 255 + 0.5).astype(np.uint8)).convert('RGB').save(A.out, lossless=True, method=6)
+    raise SystemExit(print(A.out, w, h, os.path.getsize(A.out) // 1024, 'KB'))
 if A.mask:
     # Thu mặt nước lại một chút rồi làm mềm mép, để nước gợn không kéo nhòe đồ vật bên cạnh
     m = cv2.GaussianBlur(cv2.erode(im[..., 0], np.ones((3, 3))), (0, 0), 1.3)
@@ -60,6 +68,17 @@ def grade(im):
     g = (im * [0.299, 0.587, 0.114]).sum(-1, keepdims=True)
     return np.clip(g + (im - g) * 1.14, 0, 1).astype(np.float32)
 
+
+if A.atlas:
+    alpha = np.clip(cv2.imread(A.src, cv2.IMREAD_UNCHANGED)[..., 3:4], 0, 1).astype(np.float32)
+    im = grade(im / np.maximum(alpha, 1e-3)) * (alpha > 0)
+    # Bóng đổ đen thui thì đổi sang nâu ấm và nhạt bớt cho hợp với mặt cát nắng
+    solid = np.clip(im.max(-1, keepdims=True) * 5, 0, 1)
+    im = im + (1 - solid) * np.float32([0.3, 0.19, 0.14])
+    alpha = np.clip((alpha - 0.06) / 0.94, 0, 1) * (0.5 + 0.5 * solid)
+    im = np.concatenate([im, alpha], -1)
+    Image.fromarray((np.clip(im, 0, 1) * 255 + 0.5).astype(np.uint8)).save(A.out, quality=90, method=6)
+    raise SystemExit(print(A.out, w, h, os.path.getsize(A.out) // 1024, 'KB'))
 
 im = grade(im)
 if A.lamps:

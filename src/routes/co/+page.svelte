@@ -1507,9 +1507,11 @@
 	.playing .veil.clear {
 		background: rgb(14 5 28 / 0.25);
 	}
-	.panel:has(.how),
-	.panel.wide {
+	.panel:has(.how) {
 		width: min(100%, 740px);
+	}
+	.panel.wide {
+		width: min(100%, 1040px);
 	}
 	.panel h2 {
 		font-size: 34px;
