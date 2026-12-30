@@ -9,6 +9,9 @@ export type Cost = 1 | 2 | 3 | 4 | 5;
 export type Star = 1 | 2 | 3;
 export type JobKey = 'tank' | 'raider' | 'assault' | 'heavy' | 'sniper' | 'support' | 'intel';
 
+/** Tuyến trên là hai hàng sát đối thủ, tuyến dưới là hai hàng sau. */
+export type Line = 'front' | 'back';
+
 /** Striker đứng trên bàn; Special đứng ngoài bàn, không trúng đòn và chỉ tung EX. */
 export type Squad = 'striker' | 'special';
 
@@ -17,8 +20,10 @@ export interface Entry {
 	readonly squad: Squad;
 	/** Giá vàng; Cost của chiêu EX nằm trong `ex`. */
 	readonly cost: Cost;
-	/** Cách đánh: quyết định máu, tầm bắn và chỗ đứng. */
+	/** Cách đánh: quyết định máu, sức bắn và tầm bắn. */
 	readonly job: JobKey;
+	/** Tuyến hợp với em ấy; Special đứng ngoài bàn nên không có. */
+	readonly line: Line | null;
 	readonly school: string;
 	/** Trường và các khoa được tính khi gom nhóm. */
 	readonly groups: readonly string[];
@@ -29,8 +34,8 @@ export interface Entry {
 	/** Hai bản của cùng một người không cùng xuất hiện trong một ván. */
 	readonly person: string;
 }
-const ALL: readonly Entry[] = students.map(({ id, name, squad, cost, job, school, khoa, form }) => ({
-	id, squad: squad as Squad, cost: cost as Cost, job: job as JobKey, school, groups: [school, ...khoa], ex: EX.get(id)!, form, person: PERSON[id] ?? name.replace(/ \(.*/, '')
+const ALL: readonly Entry[] = students.map(({ id, name, squad, cost, job, line, school, khoa, form }) => ({
+	id, squad: squad as Squad, cost: cost as Cost, job: job as JobKey, line: (line ?? null) as Line | null, school, groups: [school, ...khoa], ex: EX.get(id)!, form, person: PERSON[id] ?? name.replace(/ \(.*/, '')
 }));
 /** Mọi Striker và Special có thể ra sân; mỗi ván chỉ rút một phần, xem draft.ts. */
 export const ROSTER: readonly Entry[] = ALL.filter((it) => it.squad === 'striker');
@@ -49,6 +54,7 @@ export type Facts = ReadonlyMap<number, UnitFacts>;
 export const COLS = 7;
 /** Mỗi bên bốn hàng; hàng 0 là hàng sát đối thủ. */
 export const ROWS = 4;
+export const LINE_ROWS: Readonly<Record<Line, readonly number[]>> = { front: [0, 1], back: [2, 3] };
 export const BENCH = 9;
 export const PLAYERS = 8;
 /** Hai chỗ Special mở ở các cấp này; ô Special trong cửa hàng mở cùng lúc với chỗ đầu tiên. */
@@ -78,24 +84,29 @@ export const JOB_STATS: Readonly<Record<JobKey, JobStats>> = {
 	support: { hp: 560, atk: 34, rate: 0.65, range: 4, armor: 22 },
 	intel: { hp: 540, atk: 40, rate: 0.7, range: 4, armor: 20 }
 };
+/** Em không thuộc Phòng thủ hay Xung kích mà vẫn đứng tuyến trên: dày máu, dày giáp hơn, đổi lại phải đánh gần hơn. */
+const FRONT_HP = 1.3;
+const FRONT_ARMOR = 12;
+const FRONT_RANGE = 3;
 /** Special không đứng trên bàn: HP chỉ dùng để tính cho xe và vật che chắn gọi ra, còn `rate` là nhịp nạp năng lượng. */
 const WING_STATS: JobStats = { hp: 620, atk: 45, rate: 0.65, range: 6, armor: 20 };
 const COST_POWER: Readonly<Record<Cost, number>> = { 1: 1, 2: 1.12, 3: 1.28, 4: 1.5, 5: 1.8 };
 
 /** Chỉ số gốc theo giá và sao, chưa tính Trường - Khoa. */
-export function baseStats({ job, squad, cost, ex }: Entry, star: Star) {
+export function baseStats({ job, line, squad, cost, ex }: Entry, star: Star) {
 	const wing = squad === 'special';
 	const base = wing ? WING_STATS : JOB_STATS[job];
 	const power = COST_POWER[cost];
 	const { tune = 1, body = 1 } = ex;
-	// Em đứng trước được bù bằng máu, em đứng sau được bù bằng sức bắn
-	const front = !wing && (job === 'tank' || job === 'raider');
+	// Em tuyến trên được bù bằng máu, em tuyến dưới được bù bằng sức bắn
+	const front = line === 'front';
+	const close = front && job !== 'tank' && job !== 'raider';
 	return {
-		hp: Math.round(base.hp * power * (wing ? tune : front ? body : body ** 0.5) * 1.8 ** (star - 1)),
+		hp: Math.round(base.hp * (close ? FRONT_HP : 1) * power * (wing ? tune : front ? body : body ** 0.5) * 1.8 ** (star - 1)),
 		atk: Math.round(base.atk * power * (front ? body : body ** 1.5) * 1.5 ** (star - 1)),
 		rate: wing ? base.rate * body : base.rate,
-		range: base.range,
-		armor: base.armor,
+		range: close ? FRONT_RANGE : base.range,
+		armor: base.armor + (close ? FRONT_ARMOR : 0),
 		/** Sức của 100% trong mô tả EX, khi gây sát thương và khi hồi máu; giữ đúng hơn kém thật giữa các em. */
 		exAtk: EX_BASE * power * 1.5 ** (star - 1) * ex.atk * tune,
 		care: CARE_BASE * power * 1.55 ** (star - 1) * ex.care * tune

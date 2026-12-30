@@ -1,4 +1,6 @@
 import type { Fighter } from '#lib/core/chess/fighter';
+import { CLAN_OF, type ClanKey } from '#lib/core/chess/mobs';
+import { NPC } from '#lib/core/chess/npc';
 import type { Entry } from '#lib/core/chess/rules';
 import type { BulletType } from '#lib/core/types';
 import type { Cell } from './fx-sprites';
@@ -54,7 +56,7 @@ const GUNS = {
 } as const satisfies Record<string, Gun>;
 type GunKey = keyof typeof GUNS;
 
-/** Xe, máy bay và các bạn được gọi tới không cầm súng của chính học sinh. */
+/** Xe, máy bay và các bạn được gọi tới không cầm súng của chính học sinh. Súng của quái và boss ghi ngay trong mobs.ts và bosses.ts. */
 const LOOK_GUN: Readonly<Record<number, GunKey>> = {
 	120005: 'cannon', 120009: 'cannon', 120016: 'cannon', 126017: 'cannon', 123004: 'MG', 126007: 'MG', 90003: 'SG', 90004: 'AR', 90005: 'SR', 90062: 'MG'
 };
@@ -115,8 +117,29 @@ const BY_SCHOOL: Readonly<Record<string, Mark>> = {
 const SNOW = mark('tuyet', 'flutter', 0.19);
 const SPELL = mark('sao', 'float', 0.18, ...RAINBOW);
 const NEW_YEAR = mark('hoa', 'flutter', 0.17);
+const SCRAP = mark('da', 'drop', 0.08, '#c9b89a', '#8d8698');
+/** Dấu ấn riêng của từng phe quái; phe nào không có thì văng mảnh sắt vụn. */
+const BY_CLAN: Readonly<Partial<Record<ClanKey, Mark>>> = {
+	sweeper: mark('dien', 'burst', 0.18, '#8fe9ff', '#ffe45e'),
+	tester: mark('luc', 'burst', 0.14, '#ffb45e'),
+	sukeban: mark('dom', 'burst', 0.1, '#ff5a2a', '#ffb13d'),
+	amas: mark('luc', 'burst', 0.15, '#5fe4ff', '#9ec4ff'),
+	police: mark('sao', 'burst', 0.16, '#7db4ff', '#ffffff'),
+	justina: mark('loe', 'burst', 0.26, '#8fd0ff'),
+	slumpia: mark('giay', 'flutter', 0.12, '#ff5f7a', '#ffd23f', '#5fc8ff'),
+	yokai: mark('la', 'flutter', 0.18),
+	chimi: mark('hoa', 'flutter', 0.16),
+	guard: SNOW,
+	kaitenger: mark('sao', 'burst', 0.17, ...RAINBOW),
+	nameless: mark('manh', 'burst', 0.18)
+};
 /** Những em có nét riêng hơn cả trường và trang phục. */
 const BY_ID: Readonly<Record<number, Mark>> = {
+	// Boss: bong bóng của Perorodzilla, giấy màu của Goz, sao biển của Geburah…
+	700031: mark('long', 'flutter', 0.2), 701001: mark('long', 'flutter', 0.26), 701002: mark('giot', 'drop', 0.13, '#ffd0c4'), 701003: mark('giay', 'flutter', 0.12, '#ff5f7a', '#ffd23f', '#5fc8ff'),
+	700032: mark('luc', 'burst', 0.16, '#ffb45e'), 701012: mark('luc', 'burst', 0.18, '#ffb45e'), 701013: mark('dom', 'burst', 0.12, '#ff5a2a', '#ffb13d'),
+	701031: mark('giay', 'flutter', 0.14, '#9fd4d8', '#ff5f7a', '#ffd23f'), 701032: mark('giay', 'flutter', 0.14, '#c9a2ff', '#ff5f7a', '#ffd23f'), 700034: mark('manh', 'burst', 0.16, '#ff4f7a'), 701033: mark('manh', 'burst', 0.2, '#ff4f7a', '#ffb0c4'),
+	700033: mark('not', 'float', 0.22, '#aab4ff', '#ffffff'), 701022: mark('not', 'float', 0.26, '#aab4ff', '#ffffff'), 701023: mark('tuyet', 'flutter', 0.2),
 	// Giáng sinh, Năm mới
 	10056: SNOW, 20021: SNOW,
 	10031: NEW_YEAR, 10032: NEW_YEAR, 10057: NEW_YEAR, 10064: NEW_YEAR, 16012: NEW_YEAR, 20022: NEW_YEAR, 20025: NEW_YEAR, 20034: NEW_YEAR, 20043: NEW_YEAR, 20011: NEW_YEAR,
@@ -129,7 +152,7 @@ const BY_ID: Readonly<Record<number, Mark>> = {
 	// Hai bạn của con tàu Odyssey
 	10149: mark('bong', 'float', 0.2, '#b9ecff'), 10150: mark('bong', 'float', 0.2, '#b9ecff')
 };
-const markOf = ({ id, school, groups }: Entry): Mark => BY_ID[id] ?? BY_OUTFIT.find(([key]) => groups.includes(key))?.[1] ?? BY_SCHOOL[school] ?? SPELL;
+const markOf = ({ id, school, groups }: Entry): Mark => BY_ID[id] ?? (NPC.has(id) ? (BY_CLAN[CLAN_OF.get(id)!] ?? SCRAP) : null) ?? BY_OUTFIT.find(([key]) => groups.includes(key))?.[1] ?? BY_SCHOOL[school] ?? SPELL;
 
 /** Mọi thứ cần biết để vẽ hỏa lực của một em. */
 export interface Style extends Palette {

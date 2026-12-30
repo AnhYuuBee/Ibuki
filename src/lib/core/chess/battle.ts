@@ -1,8 +1,11 @@
 import { TYPE_CHART } from '../type-chart';
 import { actOf, befriend, brief, bulletGain, castEx, caught, costOf, drive, finishMode, fireKit, gain, launch, lowerShield, prey, raging, ready, refit, runKit } from './cast';
 import { armorOf, BULLET_GAIN, castTime, COST_MANA, COVER_LOOKS, GROWN, HIT_AT, HIT_GAIN, LAUNCH_SHOTS, LOOK, rideLook, SWELL, WALL_TIME, type Stats } from './ex';
-import { addBoons, cleanse, isGhost, modeOn, reachOf, sumOf, TRAITS, type Bomb, type Cover, type Fighter, type Shield, type Trait } from './fighter';
-import { around, cell, distance, fieldSpot, inField, place, wingSpot, type Spot } from './grid';
+import { addBoons, bulk, cleanse, gap, isGhost, modeOn, reachOf, rim, sumOf, TRAITS, type Bomb, type Cover, type Fighter, type Shield, type Trait } from './fighter';
+import { around, cell, distance, FIELD, fieldSpot, inField, place, wingSpot, type Spot } from './grid';
+import { npcStats } from './npc-kit';
+import { NPC, type Look, type Move, type Npc } from './npc';
+import { newRaid, openness, runRaid, shake, shakeByControl, shakeByEx, type Mark, type Placed } from './raid';
 import { amount, baseStats, countGroups, ENTRY, nextRandom, softMatchup, tierOf, type Entry, type Facts, type GroupCount, type Star } from './rules';
 
 export { isGhost, shieldOf, type Cover, type Fighter } from './fighter';
@@ -43,6 +46,8 @@ const WET_TIME = 4;
 /** Vừa tan băng thì chưa bị đóng băng lại ngay. */
 const THAW = 3;
 const TIME_LIMIT = 45;
+/** Đánh boss thì không tăng sát thương về cuối; hết chừng này giây mà nó còn đứng là thua. */
+export const RAID_TIME = 50;
 /** Red Winter: trúng đủ số đòn này thì đóng băng. */
 const CHILL_HITS = 5;
 /** Abydos: số lần cộng dồn tối đa khi đồng đội gục. */
@@ -74,6 +79,9 @@ export interface Recruit extends Spot {
 	readonly star: Star;
 	/** Thường ngày: số trái tim đã gom. */
 	readonly hearts?: number;
+	/** Quái và boss: HP và sức bắn nhân thêm bấy nhiêu, và các hộp quà nó giữ. */
+	readonly power?: readonly [number, number];
+	readonly drops?: readonly number[];
 }
 /** Một đội ra trận, kèm những thứ tích lũy được từ các vòng trước. */
 export interface Team {
@@ -128,7 +136,9 @@ interface ZoneNow extends Zone {
 export type Note =
 	| 'chief' | 'revolution' | 'baton' | 'cuffed' | 'battle' | 'hymn' | 'backup' | 'focus'
 	| 'decoy' | 'masterpiece' | 'void' | 'ambush' | 'donut' | 'stand' | Wagon
-	| 'rush' | 'magazine' | 'copy' | 'supply' | 'memory' | 'duel' | 'charge' | 'suit' | 'stance' | 'vali' | 'store';
+	| 'rush' | 'magazine' | 'copy' | 'supply' | 'memory' | 'duel' | 'charge' | 'suit' | 'stance' | 'vali' | 'store'
+	/** Boss: gục vì đầy thanh Choáng, nổi giận khi còn nửa HP, vỡ khiên. */
+	| 'groggy' | 'rage' | 'broken';
 export type BattleEvent =
 	| { readonly kind: 'shoot'; readonly from: Fighter; readonly to: Fighter; readonly period: number }
 	/** `act` là động tác EX thứ mấy, dành cho em có nhiều động tác. */
@@ -150,6 +160,12 @@ export type BattleEvent =
 	/** Phòng thủ: vật che chắn vừa dựng lên hoặc vừa vỡ. */
 	| { readonly kind: 'cover'; readonly cover: Cover; readonly up: boolean }
 	| { readonly kind: 'zone'; readonly zone: Zone; readonly up: boolean }
+	/** Boss sắp tung tuyệt kỹ: vùng đỏ hiện dưới sàn trong mấy giây. Bị choáng giữa chừng thì bỏ. */
+	| { readonly kind: 'warn'; readonly from: Fighter; readonly move: Move; readonly hits: readonly Placed[]; readonly seconds: number }
+	| { readonly kind: 'calm'; readonly from: Fighter }
+	| { readonly kind: 'smite'; readonly from: Fighter; readonly look: Look; readonly mark: Mark; readonly safe: Mark | null; readonly beat: number }
+	/** Một hộp quà vừa rơi ra. */
+	| { readonly kind: 'drop'; readonly from: Fighter; readonly box: number }
 	/** Vali hoặc quả bom vừa gắn lên người, hoặc vừa nổ. */
 	| { readonly kind: 'bomb'; readonly to: Fighter; readonly bomb: Bomb; readonly up: boolean };
 
@@ -177,6 +193,11 @@ interface Side {
 const fullMana = ({ ex }: Entry): number => (ex.cost + (ex.over?.[0] ?? 0)) * COST_MANA;
 /** Đỡ đòn phải kịp dùng chiêu trước khi gục, Hỗ trợ phải kịp tiếp sức trước khi đồng đội tung EX. */
 const openingMana = ({ job }: Entry, full: number): number => Math.max(full * (job === 'tank' ? 0.4 : job === 'support' ? 0.5 : 0.15), full - HEAD_START);
+/** Năng lượng lúc vào trận và mức đầy để tung EX, chưa tính Trường - Khoa. */
+export function energyOf(entry: Entry): { readonly opening: number; readonly full: number } {
+	const full = fullMana(entry);
+	return { opening: openingMana(entry, full), full };
+}
 /** Nhịp tung EX của một Special khi chưa ai giúp: số giây tới lần đầu và giữa hai lần. */
 export function wingRhythm(entry: Entry, star: Star): { readonly first: number; readonly every: number } {
 	const pace = SHOT_MANA * baseStats(entry, star).rate;
@@ -187,6 +208,10 @@ export class Battle {
 	readonly fighters: Fighter[];
 	/** Special của cả hai bên: đứng ngoài bàn, không trúng đòn và không tính vào thắng thua. */
 	readonly specials: readonly Fighter[];
+	/** Boss của trận này, nếu có. */
+	readonly raid: Fighter | null;
+	/** Các hộp quà đã rơi. */
+	readonly dropped: number[] = [];
 	time = 0;
 	/** 0 hoặc 1 là bên thắng, null là hòa. */
 	winner: 0 | 1 | null = null;
@@ -203,6 +228,10 @@ export class Battle {
 	#events: BattleEvent[] = [];
 	#nextSecond = 1;
 	#nextTick = 0.5;
+	readonly #limit: number;
+	readonly #overtime: number;
+	/** Tổng HP của đội học sinh, để biết hồi bao nhiêu máu là nhiều. */
+	readonly #body: number;
 
 	constructor(home: Team, away: Team, facts: Facts, seed: number, dish: Dish = 0) {
 		this.#rng = { seed };
@@ -212,6 +241,9 @@ export class Battle {
 		const all = [...this.#muster(home, 0, facts, dish), ...this.#muster(away, 1, facts, dish)];
 		this.fighters = all.filter((it) => !it.wing);
 		this.specials = all.filter((it) => it.wing);
+		this.raid = this.fighters.find((it) => it.raid) ?? null;
+		[this.#limit, this.#overtime] = this.raid ? [RAID_TIME, Infinity] : [TIME_LIMIT, OVERTIME];
+		this.#body = this.fighters.reduce((sum, it) => sum + (it.side === 0 ? it.maxHp : 0), 0);
 		for (const side of [0, 1] as const) this.#open(side);
 	}
 
@@ -238,10 +270,11 @@ export class Battle {
 		const { value, tier, podium, lanterns } = this.sides[side];
 		const served = (plate: Dish) => team.feast || dish === plate;
 		return [...team.units, ...(team.specials ?? [])].flatMap((it) => {
-			const entry = ENTRY.get(it.id);
-			const fact = facts.get(it.id);
+			const npc = NPC.get(it.id) ?? null;
+			const entry = npc?.entry ?? ENTRY.get(it.id);
+			const fact = npc?.facts ?? facts.get(it.id);
 			if (!entry || !fact) return [];
-			const base = baseStats(entry, it.star);
+			const base = npc ? npcStats(npc, it.power) : baseStats(entry, it.star);
 			const mine = (key: string) => entry.groups.includes(key);
 			/** `own` chỉ cho học sinh thuộc nhóm đó, `all` cho cả đội; đổi phần trăm ra số lẻ. */
 			const own = (key: string, row = 0) => (mine(key) ? value(key, row) / 100 : 0);
@@ -257,7 +290,8 @@ export class Battle {
 			const hearts = it.hearts ?? 0;
 			const grown = own('daily') * hearts;
 			const maxHp = Math.round(base.hp * (1 + grown + glow * all('Hyakkiyako', 1)));
-			const maxMana = fullMana(entry);
+			const maxMana = npc?.mute ? 1 : fullMana(entry);
+			const drops = [...(it.drops ?? [])];
 			const trait: Trait = {
 				ex: (mod === 'chip' ? own('Millennium', 3) : 0) + (hearts >= MAX_HEARTS ? own('daily', 1) : 0), blaze: own('Gehenna', 1), backup: from('Millennium', 4), hymn: from('Trinity', 3),
 				firework: own('Hyakkiyako', 3), decoy: from('Hyakkiyako', 3),
@@ -274,9 +308,10 @@ export class Battle {
 			};
 			return [{
 				uid: it.uid, id: it.id, star: it.star, side, entry, facts: fact,
+				npc, raid: npc?.raid ? newRaid(npc.raid, drops.length) : null, girth: npc?.girth ?? 0, drops,
 				maxHp, exAtk: base.exAtk, care: base.care, armor: base.armor + own('Trinity') * 100, range: base.range, atk: base.atk, rate: base.rate, maxMana,
 				hp: maxHp,
-				mana: openingMana(entry, maxMana),
+				mana: npc ? 0 : openingMana(entry, maxMana),
 				spot, from: spot, moveStart: 0, moveEnd: 0,
 				target: null,
 				shields: [],
@@ -293,7 +328,7 @@ export class Battle {
 				voided: false, decoyed: false, backed: false, voidUntil: 0, goneUntil: 0,
 				hiddenUntil: from('SRT', 2) ? AMBUSH : 0, blaze: null, ink: 0, inkEach: 0, inkUntil: 0, cuffed: false, chill: 0, frozenUntil: 0,
 				wound: 0, woundUntil: 0, scannedUntil: 0, wetUntil: 0, wall: null, chief: false, holding: 0, roused: false, partner: null,
-				look: it.id, form: 0, formAt: 0, turning: null, fadeAt: Infinity, owner: null, fixed: false, kit: null, wing, loan: null, copies: 0, perk: null, fans: [],
+				look: it.id, form: 0, formAt: 0, turning: null, fadeAt: Infinity, owner: null, fixed: !!npc?.fixed, kit: null, wing, loan: null, copies: 0, perk: null, fans: [],
 				dealt: 0, taken: 0, healed: 0
 			}];
 		});
@@ -309,7 +344,8 @@ export class Battle {
 		if (tier('Valkyrie')) {
 			const rich = this.alive(side === 0 ? 1 : 0).sort((a, b) => b.entry.cost * b.star - a.entry.cost * a.star || b.maxHp - a.maxHp);
 			for (const foe of rich.slice(0, value('Valkyrie', 1))) {
-				foe.stunUntil = value('Valkyrie');
+				if (foe.raid) shake(this, foe, foe.raid.kit.shake.cc * 2);
+				else foe.stunUntil = value('Valkyrie');
 				foe.cuffed = true;
 				foe.armor *= 1 - value('Valkyrie', 2) / 100;
 				this.say(foe, 'cuffed');
@@ -421,7 +457,9 @@ export class Battle {
 	}
 	/** Các ô đang có người đứng, kể cả Special vừa bước vào sân. */
 	#taken(but?: Fighter): Set<number> {
-		return new Set([...this.fighters.filter((it) => it.hp > 0 && it !== but), ...this.specials.filter((it) => inField(it.spot))].map((it) => cell(it.spot)));
+		const taken = new Set([...this.fighters.filter((it) => it.hp > 0 && it !== but), ...this.specials.filter((it) => inField(it.spot))].map((it) => cell(it.spot)));
+		if (this.raid && this.raid.hp > 0 && this.raid !== but) for (const spot of FIELD) if (!gap(spot, this.raid)) taken.add(cell(spot));
+		return taken;
 	}
 	/** Những ô chưa có ai đứng. */
 	free(): (spot: Spot) => boolean {
@@ -447,7 +485,9 @@ export class Battle {
 		else this.#later.push({ at: this.time + seconds, run });
 	}
 	#near(at: Spot, list: readonly Fighter[], radius: number): Fighter[] {
-		return list.filter((it) => distance(at, it.spot) <= radius);
+		// Nổ ngay trên người boss thì lan ra từ mép thân nó
+		const more = this.raid && cell(this.raid.spot) === cell(at) ? this.raid.girth : 0;
+		return list.filter((it) => gap(at, it) <= radius + more);
 	}
 
 	/** Chạy một nhịp và trả về những gì vừa xảy ra để vẽ. */
@@ -471,7 +511,7 @@ export class Battle {
 			for (const it of this.fighters) {
 				for (const o of it.mendings) if (it.hp > 0 && o.until >= now) this.heal(it, (o.each + o.lost * (it.maxHp - it.hp)) / 2, o.from);
 				for (const o of it.drips) if (it.hp > 0 && o.until >= now) this.lose(o.from, it, o.each / 2, false, 1, true);
-				if (it.hp > 0 && it.blaze && it.blaze.until >= now) this.lose(it.blaze.from, it, (it.maxHp * it.blaze.each) / 2, false, 1, true, true);
+				if (it.hp > 0 && it.blaze && it.blaze.until >= now) this.lose(it.blaze.from, it, (bulk(it) * it.blaze.each) / 2, false, 1, true, true);
 			}
 		}
 		this.#simmer(now);
@@ -497,18 +537,20 @@ export class Battle {
 				it.turning = { form: 1, at: now };
 			}
 			if (it.kit) runKit(this, it);
-			// Vật đứng yên thì thôi, trừ tháp pháo biết bắn
-			if (!it.fixed || it.kit?.op.rate) this.#act(it, now);
+			if (it.raid) runRaid(this, it, TICK);
+			// Vật đứng yên thì thôi, trừ tháp pháo biết bắn; boss đang tung tuyệt kỹ thì không bắn thường
+			if (it.npc ? it.rate > 0 && !it.raid?.cast : !it.fixed || it.kit?.op.rate) this.#act(it, now);
 		}
 		for (const it of this.specials) this.#assist(it, now);
 		const due = this.#later.filter((it) => it.at <= now);
 		this.#later = this.#later.filter((it) => it.at > now);
 		for (const { run } of due) run();
 		const home = this.alive(0).some((it) => !isGhost(it));
-		const away = this.alive(1).some((it) => !isGhost(it));
-		if (!home || !away || now >= TIME_LIMIT) {
+		// Boss gục thì quân nó gọi ra cũng tan
+		const away = this.raid ? this.raid.hp > 0 : this.alive(1).some((it) => !isGhost(it));
+		if (!home || !away || now >= this.#limit) {
 			this.over = true;
-			this.winner = home && !away ? 0 : away && !home ? 1 : null;
+			this.winner = home && !away ? 0 : away && (!home || this.raid) ? 1 : null;
 		}
 		return this.#events;
 	}
@@ -537,7 +579,7 @@ export class Battle {
 			}
 			// Hàng xa nhất lùi trước để nhường chỗ cho hàng sau
 			for (const foe of foes.sort((a, b) => (side === 0 ? a.spot.r - b.spot.r : b.spot.r - a.spot.r))) {
-				this.lose(from, foe, (foe.maxHp * team.value('swimsuit', 1)) / 100, false, 1, true);
+				this.lose(from, foe, (bulk(foe) * team.value('swimsuit', 1)) / 100, false, 1, true);
 				if (foe.hp <= 0) continue;
 				foe.wetUntil = now + WET_TIME;
 				this.push(foe, side === 0 ? -1 : 1);
@@ -575,7 +617,7 @@ export class Battle {
 		if (team.tier('SRT') && (!team.focus || team.focus.hp <= 0)) {
 			const squad = this.crew(side).filter((it) => it.trait.hunt);
 			const threat = (it: Fighter) => it.atk * it.rate * (1 + it.might) * (1 + it.tempo);
-			const near = foes.filter((foe) => squad.some((it) => distance(it.spot, foe.spot) <= it.range));
+			const near = foes.filter((foe) => squad.some((it) => gap(it.spot, foe) <= it.range));
 			team.focus = near.length ? near.reduce((best, foe) => (threat(foe) > threat(best) ? foe : best)) : null;
 			if (team.focus) this.say(team.focus, 'focus');
 		}
@@ -611,7 +653,7 @@ export class Battle {
 			if (robot) {
 				// Quét dọc bàn, chọn đường trúng nhiều địch nhất
 				const wide = team.tier('Millennium') === 5 ? 1.1 : 0.55;
-				const lane = (at: Fighter) => foes().filter((it) => Math.abs(place(it.spot).x - place(at.spot).x) <= wide);
+				const lane = (at: Fighter) => foes().filter((it) => Math.abs(place(it.spot).x - place(at.spot).x) <= wide + it.girth);
 				const best = foes().reduce((a, b) => (lane(b).length > lane(a).length ? b : a));
 				this.#events.push({ kind: 'effect', shape: 'laser', from: robot.by, at: best.spot, size: wide });
 				for (const foe of lane(best)) this.hurt(robot.by, foe, robot.atk * LASER_POWER, false, { through: 1 });
@@ -639,7 +681,7 @@ export class Battle {
 			const wagon = team.wagons[team.trains++ % team.wagons.length];
 			this.say(train.crew.find((it) => wagonOf(it.id) === wagon) ?? train.by, wagon);
 			if (wagon === 'highlander') {
-				const row = (at: Fighter) => foes().filter((it) => it.spot.r === at.spot.r);
+				const row = (at: Fighter) => foes().filter((it) => Math.abs(it.spot.r - at.spot.r) <= it.girth);
 				const best = foes().reduce((a, b) => (row(b).length > row(a).length ? b : a));
 				this.#events.push({ kind: 'effect', shape: 'train', from: train.by, at: best.spot, size: 1 });
 				for (const foe of row(best)) {
@@ -651,7 +693,7 @@ export class Battle {
 			} else {
 				const target = foes().reduce((a, b) => (b.hp > a.hp ? b : a));
 				this.#events.push({ kind: 'effect', shape: 'shot', from: train.crew.find((it) => wagonOf(it.id) === 'guest') ?? train.by, at: target.spot, size: 1.6 });
-				this.lose(train.by, target, (target.maxHp * team.value('Exchange', 3)) / 100, false, 1, true);
+				this.lose(train.by, target, (bulk(target) * team.value('Exchange', 3)) / 100, false, 1, true);
 			}
 		}
 	}
@@ -719,7 +761,7 @@ export class Battle {
 		const seen = everyone.filter((foe) => foe.hiddenUntil <= now && foe.goneUntil <= now);
 		const foes = seen.length ? seen : everyone;
 		const range = reachOf(it, now);
-		const near = (foe: Fighter) => distance(it.spot, foe.spot) <= range;
+		const near = (foe: Fighter) => gap(it.spot, foe) <= range;
 		if (!confused) {
 			const rival = this.#rival(it, foes, near, now);
 			if (rival && !near(rival) && !it.fixed && this.#walk(it, [rival], range)) {
@@ -731,7 +773,7 @@ export class Battle {
 		if (!it.target || !foes.includes(it.target) || !near(it.target)) {
 			// Gần nhất trước; bằng nhau thì chọn em yếu máu hơn
 			it.target = foes.reduce((best, foe) => {
-				const d = distance(it.spot, foe.spot) - distance(it.spot, best.spot);
+				const d = gap(it.spot, foe) - gap(it.spot, best);
 				return d < 0 || (d === 0 && foe.hp < best.hp) ? foe : best;
 			});
 		}
@@ -864,7 +906,7 @@ export class Battle {
 			if (zone.next > now) continue;
 			zone.next = now + (zone.gap || PULSE);
 			const { lane } = zone;
-			for (const it of lane ? crowd().filter((o) => o.spot.r === zone.spot.r && Math.abs(o.spot.c - zone.spot.c) <= lane) : this.#near(zone.spot, crowd(), zone.r)) {
+			for (const it of lane ? crowd().filter((o) => Math.abs(o.spot.r - zone.spot.r) <= o.girth && Math.abs(o.spot.c - zone.spot.c) <= lane + o.girth) : this.#near(zone.spot, crowd(), zone.r)) {
 				if (zone.stats) addBoons(it, zone.stats, PULSE * 1.2, zone.from, now);
 				if (zone.care) this.heal(it, zone.care, zone.from);
 				if (zone.pct) this.hurt(zone.from, it, (zone.from.exAtk * zone.pct) / 100, true);
@@ -901,10 +943,10 @@ export class Battle {
 	}
 	/** Xung kích lao tới sát địch gần nhất và nhận khiên; không có chỗ đáp thì để lượt sau. */
 	#rush(it: Fighter, foes: readonly Fighter[]): boolean {
-		const foe = foes.reduce((best, o) => (distance(it.spot, o.spot) < distance(it.spot, best.spot) ? o : best));
-		const near = distance(it.spot, foe.spot) <= 1;
+		const foe = foes.reduce((best, o) => (gap(it.spot, o) < gap(it.spot, best) ? o : best));
+		const near = gap(it.spot, foe) <= 1;
 		if (!near) {
-			const landing = around(foe.spot).filter(this.free()).sort((a, b) => distance(it.spot, a) - distance(it.spot, b))[0];
+			const landing = rim(foe).filter(this.free()).sort((a, b) => distance(it.spot, a) - distance(it.spot, b))[0];
 			if (!landing) return false;
 			this.moveTo(it, landing, 0.35);
 		}
@@ -925,7 +967,7 @@ export class Battle {
 				const key = cell(next);
 				if (first.has(key) || blocked.has(key)) continue;
 				first.set(key, first.get(cell(at)) ?? next);
-				if (foes.some((foe) => distance(next, foe.spot) <= range)) {
+				if (foes.some((foe) => gap(next, foe) <= range)) {
 					this.moveTo(it, first.get(key)!, STEP_TIME);
 					return true;
 				}
@@ -976,7 +1018,7 @@ export class Battle {
 		}
 		if (it.trait.spray && it.shots % MAGAZINE === 0) {
 			this.say(it, 'magazine');
-			for (const foe of this.foes(it).sort((a, b) => distance(it.spot, a.spot) - distance(it.spot, b.spot)).slice(0, 4)) {
+			for (const foe of this.foes(it).sort((a, b) => gap(it.spot, a) - gap(it.spot, b)).slice(0, 4)) {
 				this.show('shot', it, foe.spot, 0.5);
 				this.hurt(it, foe, power * it.trait.spray, false);
 			}
@@ -1004,12 +1046,16 @@ export class Battle {
 		}
 	}
 	charge(it: Fighter, amount: number): void {
-		// Dạng lớn của Shunling không nạp năng lượng
-		if (it.entry.ex.shift === 'grow' && it.form) return;
+		// Dạng lớn của Shunling không nạp năng lượng, quái không có chiêu EX cũng vậy
+		if ((it.entry.ex.shift === 'grow' && it.form) || it.npc?.mute) return;
 		it.mana = Math.min(it.maxMana, it.mana + amount * (1 + it.trait.charge));
 	}
 	stun(foe: Fighter, seconds: number): boolean {
 		if (foe.hp <= 0 || foe.roused) return false;
+		if (foe.raid) {
+			shakeByControl(this, foe);
+			return false;
+		}
 		foe.stunUntil = Math.max(foe.stunUntil, this.time + seconds);
 		return true;
 	}
@@ -1029,15 +1075,16 @@ export class Battle {
 		amount *= 1 + from.might + from.trait.bond * from.bond + this.#formMight(from, now);
 		amount *= Math.max(0.3, 1 + sumOf(from, 'atk', now) / 100) * (1 + bulletGain(from, now) + (skill ? sumOf(from, 'ex', now) : sumOf(from, 'basic', now) + Math.max(0, sumOf(from, 'hit', now)) * HIT_GAIN) / 100);
 		if (skill) amount *= 1 + from.trait.ex;
-		if (from.trait.reach) amount *= 1 + from.trait.reach * Math.min(from.wing ? WING_REACH : Infinity, distance(from.spot, to.spot));
+		if (from.trait.reach) amount *= 1 + from.trait.reach * Math.min(from.wing ? WING_REACH : Infinity, gap(from.spot, to));
 		if (from.trait.close) {
-			const gap = distance(from.spot, to.spot);
-			if (gap <= 2) amount *= 1 + from.trait.close / Math.max(1, gap);
+			const near = gap(from.spot, to);
+			if (near <= 2) amount *= 1 + from.trait.close / Math.max(1, near);
 		}
 		// Mọi hiệu quả "địch nhận thêm sát thương" cộng vào nhau rồi mới nhân, để ghép nhiều nhóm không bị vọt quá xa
 		const hunted = from.trait.hunt && this.sides[from.side].focus === to ? from.trait.hunt : 0;
 		amount *= 1 + (to.inkUntil > now ? to.ink * to.inkEach : 0) + hunted;
-		if (now > OVERTIME) amount *= 1 + (now - OVERTIME) * 0.25;
+		if (now > this.#overtime) amount *= 1 + (now - this.#overtime) * 0.25;
+		if (to.raid) amount *= openness(this, to);
 		through = Math.max(through, Math.min(0.9, (from.voidUntil > now ? from.trait.hollow : 0) + (from.entry.ex.shift === 'stance' && from.form ? 0.6 : 0)));
 		const armor = Math.max(THINNEST, to.armor + armorOf(sumOf(to, 'def', now)));
 		// Xuyên giáp chỉ bỏ qua phần giáp đang có, không làm giáp đã âm yếu thêm
@@ -1070,13 +1117,14 @@ export class Battle {
 		}
 		this.lose(from, to, amount, lucky, factor, skill, false, bare);
 		if (to.hp <= 0) return total;
+		if (skill && to.raid) shakeByEx(this, to, amount);
 		// Dấu ấn nổ theo từng phát, rồi tới những gì người trúng đòn nhận lại
 		for (const brand of to.brands) if (brand.until > now && brand.from.side === from.side && to.hp > 0) this.lose(brand.from, to, this.measure(brand.from, to, brand.extra, true, 0), false, 1, true);
 		if (from.trait.finale && to.hp > 0 && to.ink >= MAX_INK) {
 			to.ink = 0;
 			this.say(to, 'masterpiece');
 			this.show('ring', from, to.spot, 0.6);
-			this.lose(from, to, to.maxHp * from.trait.finale, false, 1, true);
+			this.lose(from, to, bulk(to) * from.trait.finale, false, 1, true);
 		}
 		if (to.hp > 0 && to.mend && to.mend.until > now && to.mend.left-- > 0) this.heal(to, to.mend.each, to);
 		if (to.tactical && to.tactical.shield.left > 0 && to.tactical.left-- > 0) to.tactical.shield.left += to.tactical.each;
@@ -1107,10 +1155,11 @@ export class Battle {
 		}
 		to.hp -= left;
 		// Bắn tỉa kết liễu địch chỉ còn chút máu
-		if (to.hp > 0 && to.hp < to.maxHp * from.trait.finish) {
+		if (to.hp > 0 && to.hp < bulk(to) * from.trait.finish) {
 			amount += to.hp;
 			to.hp = 0;
 		}
+		if (to.drops.length) this.#shed(to);
 		from.dealt += amount;
 		to.taken += amount;
 		if (from.side !== to.side) this.#save(from, to, amount);
@@ -1138,6 +1187,15 @@ export class Battle {
 			this.say(to, 'decoy');
 		}
 	}
+	/** Rơi hộp quà: quái thì rơi khi gục, boss thì rơi dần mỗi khi mất thêm một phần HP. */
+	#shed(it: Fighter): void {
+		const left = it.raid ? Math.ceil((Math.max(0, it.hp) / it.maxHp) * it.raid.boxes) : it.hp > 0 ? it.drops.length : 0;
+		while (it.drops.length > left) {
+			const box = it.drops.shift()!;
+			this.dropped.push(box);
+			this.#events.push({ kind: 'drop', from: it, box });
+		}
+	}
 	/** Cất sát thương vừa gây ra vào Vali, quả bom trên người địch, và vào máy của Kei. */
 	#save(from: Fighter, to: Fighter, amount: number): void {
 		for (const bomb of to.bombs) {
@@ -1150,6 +1208,11 @@ export class Battle {
 	/** Một em vừa gục: mọi hiệu quả chờ khoảnh khắc này. */
 	#fallen(from: Fighter, to: Fighter): void {
 		if (isGhost(to)) return;
+		if (to.owner?.raid) shake(this, to.owner, to.owner.raid.kit.shake.minion ?? 0);
+		if (to.raid) for (const it of this.alive(to.side)) {
+			it.hp = 0;
+			this.#events.push({ kind: 'death', to: it });
+		}
 		// Mất một Striker thì hết được vay Cost, như trong trò chơi
 		for (const it of this.fighters) if (it.side === to.side) it.loan = null;
 		for (const it of [...this.fighters, ...this.specials]) {
@@ -1217,7 +1280,7 @@ export class Battle {
 		if (mine.tier('battle')) this.#rouse(to.side);
 		const hunters = this.sides[from.side === to.side ? (to.side === 0 ? 1 : 0) : from.side];
 		if (hunters.focus === to) for (const it of this.crew(to.side === 0 ? 1 : 0)) if (it.trait.reload) this.charge(it, it.trait.reload);
-		if (from.trait.raise && from.side !== to.side) this.#raise(from, to);
+		if (from.trait.raise && from.side !== to.side && !to.fixed) this.#raise(from, to);
 	}
 	/** Bắn tỉa vừa hạ một địch thì bắn nối ngay vào em yếu máu nhất. */
 	#followUp(from: Fighter): void {
@@ -1236,11 +1299,19 @@ export class Battle {
 	conjure(by: Fighter, it: Pick<Fighter, 'look' | 'spot' | 'hp' | 'atk' | 'range' | 'rate' | 'fixed'> & Partial<Pick<Fighter, 'exAtk' | 'care' | 'might' | 'kit'>> & { readonly seconds: number }): Fighter {
 		return this.#enter(by, { ...it, uid: -1e6 - ++this.#calls, id: it.look, side: by.side, owner: by });
 	}
+	/** Boss gọi thêm quân thật vào sân. */
+	enlist(by: Fighter, npc: Npc, spot: Spot, hp: number, atk: number): void {
+		const [it] = this.#muster({ units: [{ uid: -1e6 - ++this.#calls, id: npc.id, star: 1, ...fieldSpot(spot, by.side), power: [hp / npc.hp, atk / npc.atk] }] }, by.side, new Map(), 0);
+		it.owner = by;
+		it.readyAt = this.time + 0.9;
+		this.fighters.push(it);
+		this.#events.push({ kind: 'rise', to: it });
+	}
 	/** Một "bóng" vào sân: lấy hồ sơ của `base` nhưng không mang theo sức mạnh nào từ Trường - Khoa. */
 	#enter(base: Fighter, { hp, seconds, spot, exAtk = 0, care = 0, might = 0, kit = null, ...rest }: Pick<Fighter, 'uid' | 'id' | 'side' | 'look' | 'spot' | 'hp' | 'atk' | 'range' | 'rate' | 'fixed' | 'owner'> & Partial<Pick<Fighter, 'exAtk' | 'care' | 'might' | 'kit'>> & { readonly seconds: number }): Fighter {
 		const maxHp = Math.max(1, Math.round(hp));
 		const ghost: Fighter = {
-			...base, ...rest, maxHp, hp: maxHp, exAtk, care, mana: 0, spot, kit, wing: null, loan: null, copies: 0, perk: null, fans: [], shots: 0, from: spot, moveStart: 0, moveEnd: 0,
+			...base, ...rest, raid: null, drops: [], maxHp, hp: maxHp, exAtk, care, mana: 0, spot, kit, wing: null, loan: null, copies: 0, perk: null, fans: [], shots: 0, from: spot, moveStart: 0, moveEnd: 0,
 			target: null, shields: [], readyAt: this.time + 0.9, hitAt: 0, castAt: 0,
 			boons: [], drips: [], mendings: [], brands: [], bombs: [], mend: null, mode: null, blaze: null, taunt: null, duel: null, tactical: null, last: null,
 			stunUntil: 0, slowUntil: 0, fearUntil: 0, confusedUntil: 0, calledUntil: 0, scannedUntil: 0, wetUntil: 0, inkUntil: 0, woundUntil: 0, frozenUntil: 0, goneUntil: 0, hiddenUntil: 0, voidUntil: 0,
@@ -1255,13 +1326,16 @@ export class Battle {
 
 	/** Hồi máu; trả về phần dư khi máu đã đầy. */
 	heal(to: Fighter, amount: number, by: Fighter, quiet = false): number {
-		if (this.time > OVERTIME) amount *= 0.4;
+		if (this.time > this.#overtime) amount *= 0.4;
 		if (to.woundUntil > this.time) amount *= 1 - to.wound;
 		amount *= Math.max(0, 1 + sumOf(to, 'heal', this.time) / 100);
 		const real = Math.min(amount, to.maxHp - to.hp);
 		if (real > 0) {
 			to.hp += real;
 			by.healed += real;
+			// Có boss sợ đội hồi nhiều máu
+			const heal = this.raid && to.side !== this.raid.side && this.raid.raid!.kit.shake.heal;
+			if (heal) shake(this, this.raid!, (heal * real * 10) / this.#body);
 			if (!quiet) this.#events.push({ kind: 'heal', to, amount: real });
 		}
 		return Math.max(0, amount - real);

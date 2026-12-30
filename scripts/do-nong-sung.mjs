@@ -19,6 +19,46 @@ const STEP = 1 / 60;
 const SNAPSHOT = new URL('../src/lib/infrastructure/data/schaledb-snapshot.json', import.meta.url);
 /** Ba mô hình không có xương súng rõ ràng thì chỉ tay: vòi phun lửa của Megu, tay máy của Toki, mũi xe bay của Himari. */
 const BY_HAND = { 10060: [-0.12, 0.42, 0.34], 90062: [0.08, 0.76, 1.08], 120054: [0, 0.31, 1.13] };
+/** Quái và boss: [các đầu nòng, thời điểm từng phát]; số đo lấy từ ảnh chụp ngang và chụp từ trên xuống. Mã số bằng số là dùng chung khung xương với con đó. */
+const FOES = {
+	700231: 700001, 700232: 700001, 700233: 700001,
+	700102: 700007, 700122: 700007, 700103: 700006, 700123: 700006, 700104: 700003, 700124: 700003, 700105: 700004, 700125: 700004, 700127: 700107,
+	700107: [[[0, 0.57, 0.62]], [0.1]],
+	700109: [[[-0.36, 0.55, 0.4], [0.36, 0.55, 0.4]], [0.85, 0.95, 1.05]],
+	700117: [[[0.25, 0.9, 0.9]], [0.5, 0.6, 0.7]],
+	700149: [[[-0.45, 1, 0.45], [0.45, 1, 0.45]], [0.8, 0.9, 1]],
+	700152: [[[0.2, 0.75, 0.28]], [0.3]],
+	700157: [[[0, 0.98, 0.45]], [0.3, 0.4, 0.5]],
+	700169: [[[-0.3, 1.4, 0.9]], [1]],
+	700177: [[[-0.4, 1.05, 1.15], [0.4, 1.05, 1.15]], [1.4]],
+	700183: [[[0, 0.85, 0.25]], [0.5]],
+	700189: [[[0, 1.3, 0.4]], [1]],
+	700219: [[[0.35, 0.5, 0.95]], [0.5, 0.6, 0.7]],
+	700221: [[[0, 0.5, 0.3]], [0.4]],
+	700222: [[[0, 1.2, 0.3]], [0.6]],
+	700227: [[[0, 0.35, 0.55]], [0.9]],
+	700237: [[[0, 0.4, 0.8]], [1.2]],
+	700034: [[[0, 0.3, 0.55]], [0.2]],
+	701031: [[[0, 1.7, 0.4]], [0.5]],
+	701032: [[[0, 1.3, 0.6]], [0.2]],
+	701033: [[[0, 1.1, 1.2]], [1.6]],
+	700001: [[[-0.34, 0.25, 0.42], [0.34, 0.25, 0.42]], [0.4, 0.5]],
+	700002: [[[-0.34, 0.25, 0.42], [0.34, 0.25, 0.42]], [0.4, 0.5]],
+	700003: [[[-0.13, 0.97, 0.5], [0.13, 0.97, 0.5]], [0.04, 0.12, 0.2, 0.28]],
+	700004: [[[-0.25, 0.95, 0.27], [0.25, 0.95, 0.27]], [0.3]],
+	700006: [[[0.07, 0.83, 0.75]], [0.3, 0.42, 0.54]],
+	700007: [[[-0.2, 0.77, 0.65]], [0.55]],
+	700012: [[[-0.4, 0.58, 0.8]], [0.45, 0.55, 0.65, 0.75, 0.85, 0.95]],
+	700013: [[[-0.65, 0.7, 0.5], [0.65, 0.7, 0.5], [0, 1.42, 0.55]], [0.3, 0.4, 0.5]],
+	700031: [[[0, 0.7, 0.3]], [0.3]],
+	700032: [[[0, 1.35, 0]], [1.2]],
+	700033: [[[0, 0.9, 0.3]], [1]],
+	701001: [[[0, 1.65, 0.85]], [1]],
+	701012: [[[0, 1.9, 0.4]], [0.9]],
+	701013: [[[0, 1, 0.3]], [0.5]]
+};
+/** Boss cựa quậy nhiều nên đếm ra quá nhiều nhịp giật; chỉ giữ mấy nhịp đầu. */
+const MOST_SHOTS = 3;
 const round = (value, unit = 1000) => Math.round(value * unit) / unit;
 
 await MeshoptDecoder.ready;
@@ -72,6 +112,8 @@ async function measure(id) {
 	const gltf = await loader.parseAsync(withoutTextures(await readFile(new URL(`${id}.glb`, DIR))), '');
 	const clip = gltf.animations.find((it) => it.name === 'attack');
 	if (!clip) return null;
+	const found = typeof FOES[id] === 'number' ? FOES[FOES[id]] : FOES[id];
+	if (found) return { id, seconds: clip.duration, guns: found[0].map((at) => ({ bone: 'chỉ tay', at, long: 0 })), kicks: found[1], fixed: true };
 	const root = gltf.scene;
 	const mixer = new THREE.AnimationMixer(root);
 	mixer.clipAction(clip).play();
@@ -135,9 +177,11 @@ for (const id of ids) {
 }
 /** Mỗi lần bắn mấy viên là số thật của trò chơi; nhịp giật đo được trùng số viên thì dùng nguyên, không thì chia đều vào quãng đó. */
 const ammo = new Map(Object.values(JSON.parse(await readFile(SNAPSHOT, 'utf8')).students).map((it) => [it.Id, it.AmmoCost]));
-function shotsOf({ id, seconds, kicks }) {
+function shotsOf({ id, seconds, kicks, fixed }) {
+	if (fixed) return kicks;
 	const clear = kicks.filter((at, i) => !i || at - kicks[i - 1] > 0.045);
 	const many = ammo.get(Number(id)) ?? Math.max(1, clear.length);
+	if (Number(id) > 7e5) return (clear.length ? clear : [0.05]).slice(0, MOST_SHOTS);
 	if (clear.length === many) return clear;
 	const first = clear[0] ?? 0.05;
 	const gap = Math.min(0.13, Math.max(0.045, many > 1 && clear.length > 1 ? (clear.at(-1) - first) / (many - 1) : 0.08), many > 1 ? (seconds - first) / many : 1);

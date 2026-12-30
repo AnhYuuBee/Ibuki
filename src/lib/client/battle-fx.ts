@@ -3,20 +3,15 @@ import type { Shape, Zone } from '#lib/core/chess/battle';
 import type { ThreeModule } from './chibi-library';
 import type { ChessModels } from './chess-models';
 import { loadSheets, Sprites, type Cell, type Sheets, type Sprite, type Vec } from './fx-sprites';
+import { DUST, pick, rand, TAU, type Brush, type Ground, type Move, type ThingName } from './fx-tools';
 import { PALETTE, type Mark, type Palette, type Style } from './gun-fx';
+import { RaidFx } from './raid-fx';
 
-/** Các vật dựng trong Blender, xem scripts/hieu-ung/vat.py. */
-export type ThingName = 'ten-lua' | 'luu-dan' | 'dan-coi' | 'tau-dau' | 'tau-toa' | 'thung' | 'du' | 'bao-cat' | 'min' | 'go' | 'banh' | 'song';
-export interface Ground {
-	readonly x: number;
-	readonly z: number;
-}
 /** Trạng thái đang bám trên người, vẽ lại mỗi khung hình. */
 export type Aura = 'shield' | 'frozen' | 'stun' | 'fear' | 'confuse' | 'burn' | 'poison' | 'chill' | 'cheer' | 'wet' | 'void' | 'mend' | 'called' | 'roused';
 interface Mover {
 	readonly body: ThreeNS.Object3D;
-	/** Trả về `false` khi bay xong. */
-	readonly move: (age: number, body: ThreeNS.Object3D, dt: number) => boolean;
+	readonly move: Move;
 	readonly done?: () => void;
 	age: number;
 }
@@ -42,9 +37,6 @@ export interface Blow {
 	readonly back: number;
 }
 
-const rand = (a: number, b: number) => a + Math.random() * (b - a);
-const pick = <T>(list: readonly T[]): T => list[Math.floor(Math.random() * list.length)];
-const TAU = Math.PI * 2;
 /** Mỗi kiểu chớp lửa có ba ảnh khác nhau. */
 const flare = (kind: Style['gun']['flash']) => `chop-${kind}-${pick([0, 1, 2] as const)}` as const;
 /** Lật gương và nghiêng ngẫu nhiên, để các quả nổ cạnh nhau không giống hệt nhau. */
@@ -55,7 +47,6 @@ export const SHIELD_TINT = '#a5dcff';
 export const HEAL_TINT = '#43f0a2';
 const GOLD: Palette = { fire: '#ffc02e', light: '#ffe07a', smoke: '#d8c9b0' };
 const LASER: Palette = { fire: '#38b6ff', light: '#8ae4ff', smoke: '#b9cbe0' };
-const DUST = '#d9c9b4';
 const FIREWORK = ['#ff6fc4', '#ffe14a', '#6fd3ff'] as const;
 
 /**
@@ -79,6 +70,8 @@ export class BattleFx {
 	#now = 0;
 	/** Người dùng xin bớt chuyển động thì không chớp sáng cả bàn. */
 	readonly #calm: boolean;
+	/** Vùng báo đòn, tuyệt kỹ của boss và hộp quà. */
+	readonly raid: RaidFx;
 
 	static async create(THREE: ThreeModule, scene: ThreeNS.Scene, models: ChessModels, lamps: readonly ThreeNS.PointLight[], calm: boolean): Promise<BattleFx> {
 		const [sheets, things] = await Promise.all([loadSheets(THREE), models.things('/hieu-ung/vat.glb')]);
@@ -108,6 +101,23 @@ export class BattleFx {
 		this.#live = new Sprites(THREE, sheets, 512, 4);
 		this.#lamps = lamps.map((light) => ({ light, power: 0, life: 1, age: 1 }));
 		scene.add(this.#floor.mesh, this.#ground.mesh, this.#air.mesh, this.#live.mesh);
+		const brush: Brush = {
+			calm,
+			put: (it) => this.#put(it),
+			mark: (it) => this.#mark(it),
+			live: (it) => this.#live.add(it, this.#now),
+			glow: (...it) => this.#glow(...it),
+			smoke: (...it) => this.#smoke(...it),
+			sparks: (...it) => this.#sparks(...it),
+			ring: (...it) => this.#ring(...it),
+			lamp: (...it) => this.#lamp(...it),
+			sign: (...it) => this.sign(...it),
+			blast: (...it) => this.blast(...it),
+			thing: (name) => this.thing(name),
+			send: (...it) => this.#send(...it),
+			after: (...it) => this.after(...it)
+		};
+		this.raid = new RaidFx(THREE, scene, brush);
 	}
 
 	/* ---------- Đồng hồ ---------- */
@@ -129,6 +139,7 @@ export class BattleFx {
 			this.#movers.delete(it);
 			it.done?.();
 		}
+		this.raid.draw(dt);
 		for (const it of this.#lamps) {
 			it.age += dt;
 			it.light.intensity = it.age < it.life ? it.power * (1 - it.age / it.life) ** 2 : 0;
@@ -139,7 +150,7 @@ export class BattleFx {
 		for (const it of [this.#floor, this.#ground, this.#air, this.#live]) it.send(this.#now);
 	}
 	get busy(): boolean {
-		return this.#air.busy(this.#now) || this.#floor.busy(this.#now) || this.#movers.size > 0 || this.#later.length > 0;
+		return this.#air.busy(this.#now) || this.#floor.busy(this.#now) || this.#movers.size > 0 || this.#later.length > 0 || this.raid.busy;
 	}
 	after(seconds: number, run: () => void): void {
 		if (seconds <= 0) run();
@@ -151,6 +162,7 @@ export class BattleFx {
 		this.#movers.clear();
 		for (const it of [this.#floor, this.#ground, this.#air, this.#live]) it.clear();
 		for (const it of this.#lamps) it.light.intensity = it.power = 0;
+		this.raid.clear();
 		this.#now = 0;
 	}
 	dispose(): void {
@@ -158,6 +170,7 @@ export class BattleFx {
 		for (const it of [this.#floor, this.#ground, this.#air, this.#live]) it.dispose();
 		for (const it of this.#things.values()) it.traverse((node) => (node as ThreeNS.Mesh).geometry?.dispose());
 		for (const it of this.#materials) it.dispose();
+		this.raid.dispose();
 		this.#sheets.dispose();
 	}
 
@@ -182,7 +195,7 @@ export class BattleFx {
 		}
 		mesh.geometry.setAttribute('color', new this.#three.BufferAttribute(tones, 4));
 	}
-	#send(body: ThreeNS.Object3D, move: Mover['move'], done?: () => void): void {
+	#send(body: ThreeNS.Object3D, move: Move, done?: () => void): void {
 		move(0, body, 0);
 		this.#scene.add(body);
 		this.#movers.add({ body, move, done, age: 0 });

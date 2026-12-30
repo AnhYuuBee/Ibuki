@@ -111,6 +111,8 @@ Bốn em có chiêu chỉ tăng chỉ số thì sát thương không giúp chỉ
 
 Cách đo: hai đội giống hệt nhau, chỉ khác một em cùng giá, đánh 150 trận mỗi em.
 
+Ngày 30/12/2026, 28 em chuyển lên tuyến trên (xem [hoc-sinh.md](hoc-sinh.md#tuyến)) nên được đo lại, 240 trận mỗi em. 19 em phải đổi `body`; sau đó em nào cũng thắng 48–56% so với các em cùng giá.
+
 Kết quả đo ngày 27/12/2026, tỉ lệ thắng của mỗi em so với em cùng giá:
 
 | Nhìn theo | Tỉ lệ thắng |
@@ -118,6 +120,8 @@ Kết quả đo ngày 27/12/2026, tỉ lệ thắng của mỗi em so với em c
 | Từng em, thấp nhất tới cao nhất | 42% (Rio (Lâm chiến), Hikari, Kokona) tới 60% (Kei, Hare (Cắm trại)) |
 | Trung bình mỗi khoa chiến đấu | 49–51% |
 | Trung bình mỗi mức Cost | 49–53% |
+
+Ngày 30/12/2026 đo và chỉnh lại 7 em vừa đổi giá (xem [truong-khoa.md](truong-khoa.md#em-nào-cũng-có-thể-được-rút)): cả bảy thắng 48–53% khi so với các em cùng giá mới.
 
 EX chiếm khoảng 42% tổng sát thương, phần còn lại là bắn thường.
 

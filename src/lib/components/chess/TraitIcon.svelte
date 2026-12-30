@@ -1,4 +1,4 @@
-<!-- Huy hiệu lục giác: biểu tượng của khoa, hoặc logo nếu là trường. Màu nền lấy từ biến --tier khi đang kích hoạt. -->
+<!-- Huy hiệu lục giác: biểu tượng của khoa, hoặc logo nếu là trường. Khi đang kích hoạt thì là tấm kim loại, màu lấy từ biến --metal; --plate là nền lúc thường. -->
 <script lang="ts">
 	import { ConciergeBell, Crosshair, Flame, HeartHandshake, House, Medal, Music, PartyPopper, Rocket, ScanEye, Shield, Sparkles, Swords, TrainFront, Waves, Zap } from 'lucide-svelte';
 	import { getSchoolIconUrl } from '#lib/core/assets';
@@ -21,12 +21,24 @@
 		flex: none;
 		width: var(--hex, 34px);
 		aspect-ratio: 34 / 36;
-		background: rgb(255 224 242 / 0.14);
+		position: relative;
+		background: var(--plate, rgb(255 224 242 / 0.14));
 		clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 	}
 	.on {
-		background: var(--tier);
-		color: #22102f;
+		background: var(--metal);
+		color: #2a1236;
+	}
+	/* Mặt trong lõm nhẹ, chừa một vành sáng quanh mép */
+	.on::before {
+		position: absolute;
+		inset: 2.5px;
+		background: linear-gradient(155deg, rgb(60 20 50 / 0.2), transparent 55%, rgb(255 255 255 / 0.28));
+		clip-path: inherit;
+		content: '';
+	}
+	.hex > :global(*) {
+		position: relative;
 	}
 	img {
 		width: 70%;

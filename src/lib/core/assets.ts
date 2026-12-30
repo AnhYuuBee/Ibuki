@@ -38,6 +38,11 @@ export function getStudentIconUrl(id: number): string {
 	return `${SCHALE_IMG}/student/icon/${id}.webp`;
 }
 
+/** Ảnh quái và boss của Cờ Kivotos, chụp từ chính mô hình trong static/co. */
+export function getNpcIconUrl(id: number): string {
+	return `/npc/${id}.webp`;
+}
+
 export function getSchoolIconUrl(school: string): string {
 	const safeName = VALID_SCHOOL_ICONS.has(school) ? school : 'ETC';
 	return `${SCHALE_IMG}/schoolicon/${safeName}.png`;

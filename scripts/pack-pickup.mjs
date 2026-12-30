@@ -120,6 +120,136 @@ const EXTRAS = [
 	}
 ];
 
+/**
+ * Quái và boss, mã trùng với mobs.ts và bosses.ts. Động tác ghi `[tên, từ giây, đến giây]` thì chỉ lấy khúc đó: động tác trong
+ * trò chơi gốc dài cả chục giây, lên bàn cờ chỉ cần khúc ra đòn.
+ */
+const mob = (name, more = {}) => {
+	const all = { idle: 'Normal_Idle', rise: 'Appear', run: 'Move_Ing', aim: 'Normal_Attack_Delay', attack: 'Normal_Attack_Ing', death: 'Vital_Death', ...more };
+	return Object.fromEntries(Object.entries(all).flatMap(([key, clip]) => (!clip ? [] : [[key, Array.isArray(clip) ? [name + clip[0], ...clip.slice(1)] : name + clip]])));
+};
+const SWEEPER = mob('Sweeper_Decagram_Taser_', { rise: null });
+const RIFLE = mob('TechSoldier_Decagram_AR_Original_', { aim: 'Normal01_Attack_Delay', attack: 'Normal01_Attack_Ing' });
+const RAILGUN = mob('HeavyTank_Decagram_Railgun_', { ex: ['Exs', 0.4, 4.4] });
+const FOES = [
+	// Robot hoang
+	{ id: 700001, name: 'Sweeper cải tiến', file: 'npcs/sweeper_decagram_taser_yellow.glb', scale: 1.5, clips: SWEEPER },
+	{ id: 700002, name: 'Sweeper', file: 'npcs/sweeper_decagram_taser_white.glb', scale: 1.5, clips: SWEEPER },
+	{ id: 700231, name: 'Sweeper neon xanh', file: 'npcs/sweeper_neon_taser_blue.glb', scale: 1.5, clips: SWEEPER },
+	{ id: 700232, name: 'Sweeper neon đỏ', file: 'npcs/sweeper_neon_taser_red.glb', scale: 1.5, clips: SWEEPER },
+	{ id: 700233, name: 'Sweeper neon vàng', file: 'npcs/sweeper_neon_taser_yellow.glb', scale: 1.5, clips: SWEEPER },
+	{ id: 700237, name: 'Cá sấu máy', file: 'bosses/meca_crocodile.glb', scale: 0.46, clips: mob('Meca_Crocodile_', { attack: ['Normal_Attack_Ing', 0.4, 2.8], ex: ['Ex02', 0, 5] }) },
+	// PMC của Kaiser
+	{ id: 700003, name: 'Drone súng máy', file: 'npcs/drone_kaiserpmc_vulcan.glb', scale: 1.15, clips: mob('Drone_Decagram_Vulcan_') },
+	{ id: 700004, name: 'Drone tên lửa', file: 'npcs/drone_kaiserpmc_missile.glb', scale: 1.15, clips: mob('Drone_Decagram_Missile_') },
+	{ id: 700005, name: 'Automata súng trường', file: 'npcs/droid_kaiserpmc_ar.glb', scale: 1.12, clips: RIFLE },
+	{ id: 700006, name: 'Automata cầm khiên', file: 'npcs/droid_kaiserpmc_shield.glb', scale: 0.86, clips: mob('Droid_Yoheki_Shield_') },
+	{ id: 700007, name: 'Automata phóng lựu', file: 'npcs/droid_kaiserpmc_rl.glb', scale: 1.12, clips: mob('Droid_Yoheki_RL_') },
+	{ id: 700011, name: 'Xe tăng hạng nặng', file: 'npcs/heavytank_kaiserpmc_cannon.glb', scale: 0.62, clips: mob('HeavyTank_Decagram_Cannon_', { ex: ['Exs', 0, 3.4] }) },
+	{ id: 700012, name: 'Power Loader', file: 'npcs/enemytss_powerloader_pmc.glb', scale: 0.72, clips: mob('EnemyTSS_PowerLoader_PMC_', { ex: ['Exs3', 0, 3.6] }) },
+	{ id: 700013, name: 'Goliath', file: 'npcs/goliath_decagram_vulcan.glb', scale: 0.62, clips: mob('Goliath_Decagram_Vulcan_', { attack: ['Normal_Attack_Ing', 0, 1.2], ex: ['Normal_Attack_Ing', 1.2, 4.2] }) },
+	{ id: 700021, name: 'Crusader của PMC', file: 'npcs/enemytss_crusader_pmc.glb', scale: 0.66, clips: mob('EnemyTSS_Crusader_PMC_', { rise: 'Appearance_Level', aim: 'Normal_attack_Dealy', attack: 'Normal_attack_Ing', ex: 'Exs01', death: 'Destory' }) },
+	{ id: 700022, name: 'Kether', file: 'npcs/kether_decagram_cannon.glb', scale: 0.36, clips: mob('Kether_Decagram_Cannon_', { rise: ['Appear', 3.4, 7.2], ex: ['Exs1', 0.4, 5.4] }) },
+	// Robot thử nghiệm của Decagrammaton
+	{ id: 700101, name: 'Automata thử nghiệm: súng trường', file: 'npcs/droid_decagram_ar.glb', scale: 1.12, clips: RIFLE },
+	{ id: 700102, name: 'Automata thử nghiệm: phóng lựu', file: 'npcs/droid_decagram_rl.glb', scale: 1.12, clips: mob('Droid_Yoheki_RL_') },
+	{ id: 700103, name: 'Automata thử nghiệm: khiên', file: 'npcs/droid_decagram_shield.glb', scale: 0.86, clips: mob('Droid_Yoheki_Shield_') },
+	{ id: 700104, name: 'Drone thử nghiệm: súng máy', file: 'npcs/drone_decagram_vulcan.glb', scale: 1.15, clips: mob('Drone_Decagram_Vulcan_') },
+	{ id: 700105, name: 'Drone thử nghiệm: tên lửa', file: 'npcs/drone_decagram_missile.glb', scale: 1.15, clips: mob('Drone_Decagram_Missile_') },
+	{ id: 700107, name: 'Xe tăng thử nghiệm: pháo điện từ', file: 'npcs/heavytank_decagram_railgun.glb', scale: 0.62, clips: RAILGUN },
+	{ id: 700109, name: 'Kether Type.V', file: 'bosses/kether_decagram_vulcan.glb', scale: 0.36, clips: mob('Kether_Decagram_Vulcan_', { rise: ['Appear', 3.4, 7.2], ex: ['Exs1', 0.4, 5.4] }) },
+	// Hội Mũ Bảo Hiểm
+	{ id: 700111, name: 'Mũ Bảo Hiểm: súng trường', file: 'npcs/soldier_helmet_ar.glb', clips: soldier('AR') },
+	{ id: 700112, name: 'Mũ Bảo Hiểm: súng săn', file: 'npcs/soldier_helmet_sg.glb', clips: soldier('SG') },
+	{ id: 700113, name: 'Mũ Bảo Hiểm: súng ngắm', file: 'npcs/soldier_helmet_sr.glb', clips: soldier('SR') },
+	{ id: 700114, name: 'Automata Mũ Bảo Hiểm', file: 'npcs/droid_helmet_ar.glb', scale: 1.05, clips: mob('Droid_Helmet_AR_') },
+	{ id: 700117, name: 'Đội trưởng xung kích Mũ Bảo Hiểm', file: 'npcs/droid_helmetboss_smg.glb', scale: 0.82, clips: mob('Droid_HelmetBoss_SMG_', { ex: 'Exs01' }) },
+	{ id: 700118, name: 'Xe tăng nhẹ Mũ Bảo Hiểm', file: 'npcs/lighttank_helmet_vulcan.glb', scale: 0.8, clips: mob('LightTank_Helmet_Vulcan_', { ex: 'Exs', death: 'Vital_Destroy' }) },
+	{ id: 700119, name: 'Xe tăng hạng nặng Mũ Bảo Hiểm', file: 'npcs/heavytank01_helmet_cannon.glb', scale: 0.66, clips: mob('HeavyTank01_Helmet_Cannon_', { ex: ['Exs', 0, 4.6], death: 'Vital_Destroy' }) },
+	// Chợ Đen
+	{ id: 700121, name: 'Automata Chợ Đen: súng trường', file: 'npcs/droid_blackmarket_ar.glb', scale: 1.12, clips: RIFLE },
+	{ id: 700122, name: 'Automata Chợ Đen: phóng lựu', file: 'npcs/droid_blackmarket_rl.glb', scale: 1.12, clips: mob('Droid_Yoheki_RL_') },
+	{ id: 700123, name: 'Automata Chợ Đen: khiên', file: 'npcs/droid_blackmarket_shield.glb', scale: 0.86, clips: mob('Droid_Yoheki_Shield_') },
+	{ id: 700124, name: 'Drone Chợ Đen: súng máy', file: 'npcs/drone_blackmarket_vulcan.glb', scale: 1.15, clips: mob('Drone_Decagram_Vulcan_') },
+	{ id: 700125, name: 'Drone Chợ Đen: tên lửa', file: 'npcs/drone_blackmarket_missile.glb', scale: 1.15, clips: mob('Drone_Decagram_Missile_') },
+	{ id: 700127, name: 'Xe tăng Chợ Đen: pháo điện từ', file: 'npcs/heavytank_blackmarket_railgun.glb', scale: 0.62, clips: RAILGUN },
+	{ id: 700129, name: 'Trực thăng Apache Chợ Đen', file: 'npcs/enemytss_aparche_blackmarket.glb', scale: 0.68, shift: [0, 0.9, 0], clips: mob('Heli_Apache_01_', { rise: 'Appearance_Level', aim: 'Normal_Attack_Dealay', ex: 'Exs', death: 'Exit' }) },
+	// Sukeban và băng mô tô
+	{ id: 700131, name: 'Sukeban: tiểu liên', file: 'npcs/schoolgirl01_sukeban_smg.glb', clips: mob('SchoolGirl01_Sukeban_SMG_', { rise: null }) },
+	{ id: 700132, name: 'Sukeban: súng ngắm', file: 'npcs/schoolgirl02_sukeban_sr.glb', clips: mob('SchoolGirl02_Sukeban_SR_', { rise: null, ex: 'Exs' }) },
+	{ id: 700133, name: 'Sukeban: súng máy', file: 'npcs/schoolgirl03_sukeban_hmg.glb', clips: mob('SchoolGirl03_Sukeban_HMG_', { rise: null }) },
+	{ id: 700134, name: 'Băng mô tô: súng săn', file: 'npcs/ladies_biker_sg.glb', clips: mob('Ladies_Biker_SG_', { rise: null }) },
+	{ id: 700137, name: 'Trùm băng mô tô', file: 'npcs/ladiesboss_biker_ar.glb', scale: 1.15, clips: mob('LadiesBoss_Biker_AR_', { rise: null, ex: ['Ex02', 0, 4.4] }) },
+	// AMAS của Millennium
+	{ id: 700141, name: 'AMAS: súng trường', file: 'npcs/amas_millenium_ar.glb', scale: 1.1, clips: mob('Amas_Millenium_AR_') },
+	{ id: 700142, name: 'AMAS: tiểu liên', file: 'npcs/amas_millenium_smg.glb', scale: 1.05, clips: mob('Amas_Millenium_SMG_') },
+	{ id: 700143, name: 'AMAS: súng máy', file: 'npcs/amas_millenium_vulcan.glb', scale: 1.1, clips: mob('Amas_Millenium_Vulcan_') },
+	{ id: 700147, name: 'Avant-Garde-kun', file: 'npcs/avantgardekun_millenium_ar.glb', scale: 0.6, clips: mob('Avantgardekun_Millenium_AR_', { ex: ['Public01', 0, 4] }) },
+	{ id: 700149, name: 'Track Crusher', file: 'npcs/balltank_millenium_vulcan.glb', scale: 0.62, clips: mob('Balltank_Millenium_Vulcan_', { ex: ['Ex02', 0, 5] }) },
+	// Trường cảnh sát Valkyrie
+	{ id: 700151, name: 'Valkyrie: súng trường', file: 'npcs/police_valkyrie_ar.glb', clips: mob('Police_Valkyrie_AR_', { ex: ['Exs', 0, 3] }) },
+	{ id: 700152, name: 'Valkyrie: khiên và súng săn', file: 'npcs/police_valkyrie_sg.glb', clips: mob('Police_Valkyrie_SG_') },
+	{ id: 700153, name: 'Valkyrie: súng ngắm', file: 'npcs/police_valkyrie_sr.glb', clips: mob('Police_Valkyrie_SR_', { ex: 'Exs' }) },
+	{ id: 700157, name: 'Xe bọc thép Valkyrie', file: 'npcs/armoredcar_valkyrie_mg.glb', scale: 0.68, clips: mob('ArmoredCar_Valkyrie_MG_', { ex: 'EX02' }) },
+	// Justina
+	{ id: 700161, name: 'Justina: súng trường', file: 'npcs/terror_nun_yustina_ar.glb', clips: mob('Terror_Nun_Yustina_AR_') },
+	{ id: 700162, name: 'Justina: tiểu liên', file: 'npcs/terror_nun_yustina_smg.glb', clips: mob('Terror_Nun_Yustina_SMG_') },
+	{ id: 700163, name: 'Justina: súng ngắm', file: 'npcs/terror_nun_yustina_sr.glb', clips: mob('Terror_Nun_Yustina_SR_') },
+	{ id: 700167, name: 'Barbara', file: 'bosses/terror_barbara_yustina_mg.glb', scale: 1, clips: mob('Terror_Barbara_Yustina_MG_', { ex: 'Ex01' }) },
+	{ id: 700169, name: 'Ambrosius', file: 'bosses/terror_ambrosius_communio_staff.glb', scale: 0.62, clips: mob('Terror_Ambrosius_Communio_Staff_', { rise: ['Appear', 2.4, 6.3], ex: ['Exs1', 0.4, 5.2] }) },
+	// Công viên Slumpia
+	{ id: 700171, name: 'Robot thỏ', file: 'bosses/usagibot_slumpia_ar.glb', scale: 0.95, clips: mob('Usagibot_Slumpia_AR_', { ex: 'Exs' }) },
+	{ id: 700172, name: 'Nero ban ngày', file: 'npcs/boxcat_01_lightarmor.glb', scale: 0.44, clips: { idle: 'BoxCat_Normal_Idle', rise: ['BoxCat_Appear', 1.6, 3.9], death: 'Boxcat_Vital_Death2' } },
+	{ id: 700173, name: 'Nero', file: 'npcs/boxcat_01_machine.glb', scale: 0.44, clips: { idle: 'BoxCat_Normal_Idle', rise: ['BoxCat_Appear', 1.6, 3.9], death: 'Boxcat_Vital_Death2' } },
+	{ id: 700177, name: 'Robot gấu', file: 'bosses/kumabotpapa_slumpia_sg.glb', scale: 1.35, clips: mob('KumabotPapa_Slumpia_SG_', { ex: 'Exs' }) },
+	// Yêu quái Hyakkiyako
+	{ id: 700181, name: 'Yêu quái Daruma', file: 'bosses/haunted_daruma_doll.glb', scale: 1.7, clips: mob('Haunted_Daruma_Doll_', { ex: ['Exs', 0, 3.4] }) },
+	{ id: 700182, name: 'Yêu quái đèn lồng', file: 'bosses/haunted_lantern.glb', scale: 1.3, clips: mob('Haunted_Lantern_', { ex: 'Exs' }) },
+	{ id: 700183, name: 'Yêu quái ô giấy', file: 'bosses/haunted_umbrella.glb', scale: 1.05, clips: mob('Haunted_Umbrella_', { ex: ['Exs', 0, 3.4] }) },
+	{ id: 700189, name: 'Katashiro Vô Diện', file: 'npcs/ghosttales_katashiro.glb', scale: 0.38, shift: [0, 1.6, 0], clips: mob('GhostTales_KataShiro_', { rise: ['Appear', 8.7, 12.7], run: null, ex: ['Ex01', 1, 6] }) },
+	// Mimi Ichiza
+	{ id: 700191, name: 'Mimi Ichiza: súng săn', file: 'npcs/yukata_streetghostes_sg.glb', clips: mob('Yukata_StreetGhostes_SG_', { rise: null, ex: 'Exs' }) },
+	{ id: 700192, name: 'Mimi Ichiza: súng máy', file: 'npcs/yukata_streetghostes_mg.glb', clips: mob('Yukata_StreetGhostes_MG_', { rise: null }) },
+	{ id: 700193, name: 'Mimi Ichiza: phóng pháo hoa', file: 'npcs/yukata_streetghostes_rl.glb', clips: mob('Yukata_StreetGhostes_RL_', { rise: null }) },
+	{ id: 700197, name: 'Mimi Ichiza đeo mặt nạ Hannya', file: 'npcs/yukatahanya_streetghostes_sr.glb', scale: 1, clips: mob('YukataHanya_StreetGhostes_SR_', { rise: null, attack: ['Normal_Attack_Ing', 0, 2.2], ex: 'Exs1' }) },
+	// Cận vệ Red Winter
+	{ id: 700201, name: 'Cận vệ Red Winter: súng trường', file: 'npcs/royalguard_redwinter_ar.glb', clips: mob('RoyalGuard_RedWinter_AR_', { rise: null }) },
+	{ id: 700202, name: 'Cận vệ Red Winter: phóng lựu', file: 'npcs/royalguard_redwinter_gl.glb', clips: mob('RoyalGuard_RedWinter_GL_', { rise: null, ex: ['Exs', 0, 3.6] }) },
+	{ id: 700203, name: 'Cận vệ Red Winter: tiểu liên', file: 'npcs/royalguard_redwinter_smg.glb', clips: mob('RoyalGuard_RedWinter_SMG_', { rise: null }) },
+	{ id: 700207, name: 'Đội trưởng cận vệ Red Winter', file: 'npcs/royalguard_redwintersergeant_ar.glb', scale: 1.2, clips: mob('RoyalGuard_RedWinterSergeant_AR_', { rise: null, ex: 'Exs1' }) },
+	// Kaitenger
+	{ id: 700211, name: 'Kaitenger Đỏ', file: 'bosses/kaitenranger_red_ar.glb', clips: mob('Kaitenranger_Red_AR_', { rise: null }) },
+	{ id: 700212, name: 'Kaitenger Hồng', file: 'bosses/kaitenranger_pink_rl.glb', clips: mob('Kaitenranger_Pink_RL_', { rise: null }) },
+	{ id: 700213, name: 'Kaitenger Vàng', file: 'bosses/kaitenranger_yellow_sr.glb', clips: mob('Kaitenranger_Yellow_SR_', { ex: 'Exs' }) },
+	{ id: 700214, name: 'Kaitenger Xanh Lá', file: 'bosses/kaitenranger_green_hmg.glb', clips: mob('Kaitenranger_Green_HMG_', { rise: null }) },
+	{ id: 700215, name: 'Kaitenger Đen', file: 'bosses/kaitenranger_black_hg.glb', clips: mob('Kaitenranger_Black_HG_', { rise: null }) },
+	{ id: 700219, name: 'KAITEN FX Mk.1', file: 'bosses/kaitenfx01_kaitenranger_ar.glb', scale: 0.62, clips: mob('KaitenFX01_Kaitenranger_AR_', { ex: ['Exs02', 0, 5] }) },
+	// Kẻ bảo vệ vô danh
+	{ id: 700221, name: 'Kẻ bảo vệ vô danh Type.F', file: 'bosses/unnamedguardian_front.glb', scale: 1.3, clips: mob('UnNamedGuardian_Front_') },
+	{ id: 700222, name: 'Kẻ bảo vệ vô danh Type.M', file: 'bosses/unnamedguardian_middle.glb', scale: 0.7, clips: mob('UnNamedGuardian_Middle_', { ex: 'Ex01' }) },
+	{ id: 700227, name: 'Kẻ bảo vệ vô danh Type.B', file: 'bosses/unnamedguardian_back.glb', scale: 0.48, clips: mob('UnNamedGuardian_Back_', { ex: ['Exs02', 0, 4.4] }) },
+
+	// Quân do boss gọi ra
+	{ id: 700031, name: 'Peroro cỡ vừa', file: 'npcs/perorozilla_peroro_middlesize.glb', scale: 0.4, clips: mob('Perorozilla_Peroro_MiddleSize_', { run: null, death: 'Vital_Death' }) },
+	{ id: 700032, name: 'Tháp dựng tạm của Hod', file: 'bosses/hod_temporarytower.glb', scale: 0.38, clips: mob('HOD_TemporaryTower_', { run: null, ex: 'Exs' }) },
+	{ id: 700033, name: 'Ca đoàn của Gregorius', file: 'bosses/en0005_choir.glb', scale: 1, clips: mob('EN0005_choir_', { rise: null, run: null }) },
+
+	{ id: 700034, name: 'Hóa thân của Kurokage', file: 'bosses/en0006_soldier.glb', scale: 0.8, clips: mob('EN0006_Soldier_', { rise: null }) },
+
+	{ id: 701001, name: 'Perorodzilla', file: 'bosses/perorozilla_original.glb', scale: 0.125, clips: mob('Perorozilla_Original_', { rise: null, run: null, attack: 'Normal_Attack_Ing', ex: ['Exs01', 0.6, 7.4], ex2: 'Exs04', ex3: ['Exs02', 1, 4.6], ex4: 'Exs05', groggy: ['Groggy', 0.6, 9.6] }) },
+	{ id: 701002, name: 'KAITEN FX Mk.0', file: 'bosses/kaitenfx_mk0.glb', scale: 0.66, clips: mob('KaitenFX_MK0_', { rise: null, run: null, ex: 'Exs_01', ex2: 'Exs_02', ex3: 'Exs_03', ex4: ['Exs_04', 0.3, 9.4], groggy: 'Vital_Groggy' }) },
+	{ id: 701003, name: 'Goz', file: 'bosses/goz_original.glb', scale: 0.78, clips: mob('Goz_Original_', { rise: null, run: null, ex: 'Exs_01', ex2: ['Exs_03', 0.4, 5.6], ex3: ['Exs_04', 0.4, 5.4], ex4: ['Exs_02', 0, 6.6], groggy: 'Vital_Groggy' }) },
+	{ id: 701011, name: 'Chesed', file: 'bosses/chesed_original.glb', scale: 0.46, clips: mob('Chesed_Original_', { idle: 'Exs03', rise: null, run: null, aim: null, attack: null, ex: 'Exs01', ex2: 'Exs02', ex4: 'Exs03', groggy: ['Groggy', 0.3, 9] }) },
+	{ id: 701012, name: 'Hod', file: 'bosses/hod_original.glb', scale: 0.082, shift: [0, 26, 0], clips: mob('HOD_Original_', { idle: 'Idle', rise: null, run: null, ex: ['Exs1', 0, 7.5], ex2: ['Exs2', 0.4, 8.6], ex3: 'Exs3', ex4: 'Exs5', groggy: ['Vital_Groggy', 0, 10] }) },
+	{ id: 701013, name: 'Hieronymus', file: 'bosses/hieronymus_original.glb', scale: 0.36, clips: mob('Hieronymus_Original_', { idle: 'Idle', rise: null, run: null, ex: ['Exs01', 2, 9.6], ex2: ['Exs02', 1, 8.6], ex3: ['Exs03', 1, 8.6], ex4: 'Exs04', groggy: 'Groggy' }) },
+	{ id: 701021, name: 'Binah', file: 'bosses/binah_original.glb', scale: 0.135, shift: [0, 9, 0], clips: mob('Binah_Original_', { idle: 'Idle', rise: null, run: null, aim: null, attack: 'Normal_Attack', ex: ['Exs_01', 0.4, 11], ex2: 'Exs_02', ex4: ['Intro_V2', 3.6, 9.2], groggy: 'Vital_Groggy' }) },
+	{ id: 701022, name: 'Gregorius', file: 'bosses/en0005_original.glb', scale: 0.56, clips: mob('EN0005_Original_', { rise: null, run: null, ex: ['Exs01', 0.6, 9.4], ex2: ['Exs02', 1, 9], ex3: ['Exs03', 5, 10.6], ex4: ['Exs04', 5, 16], groggy: ['Groggy', 0.4, 10] }) },
+	{ id: 701023, name: 'Geburah', file: 'bosses/en0010_original.glb', scale: 0.36, clips: mob('EN0010_Original_', { rise: null, run: null, ex: 'Exs1', ex2: ['Exs2', 0.4, 8.4], ex3: ['Exs3', 0.2, 8.2], ex4: 'Exs4', groggy: 'Vital_Groggy' }) },
+	{ id: 701031, name: 'Shiro', file: 'bosses/shiro_original.glb', scale: 0.51, clips: mob('Shiro_Original_', { rise: null, run: null, ex: ['Exs1', 0, 5.4], ex2: 'Exs2', ex4: ['Exs1', 1.6, 7.3], groggy: ['Groggy', 0.3, 9.6] }) },
+	{ id: 701032, name: 'Kuro', file: 'bosses/kuro_original.glb', scale: 0.58, clips: mob('Kuro_Original_', { rise: null, run: null, aim: null, ex: 'Exs1', ex2: ['Exs2', 0.2, 5.4], ex4: 'Exs2', groggy: ['Groggy', 0.3, 9.6] }) },
+	{ id: 701033, name: 'Kurokage', file: 'bosses/en0006_original.glb', scale: 0.45, clips: mob('EN0006_Original_', { idle: 'Normal_Idle_02', rise: null, run: null, aim: null, attack: ['Normal_Attack_02', 0.6, 4.2], death: 'Vital_Groggy_Death_01_nochain', ex: ['Exs1_02', 0.4, 5.6], ex2: ['Exs2_02', 0.4, 5.6], ex3: ['Exs3_02', 0.6, 6], ex4: ['Exs5_02', 0.6, 9], groggy: ['Vital_Groggy_02', 0.2, 10] }) }
+];
+
 /* ---------- Đọc bằng three.js (không cần ảnh) để biết bộ phận nào thật sự hiện ra ---------- */
 
 function withoutTextures(glb) {
@@ -576,20 +706,80 @@ function holdLeaps(document, animation) {
 	}
 }
 
+function copyOf(document, animation) {
+	const copy = document.createAnimation(animation.getName());
+	const samplers = new Map();
+	for (const sampler of animation.listSamplers()) {
+		const twin = document.createAnimationSampler().setInput(sampler.getInput().clone()).setOutput(sampler.getOutput().clone()).setInterpolation(sampler.getInterpolation());
+		samplers.set(sampler, twin);
+		copy.addSampler(twin);
+	}
+	for (const channel of animation.listChannels()) copy.addChannel(document.createAnimationChannel().setTargetNode(channel.getTargetNode()).setTargetPath(channel.getTargetPath()).setSampler(samplers.get(channel.getSampler())));
+	return copy;
+}
+
+/** Cắt lấy khúc từ giây `from` đến giây `to` của một động tác rồi đẩy về bắt đầu ở 0. */
+function clipSpan(document, animation, from, to) {
+	const seen = new Set();
+	for (const channel of animation.listChannels()) {
+		const sampler = channel.getSampler();
+		if (seen.has(sampler)) continue;
+		seen.add(sampler);
+		const times = sampler.getInput().getArray();
+		const values = sampler.getOutput().getArray();
+		const size = values.length / times.length;
+		const spin = channel.getTargetPath() === 'rotation';
+		const step = sampler.getInterpolation() === 'STEP';
+		const at = (t) => {
+			let k = 0;
+			while (k < times.length - 1 && times[k + 1] <= t) k++;
+			const next = Math.min(k + 1, times.length - 1);
+			const s = !step && next > k ? Math.min(1, Math.max(0, (t - times[k]) / (times[next] - times[k]))) : 0;
+			const sign = spin && [0, 1, 2, 3].reduce((sum, i) => sum + values[k * 4 + i] * values[next * 4 + i], 0) < 0 ? -1 : 1;
+			const out = Array.from({ length: size }, (_, i) => values[k * size + i] * (1 - s) + values[next * size + i] * s * sign);
+			const length = spin ? Math.hypot(...out) || 1 : 1;
+			return out.map((n) => n / length);
+		};
+		const keys = [from, ...[...times].filter((t) => t > from + 1e-4 && t < to - 1e-4), to];
+		const buffer = sampler.getOutput().getBuffer();
+		const type = sampler.getOutput().getType();
+		sampler
+			.setInput(document.createAccessor().setType('SCALAR').setArray(new Float32Array(keys.map((t) => t - from))).setBuffer(buffer))
+			.setOutput(document.createAccessor().setType(type).setArray(new Float32Array(keys.flatMap(at))).setBuffer(buffer));
+	}
+}
+
 async function pack(io, glb, how) {
 	const { hidden = [] } = how;
-	const { chosen, stand, cut, drop, exOnly, kept, switches } = await inspect(glb, how);
+	const named = how.clips && Object.fromEntries(Object.entries(how.clips).map(([key, clip]) => [key, Array.isArray(clip) ? clip[0] : clip]));
+	const { chosen, stand, cut, drop, exOnly, kept, switches } = await inspect(glb, { ...how, clips: named });
 	const document = await io.readBinary(new Uint8Array(glb));
 	document.setLogger(new Logger(Logger.Verbosity.WARN));
 	const root = document.getRoot();
 
 	const animations = root.listAnimations();
 	const find = (name) => richest(animations, (it) => it.getName(), (it) => it.listChannels().length, name);
+	// Hai động tác lấy từ hai khúc của cùng một đoạn, hoặc dùng chung cả đoạn, thì chép ra thành hai
+	const used = new Set();
+	const twins = [];
+	if (how.clips)
+		for (const [key, name] of Object.entries(chosen)) {
+			const clip = find(name);
+			if (used.has(clip)) {
+				twins.push([key, copyOf(document, clip)]);
+				delete chosen[key];
+			}
+			used.add(clip);
+		}
 	const keep = new Map(
 		Object.entries(chosen)
 			.reverse()
 			.map(([name, clip]) => [find(clip), name])
 	);
+	for (const [key, clip] of twins) {
+		keep.set(clip, key);
+		animations.push(clip);
+	}
 	root.listMeshes().forEach((mesh, m) => {
 		mesh.listPrimitives().forEach((primitive, p) => {
 			if (drop.has(`${m}:${p}`)) primitive.dispose();
@@ -619,6 +809,7 @@ async function pack(io, glb, how) {
 			const sampler = channel.getSampler();
 			if (sampler?.getInterpolation() === 'CUBICSPLINE') bakeSpline(document, sampler, channel.getTargetPath() === 'rotation');
 		}
+		if (Array.isArray(how.clips?.[name])) clipSpan(document, animation, how.clips[name][1], how.clips[name][2]);
 		holdLeaps(document, animation);
 	}
 	if (cut) for (const scene of root.listScenes()) scene.setExtras({ ...scene.getExtras(), cat_thang: 1 });
@@ -658,7 +849,7 @@ const students = snapshot.students
 const wanted = args.filter((arg) => /^\d+$/.test(arg)).map(Number);
 await mkdir(OUT_DIR, { recursive: true });
 const present = new Set((await readdir(OUT_DIR)).map((name) => Number.parseInt(name, 10)));
-const todo = [...students, ...(CHESS ? EXTRAS : [])].filter(({ id }) => (wanted.length ? wanted.includes(id) : args.includes('--all') || !present.has(id)));
+const todo = [...students, ...(CHESS ? [...EXTRAS, ...FOES] : [])].filter(({ id }) => (wanted.length ? wanted.includes(id) : args.includes('--all') || !present.has(id)));
 
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });

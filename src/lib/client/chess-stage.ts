@@ -1,11 +1,13 @@
 import type * as ThreeNS from 'three';
-import { getStudentIconUrl } from '#lib/core/assets';
+import { getNpcIconUrl, getStudentIconUrl } from '#lib/core/assets';
 import { fieldSpot, FULL_COST, isGhost, place, shieldOf, TICK, type Battle, type BattleEvent, type Cover, type Fighter, type Note, type Spot, type Zone } from '#lib/core/chess/battle';
 import { aboard, COST_MANA, looksOf, LOOK, PANCHAN_BY, SERIES_GAP } from '#lib/core/chess/ex';
 import type { Bomb } from '#lib/core/chess/fighter';
 import { ON_BENCH, ON_WING } from '#lib/core/chess/game';
 import { inField, wingSpot } from '#lib/core/chess/grid';
-import { BENCH, COLS, COST_COLOR, ENTRY, isSpecial, ROWS, WING_LEVELS, type Star } from '#lib/core/chess/rules';
+import { NPC, type Npc } from '#lib/core/chess/npc';
+import { groggyNow } from '#lib/core/chess/raid';
+import { BENCH, COLS, COST_COLOR, ENTRY, isSpecial, LINE_ROWS, ROWS, WING_LEVELS, type Line, type Star } from '#lib/core/chess/rules';
 import { t } from '#lib/i18n';
 import { prefersReducedMotion } from '#lib/motion';
 import { BattleFx, SHIELD_TINT, type Aura } from './battle-fx';
@@ -29,6 +31,11 @@ export type Cell = Spot;
 interface Doll {
 	readonly uid: number;
 	readonly id: number;
+	/** Quái hoặc boss; học sinh và vật triệu hồi thì để trống. */
+	readonly npc: Npc | null;
+	/** Cao và rộng so với một học sinh, để đặt thanh máu, vòng chân và bóng đổ. */
+	readonly tall: number;
+	readonly wide: number;
 	/** Mô hình đang mặc; khác `id` khi quân biến hình đổi dạng. */
 	look: number;
 	star: Star;
@@ -49,6 +56,8 @@ interface Doll {
 	busyUntil: number;
 	/** Đang diễn EX tới lúc này, không để hoạt ảnh chạy chen ngang. */
 	castUntil: number;
+	/** Boss quay về phía sắp đánh suốt lúc tung tuyệt kỹ. */
+	face: { readonly x: number; readonly z: number } | null;
 	gone: boolean;
 	fade: number;
 	/** Đã gục được bao lâu; nằm một lúc rồi biến đi cho thoáng bàn. */
@@ -101,6 +110,15 @@ const BOMB_FIRE = { vali: { fire: '#2fd9b8', light: '#8ff5e2', smoke: '#b9d2d0' 
 const HEALING: ReadonlySet<string> = new Set(['heal', 'mend', 'regen', 'aid']);
 /** EX của Nexon dài 1,3–9,5 giây; tua nhanh hơn mức này thì không còn nhìn ra động tác. */
 const EX_FASTEST = 2.4;
+/** Tuyệt kỹ của boss trong trò chơi dài tới 11 giây nên phải tua nhanh hơn một chút. */
+const RAID_FASTEST = 2.8;
+/** Học sinh cao chừng này; quái và boss tính theo tỉ lệ với số đó. */
+const STUDENT_TALL = 1.1;
+/** Hạ xong thì chờ bấy lâu mới sang bảng kết quả; boss gục lâu hơn và có nhiều quà phải mở. */
+const END_WAIT = 1.7;
+const RAID_WAIT = 3.4;
+const EX_CLIPS = ['ex', 'ex2', 'ex3', 'ex4'] as const;
+const tallOf = (npc: Npc | null) => npc?.tall ?? STUDENT_TALL;
 const NOTES: Readonly<Record<Note, () => readonly [string, string]>> = {
 	chief: () => [t('Hội Trưởng!', '会長！'), '#ff8f8f'],
 	revolution: () => [t('Cách mạng!', '革命だ！'), '#ff8f8f'],
@@ -129,7 +147,10 @@ const NOTES: Readonly<Record<Note, () => readonly [string, string]>> = {
 	suit: () => [t('Abi-Eshuh!', 'アビ・エシュフ！'), '#8fd3ff'],
 	stance: () => [t('Vào thế bắn', '連射態勢'), '#ffc4e8'],
 	vali: () => [t('Vali nổ!', 'スーツケース爆発！'), BOMB_COLOR.vali],
-	store: () => [t('Bom nổ!', '爆発！'), BOMB_COLOR.store]
+	store: () => [t('Bom nổ!', '爆発！'), BOMB_COLOR.store],
+	groggy: () => [t('Choáng! Dồn sát thương!', 'グロッキー！総攻撃！'), '#ffe45e'],
+	rage: () => [t('Nổi giận!', '激昂！'), '#ff6b7f'],
+	broken: () => [t('Vỡ khiên!', 'シールド破壊！'), '#8fe0ff']
 };
 /** Những điều vừa xảy ra có thêm vài món nhỏ bay lên cho đúng ý. */
 const NOTE_MARK: Partial<Record<Note, Mark>> = {
@@ -200,7 +221,8 @@ export class ChessStage {
 	#battle: Battle | null = null;
 	#onEnd: (() => void) | null = null;
 	#clock = 0;
-	#held: { uid: number; x: number; z: number; special: boolean } | null = null;
+	#held: { uid: number; x: number; z: number; special: boolean; line: Line | null } | null = null;
+	#hint: Line | null = null;
 	#podium: readonly ReadonlySet<string>[] = [new Set(), new Set()];
 	#lit: readonly ReadonlySet<string>[] = [new Set(), new Set()];
 	#lamps: ThreeNS.InstancedMesh | null = null;
@@ -219,7 +241,6 @@ export class ChessStage {
 	#queue: Promise<unknown> = Promise.resolve();
 	#spare: Promise<unknown> = Promise.resolve();
 	#dead = false;
-	speed = 1;
 	selected: number | null = null;
 
 	static async create(canvas: HTMLCanvasElement, overlay: HTMLCanvasElement): Promise<ChessStage> {
@@ -336,26 +357,39 @@ export class ChessStage {
 		this.#stale = true;
 		this.#paint();
 	}
-	/** Thắp sáng ô có sân khấu, có đèn lồng, và những chỗ đặt được khi đang cầm một quân; ô nào không có gì thì tắt hẳn. */
+	/** Gợi ý hai hàng hợp với em đang chọn. */
+	setHint(line: Line | null): void {
+		if (this.#hint === line) return;
+		this.#hint = line;
+		this.#stale = true;
+		this.#paint();
+	}
+	/**
+	 * Thắp sáng ô có sân khấu, có đèn lồng, và những chỗ đặt được khi đang cầm một quân; ô nào không có gì thì tắt hẳn.
+	 * Đang cầm quân thì hai hàng hợp với em ấy sáng cả ô, hai hàng kia vẫn đặt được nhưng chỉ sáng một chấm nhỏ.
+	 */
 	#paint(): void {
 		const THREE = this.#three;
 		const theme = ARENAS[this.#arena];
 		const color = new THREE.Color();
 		const m = new THREE.Matrix4();
-		const light = (mesh: ThreeNS.InstancedMesh, i: number, { x, z }: { x: number; z: number }, tint: string | false) => {
-			mesh.setMatrixAt(i, tint ? m.makeTranslation(x, 0.002, z) : m.makeScale(0, 0, 0));
+		const light = (mesh: ThreeNS.InstancedMesh, i: number, { x, z }: { x: number; z: number }, tint: string | false, size = 1) => {
+			mesh.setMatrixAt(i, tint ? m.makeScale(size, 1, size).setPosition(x, 0.002, z) : m.makeScale(0, 0, 0));
 			if (tint) mesh.setColorAt(i, color.set(tint));
 		};
 		const special = this.#held?.special ?? false;
 		const held = this.#held !== null && !special;
 		const over = this.#over;
+		const line = this.#held ? this.#held.line : this.#hint;
 		for (let r = 0; r < ROWS * 2; r++) {
 			for (let c = 0; c < COLS; c++) {
 				const mine = r >= ROWS;
 				const key = `${c},${r}`;
 				const hot = !special && over !== null && over.r >= 0 && over.c === c && over.r + ROWS === r;
-				const tint = hot ? theme.hot : this.#podium[mine ? 0 : 1].has(key) ? '#ffc63e' : this.#lit[mine ? 0 : 1].has(key) ? '#ff7a3c' : mine && (held || this.#placing) && theme.place;
-				light(this.#tiles, r * COLS + c, place({ c, r }), tint);
+				const fit = mine && line !== null && LINE_ROWS[line].includes(r - ROWS);
+				const mark = this.#podium[mine ? 0 : 1].has(key) ? '#ffc63e' : this.#lit[mine ? 0 : 1].has(key) && '#ff7a3c';
+				const tint = hot ? theme.hot : mark || (mine && (held || this.#placing || fit) && theme.place);
+				light(this.#tiles, r * COLS + c, place({ c, r }), tint, hot || mark || fit || !held ? 1 : 0.34);
 			}
 		}
 		for (let i = 0; i < BENCH; i++) light(this.#seats, i, this.#spotOf({ side: 0, c: i, r: ON_BENCH }), over?.r === ON_BENCH && over.c === i ? theme.hot : this.#held !== null && theme.place);
@@ -489,9 +523,13 @@ export class ChessStage {
 		base.position.y = 0.012;
 		const shadow = new THREE.Mesh(new THREE.PlaneGeometry(0.82, 0.62).rotateX(-Math.PI / 2), this.#shapes.shadow);
 		shadow.position.y = 0.008;
+		const npc = NPC.get(id) ?? null;
+		const wide = npc?.wide ?? 1;
+		base.scale.setScalar(wide);
+		shadow.scale.setScalar(wide * 1.1);
 		group.add(base, shadow);
 		this.#scene.add(group);
-		const doll: Doll = { uid, id, look: id, star, side, group, base, puppet: null, x: 0, z: 0, yaw: 0, lift: 0, pop: 0, spin: 0, fighter: null, busyUntil: 0, castUntil: 0, gone: false, fade: 1, fallen: 0, seen: { shield: false, frozen: false, good: 0, bad: 0, next: 0, healed: 0 } };
+		const doll: Doll = { uid, id, npc, tall: tallOf(npc), wide, look: id, star, side, group, base, puppet: null, x: 0, z: 0, yaw: 0, lift: 0, pop: 0, spin: 0, fighter: null, busyUntil: 0, castUntil: 0, face: null, gone: false, fade: 1, fallen: 0, seen: { shield: false, frozen: false, good: 0, bad: 0, next: 0, healed: 0 } };
 		this.#dolls.set(uid, doll);
 		this.#fetch(doll);
 		return doll;
@@ -567,9 +605,9 @@ export class ChessStage {
 			if (doll.gone || (doll.fighter && doll.fighter.hp <= 0) || this.#vanished(doll)) continue;
 			const { x, z } = doll.group.position;
 			const feet = this.#project(x, 0, z);
-			const head = this.#project(x, 1.05, z);
+			const head = this.#project(x, doll.tall - 0.05, z);
 			const metre = this.#project(x + 1, 0, z).x - feet.x;
-			if (py < head.y - 6 || py > feet.y + metre * 0.32 || Math.abs(px - feet.x) > metre * 0.42) continue;
+			if (py < head.y - 6 || py > feet.y + metre * 0.32 || Math.abs(px - feet.x) > metre * 0.42 * doll.wide) continue;
 			const d = Math.abs(px - feet.x) + Math.abs(py - (feet.y + head.y) / 2) * 0.5;
 			if (d < nearest) [best, nearest] = [doll.uid, d];
 		}
@@ -593,7 +631,7 @@ export class ChessStage {
 	grab(uid: number): void {
 		const doll = this.#dolls.get(uid);
 		if (!doll) return;
-		this.#held = { uid, x: doll.x, z: doll.z, special: isSpecial(doll.id) };
+		this.#held = { uid, x: doll.x, z: doll.z, special: isSpecial(doll.id), line: ENTRY.get(doll.id)?.line ?? null };
 		doll.puppet?.play('pickup');
 		this.#paint();
 	}
@@ -638,7 +676,8 @@ export class ChessStage {
 			doll.busyUntil = doll.castUntil = 0;
 			Object.assign(doll.seen, { shield: shieldOf(fighter) > 0, frozen: false, good: Infinity, bad: Infinity, next: 0, healed: 0 });
 			doll.puppet?.play('aim', { fade: 0.3 });
-			this.preload([...(fighter.entry.form ? [fighter.entry.form] : []), ...looksOf(fighter.entry.ex)]);
+			const called = fighter.raid?.kit.moves.flatMap((move) => move.does.flatMap((deed) => ('call' in deed ? [deed.call] : []))) ?? [];
+			this.preload([...(fighter.entry.form ? [fighter.entry.form] : []), ...looksOf(fighter.entry.ex), ...called]);
 		}
 	}
 	/** Dọn bàn sau trận; gọi `setPieces` tiếp theo để về đội hình cũ. */
@@ -649,9 +688,9 @@ export class ChessStage {
 		this.#covers.clear();
 		this.#clear();
 		for (const doll of this.#dolls.values()) {
-			// Mimesis và vật triệu hồi chỉ có trong trận
-			if (doll.fighter && isGhost(doll.fighter)) doll.gone = true;
-			doll.fighter = null;
+			// Mimesis, vật triệu hồi và quân boss gọi ra chỉ có trong trận
+			if (doll.fighter && (isGhost(doll.fighter) || doll.fighter.owner)) doll.gone = true;
+			doll.fighter = doll.face = null;
 			doll.spin = 0;
 			doll.puppet?.play('idle', { fade: 0.3 });
 		}
@@ -664,12 +703,6 @@ export class ChessStage {
 		this.#cases.clear();
 		this.#fx?.clear();
 	}
-	/** Bỏ qua phần diễn, nhảy tới kết quả. */
-	skip(): void {
-		if (!this.#battle || this.#battle.over) return;
-		this.#battle.finish();
-		this.#clock = this.#battle.time;
-	}
 	get battle(): Battle | null {
 		return this.#battle;
 	}
@@ -679,19 +712,25 @@ export class ChessStage {
 			case 'shoot': {
 				const doll = this.#dolls.get(event.from.uid);
 				if (!doll) return;
-				this.#shoot(doll, event.to, Math.min(event.period, 0.7));
+				this.#shoot(doll, event.to, Math.min(event.period, doll.npc?.raid ? 1.6 : doll.npc ? 1 : 0.7));
 				return;
 			}
 			case 'cast': {
 				const doll = this.#dolls.get(event.from.uid);
 				if (!doll) return;
 				doll.busyUntil = doll.castUntil = this.#clock + event.seconds;
-				doll.puppet?.play(event.act ? 'ex2' : 'ex', { seconds: event.seconds, fastest: EX_FASTEST, once: true, fade: 0.1, restart: true });
+				if (doll.npc?.raid) {
+					doll.puppet?.play(EX_CLIPS[event.act], { seconds: event.seconds, fastest: RAID_FASTEST, once: true, fade: 0.2, restart: true });
+					return;
+				}
+				// Quái không có động tác riêng cho chiêu thì diễn động tác bắn
+				if (doll.npc && !doll.puppet?.has('ex')) doll.puppet?.play('attack', { seconds: event.seconds, once: true, fade: 0.1, restart: true });
+				else doll.puppet?.play(event.act ? 'ex2' : 'ex', { seconds: event.seconds, fastest: EX_FASTEST, once: true, fade: 0.1, restart: true });
 				// Xe khai hỏa thì chỉ diễn động tác, không phải một lần tung EX
 				if (event.from.owner) return;
 				const { x, z } = doll.group.position;
 				this.#fx?.cast({ x, z }, styleOf(event.from), event.seconds);
-				this.#float('EX', x, 1.55, z, '#ffe48a', 17);
+				this.#float('EX', x, doll.tall + 0.45, z, '#ffe48a', 17);
 				return;
 			}
 			case 'pose': {
@@ -710,8 +749,10 @@ export class ChessStage {
 				const late = Math.max(0, (this.#landing.get(event.from.uid) ?? 0) - this.#clock);
 				const strong = event.factor > 1;
 				const color = event.crit ? '#ffd84d' : strong ? '#ff9d6b' : event.factor < 1 ? '#b9b4cf' : '#ffffff';
-				this.#float(String(Math.round(event.amount)), x + (Math.random() - 0.5) * 0.5, 1.15, z, color, (event.skill ? 19 : 13) + (event.crit ? 3 : 0), 0.85, late);
 				const doll = this.#dolls.get(event.to.uid);
+				const [wide, tall] = doll ? [doll.wide, doll.tall] : [1, STUDENT_TALL];
+				// Boss to nên các con số rải khắp thân cho khỏi chồng lên nhau
+				this.#float(String(Math.round(event.amount)), x + (Math.random() - 0.5) * 0.5 * wide, wide > 2 ? tall * (0.35 + Math.random() * 0.45) : tall + 0.05, z, color, (event.skill ? 19 : 13) + (event.crit ? 3 : 0), 0.85, late);
 				this.#fx?.after(late, () => {
 					if (event.crit) this.#fx?.crit(this.#at(event.to));
 					if (doll?.seen.shield && Math.random() < 0.5) this.#fx?.shield('hit', doll.group.position, this.#domeOf(doll));
@@ -740,7 +781,14 @@ export class ChessStage {
 			case 'note': {
 				const { x, z } = this.#at(event.to);
 				const [text, color] = NOTES[event.what]();
-				this.#float(text, x, 1.5, z, color, 16, 1.5);
+				const doll = this.#dolls.get(event.to.uid);
+				const tall = doll?.tall ?? STUDENT_TALL;
+				this.#float(text, x, doll?.npc?.raid ? tall * 0.55 : tall + 0.4, z, color, doll?.npc?.raid ? 22 : 16, 1.5);
+				if (event.what === 'groggy') {
+					if (doll) doll.busyUntil = doll.castUntil = 0;
+					this.#fx?.raid.stagger({ x, z }, tall);
+				}
+				if (event.what === 'rage') this.#fx?.raid.rage({ x, z }, tall, event.to.raid?.kit.tint ?? '#ff5a6a');
 				const mark = NOTE_MARK[event.what];
 				if (mark) this.#fx?.sign([x, 0.75, z], mark, 7);
 				if (event.what === 'decoy') this.#fx?.decoy(place(event.to.from));
@@ -773,6 +821,32 @@ export class ChessStage {
 				this.#float('MIMESIS', x, 1.4, z, '#c9b8ff', 14, 1.3);
 				return;
 			}
+			case 'warn': {
+				const doll = this.#dolls.get(event.from.uid);
+				if (!doll) return;
+				const { x, z } = doll.group.position;
+				const first = event.hits.find(({ mark }) => mark.area !== 'all');
+				doll.face = first ? place(first.mark.at) : { x, z: z + 3 };
+				this.#fx?.raid.warn(event.hits, { x, z }, this.#muzzleOf(doll, styleOf(event.from)), event.seconds);
+				return;
+			}
+			case 'calm':
+				this.#fx?.raid.calm();
+				return;
+			case 'smite': {
+				const doll = this.#dolls.get(event.from.uid);
+				if (!doll) return;
+				const { x, z } = doll.group.position;
+				this.#landing.delete(event.from.uid);
+				const hit = [...this.#dolls.values()].filter((it) => it.fighter && it.side !== doll.side && it.fighter.hp > 0 && !it.fighter.wing).map((it) => ({ x: it.group.position.x, z: it.group.position.z }));
+				this.#fx?.raid.smite({ look: event.look, from: this.#muzzleOf(doll, styleOf(event.from)), base: { x, z }, mark: event.mark, safe: event.safe, hit, tint: event.from.raid!.kit.tint, beat: event.beat });
+				return;
+			}
+			case 'drop': {
+				const doll = this.#dolls.get(event.from.uid);
+				this.#fx?.raid.gift(this.#at(event.from), (doll?.tall ?? STUDENT_TALL) * 0.7);
+				return;
+			}
 			case 'wave':
 				this.#fx?.wave(event.side === 0 ? -1 : 1);
 				return;
@@ -797,8 +871,15 @@ export class ChessStage {
 			case 'death': {
 				const doll = this.#dolls.get(event.to.uid);
 				if (!doll) return;
-				doll.puppet?.play('death', { once: true, seconds: 1.1, fade: 0.1 });
-				this.#fx?.leave(doll.group.position, STAR_SCALE[doll.star], isGhost(event.to) && !event.to.owner ? GHOST_COLOR : styleOf(event.to).light);
+				const { npc } = doll;
+				doll.puppet?.play('death', { once: true, seconds: npc?.raid ? 2.6 : npc ? 1.5 : 1.1, fade: 0.1 });
+				if (npc && !npc.person) {
+					// Robot và yêu quái thì nổ tung, không có Halo để tắt
+					if (npc.raid) this.#fx?.raid.fell(doll.group.position, doll.tall, npc.raid.tint);
+					else this.#fx?.blast(doll.group.position, 0.35 + doll.wide * 0.25, PALETTE.Explosion, styleOf(event.to).mark);
+					return;
+				}
+				this.#fx?.leave(doll.group.position, npc ? Math.max(doll.tall / STUDENT_TALL, doll.wide * 0.6) : STAR_SCALE[doll.star], isGhost(event.to) && !event.to.owner ? GHOST_COLOR : styleOf(event.to).light);
 			}
 		}
 	}
@@ -886,9 +967,12 @@ export class ChessStage {
 		});
 		this.#landing.set(from.uid, this.#clock + fly);
 	}
-	/** Vòm khiên cao thấp theo số sao. */
-	#domeOf({ star }: Doll): number {
-		return STAR_SCALE[star] * 1.04;
+	/** Vòm khiên cao thấp theo số sao, hoặc theo cỡ của quái và boss. */
+	#domeOf(doll: Doll): number {
+		return this.#sizeOf(doll) * 1.04;
+	}
+	#sizeOf({ star, npc, tall, wide }: Doll): number {
+		return npc ? Math.max(tall / STUDENT_TALL, wide * 0.8) : STAR_SCALE[star];
 	}
 	/** Vẽ khiên, băng, lửa, khí độc… đang bám trên người, và nhận ra lúc chúng vừa hiện hay vừa mất. */
 	#wearAuras(doll: Doll, battle: Battle, dt: number): void {
@@ -897,7 +981,7 @@ export class ChessStage {
 		if (!fx || !it || it.hp <= 0 || doll.gone || this.#vanished(doll)) return;
 		const now = battle.time;
 		const at = doll.group.position;
-		const scale = STAR_SCALE[doll.star];
+		const scale = this.#sizeOf(doll);
 		const phase = (doll.uid * 0.618) % 1;
 		const wear = (aura: Aura, on: boolean) => on && fx.wear(aura, at, scale, phase, dt);
 		const shield = shieldOf(it) > it.maxHp * 0.015;
@@ -1073,23 +1157,23 @@ export class ChessStage {
 	/* ---------- Mỗi khung hình ---------- */
 
 	readonly #tick = (now: number): void => {
-		const real = Math.min(0.1, (now - this.#last) / 1000);
+		const dt = Math.min(0.1, (now - this.#last) / 1000);
 		this.#last = now;
-		if (!document.hidden) this.#advance(real);
+		if (!document.hidden) this.#advance(dt);
 		this.#frame = requestAnimationFrame(this.#tick);
 	};
 
-	#advance(real: number): void {
+	#advance(dt: number): void {
 		const battle = this.#battle;
-		const dt = battle && !battle.over ? real * this.speed : real;
 		this.#clock += dt;
 		if (battle) {
 			while (!battle.over && battle.time + TICK <= this.#clock) for (const event of battle.step()) this.#play(event);
 			if (battle.over && !this.#showing) {
 				this.#showing = true;
+				this.#fx?.raid.calm();
 				for (const doll of this.#dolls.values()) {
 					if (!doll.fighter) continue;
-					if (doll.fighter.hp <= 0) doll.puppet?.play('death', { once: true, seconds: 1.1 });
+					if (doll.fighter.hp <= 0) doll.puppet?.play('death', { once: true, seconds: doll.npc?.raid ? 2.6 : 1.1 });
 					else if (doll.fighter.wing && battle.winner !== doll.side) doll.puppet?.play('idle', { fade: 0.25 });
 					else {
 						doll.busyUntil = Infinity;
@@ -1099,14 +1183,17 @@ export class ChessStage {
 				}
 				if (battle.winner !== null) for (const doll of this.#dolls.values()) if (doll.fighter && doll.side === battle.winner && doll.fighter.hp > 0) this.#fx?.confetti(doll.group.position, 12);
 				const end = this.#onEnd;
-				setTimeout(() => !this.#dead && end?.(), 1700);
+				const boxes = battle.dropped.length;
+				const felled = !!battle.raid && battle.raid.hp <= 0;
+				if (boxes) this.#fx?.after(felled ? 1.9 : 0.8, () => this.#fx?.raid.unwrap());
+				setTimeout(() => !this.#dead && end?.(), (Math.max(felled ? RAID_WAIT : END_WAIT, boxes ? (felled ? 2.9 : 1.8) + boxes * 0.22 : 0)) * 1000);
 			}
 		}
 		// Bàn trống thì vẽ một lần là đủ
 		if (!this.#dolls.size && !this.#fx?.busy && !this.#floaters.length && !this.#stale) return;
 		this.#stale = false;
 		this.#fx?.begin(dt);
-		for (const doll of [...this.#dolls.values()]) this.#moveDoll(doll, dt, real);
+		for (const doll of [...this.#dolls.values()]) this.#moveDoll(doll, dt);
 		if (battle) this.#guardPosts(battle);
 		this.#stir(dt);
 		if (battle && !battle.over) for (const doll of this.#dolls.values()) this.#wearAuras(doll, battle, dt);
@@ -1115,11 +1202,11 @@ export class ChessStage {
 		this.#drawOverlay(dt);
 	}
 
-	#moveDoll(doll: Doll, dt: number, real: number): void {
+	#moveDoll(doll: Doll, dt: number): void {
 		const { group, puppet, fighter } = doll;
 		const held = this.#held?.uid === doll.uid;
 		if (doll.gone) {
-			doll.fade -= real * 5;
+			doll.fade -= dt * 5;
 			if (doll.fade <= 0) return this.#drop(doll);
 		}
 		if (fighter && this.#battle) {
@@ -1129,12 +1216,12 @@ export class ChessStage {
 			const t = fighter.moveEnd > fighter.moveStart ? Math.min(1, Math.max(0, (this.#clock - fighter.moveStart) / (fighter.moveEnd - fighter.moveStart))) : 1;
 			if (fighter.hp <= 0) {
 				doll.fallen += dt;
-				doll.fade = Math.min(1, Math.max(0, 1 - (doll.fallen - 1.5) * 3));
+				doll.fade = Math.min(1, Math.max(0, 1 - (doll.fallen - (doll.npc?.raid ? 1.7 : 1.5)) * 3));
 			}
 			group.position.set(a.x + (b.x - a.x) * t, 0, a.z + (b.z - a.z) * t);
 			if (fighter.hp > 0 && doll.busyUntil !== Infinity) {
 				const moving = t < 1;
-				const aim = moving ? b : fighter.target ? this.#at(fighter.target) : null;
+				const aim = moving ? b : doll.face && this.#clock < doll.castUntil ? doll.face : fighter.target ? this.#at(fighter.target) : null;
 				if (aim && Math.hypot(aim.x - group.position.x, aim.z - group.position.z) > 0.05) doll.yaw = Math.atan2(aim.x - group.position.x, aim.z - group.position.z);
 				else if (!fighter.target) doll.yaw = doll.side === 0 ? Math.PI : 0;
 				if (this.#clock < doll.castUntil && fighter.stunUntil <= now) {
@@ -1143,11 +1230,12 @@ export class ChessStage {
 					doll.busyUntil = 0;
 					puppet?.play('run', { fade: 0.1 });
 				} else if (fighter.wing && inField(fighter.spot) && PERFORMERS.has(fighter.id)) puppet?.play('ex', { fade: 0.2 });
-				else if (this.#clock >= doll.busyUntil) puppet?.play(fighter.stunUntil > now ? 'idle' : 'aim', { fade: 0.14 });
+				else if (groggyNow(fighter, now)) puppet?.play('groggy', { once: true, fade: 0.2 });
+				else if (this.#clock >= doll.busyUntil) puppet?.play(fighter.stunUntil > now ? 'idle' : 'aim', { fade: doll.npc ? 0.3 : 0.14 });
 			}
 		} else {
 			const goal = held ? this.#held! : doll;
-			const k = 1 - Math.exp(-real * (held ? 26 : 14));
+			const k = 1 - Math.exp(-dt * (held ? 26 : 14));
 			group.position.x += (goal.x - group.position.x) * k;
 			group.position.z += (goal.z - group.position.z) * k;
 			doll.lift += ((held ? 0.42 : 0) - doll.lift) * k;
@@ -1157,7 +1245,7 @@ export class ChessStage {
 		if (turn < -Math.PI) turn += Math.PI * 2;
 		group.rotation.y += turn * (1 - Math.exp(-dt * 14));
 
-		doll.pop *= Math.exp(-real * 7);
+		doll.pop *= Math.exp(-dt * 7);
 		const size = STAR_SCALE[doll.star] * Math.max(0, doll.fade);
 		const bounce = Math.sin(doll.pop * 9) * doll.pop * 0.16;
 		group.scale.set(size * (1 - bounce * 0.5), size * (1 + bounce), size * (1 - bounce * 0.5));
@@ -1319,7 +1407,7 @@ export class ChessStage {
 		const { x, z } = doll.group.position;
 		const feet = this.#project(x, 0, z);
 		const metre = this.#project(x + 1, 0, z).x - feet.x;
-		const top = this.#project(x, 1.32 * STAR_SCALE[doll.star] + doll.lift * 0.8, z);
+		const top = this.#project(x, doll.npc ? doll.tall + 0.22 : 1.32 * STAR_SCALE[doll.star] + doll.lift * 0.8, z);
 
 		const icon = doll.puppet ? null : this.#icon(doll.look);
 		if (icon?.complete && icon.naturalWidth) {
@@ -1339,11 +1427,11 @@ export class ChessStage {
 			g.strokeStyle = '#fff';
 			g.lineWidth = 2;
 			g.beginPath();
-			g.ellipse(feet.x, feet.y, metre * 0.44, metre * 0.44 * Math.sin(this.#pitch), 0, 0, Math.PI * 2);
+			g.ellipse(feet.x, feet.y, metre * 0.44 * doll.wide, metre * 0.44 * doll.wide * Math.sin(this.#pitch), 0, 0, Math.PI * 2);
 			g.stroke();
 		}
 
-		const w = Math.max(30, metre * 0.78);
+		const w = Math.max(30, metre * 0.78 * (doll.npc && !doll.npc.raid ? 0.4 + doll.wide * 0.6 : 1));
 		const left = top.x - w / 2;
 		const tall = Math.max(4, metre * 0.075);
 		let y = top.y - tall * 2;
@@ -1369,11 +1457,13 @@ export class ChessStage {
 				box(left - 1.5, w + 3, tall + 3, y + tall * 0.75 - 1.5, 'rgba(18,6,36,.82)');
 				energy(y + tall * 0.75, tall);
 				y += tall * 0.75;
-			} else {
-				box(left - 1.5, w + 3, tall * 1.75 + 3, y - 1.5, 'rgba(18,6,36,.82)');
+			} else if (!fighter.raid) {
+				// Boss có thanh máu lớn riêng ở đầu màn hình
+				const powered = !fighter.owner && !fighter.npc?.mute;
+				box(left - 1.5, w + 3, tall * (powered ? 1.75 : 1) + 3, y - 1.5, 'rgba(18,6,36,.82)');
 				box(left, (w * fighter.hp) / full, tall, y, isGhost(fighter) && !fighter.owner ? GHOST_COLOR : SIDE_COLOR[doll.side]);
 				box(left + (w * fighter.hp) / full, (w * shield) / full, tall, y, '#f4f1ff');
-				if (!fighter.owner) energy(y + tall * 1.15, tall * 0.6);
+				if (powered) energy(y + tall * 1.15, tall * 0.6);
 			}
 			const now = this.#battle?.time ?? 0;
 			const states = STATES.filter((it) => it.on(fighter, now)).slice(0, 2);
@@ -1385,7 +1475,7 @@ export class ChessStage {
 				g.lineWidth = 3;
 				g.lineJoin = 'round';
 				g.strokeStyle = 'rgba(20,6,38,.9)';
-				let at = left + w + 4;
+				let at = fighter.raid ? top.x - states.length * metre * 0.12 : left + w + 4;
 				for (const { mark, color } of states) {
 					// Ký tự ghép để mọi máy vẽ dạng chữ, không vẽ thành hình cảm xúc
 					const text = mark === '💧' ? mark : `${mark}\uFE0E`;
@@ -1442,6 +1532,7 @@ export class ChessStage {
 			y -= 2;
 		} else y += tall;
 
+		if (doll.npc) return;
 		// Sao vẽ bằng tay để mọi máy trông như nhau
 		const r = Math.max(4, metre * 0.075);
 		for (let i = 0; i < doll.star; i++) {
@@ -1466,7 +1557,7 @@ export class ChessStage {
 		let icon = this.#icons.get(id);
 		if (!icon) {
 			icon = new Image();
-			icon.src = getStudentIconUrl(id % 100000);
+			icon.src = NPC.has(id) ? getNpcIconUrl(id) : getStudentIconUrl(id % 100000);
 			this.#icons.set(id, icon);
 		}
 		return icon;

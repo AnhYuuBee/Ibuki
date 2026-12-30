@@ -1,12 +1,14 @@
 <!-- Sổ tay Trường - Khoa: hiệu quả, số liệu từng mốc và học sinh của từng nhóm. Trong ván thì chỉ có những nhóm đang mở. -->
 <script lang="ts">
+	import { onMount, untrack } from 'svelte';
 	import { X } from 'lucide-svelte';
 	import { modalLayer } from '#lib/actions/modal-layer';
 	import { getStudentIconUrl } from '#lib/core/assets';
 	import { GROUPS, type Group, type GroupKind } from '#lib/core/chess/groups';
-	import { COST_COLOR, ENTRY, tierOf, type GroupCount } from '#lib/core/chess/rules';
+	import { COST_COLOR, ENTRY, GROUP, tierOf, type GroupCount } from '#lib/core/chess/rules';
 	import { t, tx } from '#lib/i18n';
-	import { groupTitle, type Units } from './unit-info';
+	import { groupTitle, wrapName, type Units } from './unit-info';
+	import StepTable from './StepTable.svelte';
 	import TraitIcon from './TraitIcon.svelte';
 
 	interface Props {
@@ -18,10 +20,17 @@
 		owned: ReadonlySet<number>;
 		/** Các nhóm đang có trên bàn. */
 		active: readonly GroupCount[];
+		/** Mở đúng thẻ và cuộn tới nhóm này. */
+		focus?: string;
 		onClose: () => void;
 	}
-	let { units, open, roster, owned, active, onClose }: Props = $props();
-	let kind = $state<GroupKind>('school');
+	let { units, open, roster, owned, active, focus, onClose }: Props = $props();
+	let kind = $state<GroupKind>(untrack(() => GROUP.get(focus ?? '')?.kind ?? 'school'));
+	let list = $state<HTMLElement>();
+	onMount(() => {
+		const found = list?.querySelector<HTMLElement>('.found');
+		if (list && found) list.scrollTop = found.offsetTop - list.offsetTop - 4;
+	});
 
 	const KINDS = $derived([
 		{ key: 'school', label: t('Trường', '学園') },
@@ -44,10 +53,10 @@
 		<button type="button" class="close" onclick={onClose} aria-label={t('Đóng', '閉じる')}><X size={20} /></button>
 	</header>
 	{#key kind}
-		<ul class="rules">
+		<ul class="rules" bind:this={list}>
 			{#each groups as group (group.key)}
 				{@const tier = tierOf(active, group.key)}
-				<li>
+				<li class:found={group.key === focus}>
 					<div class="head">
 						<TraitIcon rule={group} />
 						<div>
@@ -56,22 +65,7 @@
 						</div>
 					</div>
 					<p>{tx(group.how)}</p>
-					<table style:--n={group.steps.length}>
-						<thead>
-							<tr>
-								<th scope="col"><span class="sr-only">{t('Chỉ số', '項目')}</span></th>
-								{#each group.steps as step, i (step)}<th scope="col"><i class:now={tier === i + 1}>{step}</i></th>{/each}
-							</tr>
-						</thead>
-						<tbody>
-							{#each group.rows as line (line.label.vi)}
-								<tr>
-									<th scope="row">{tx(line.label)}</th>
-									{#each line.values as value, i (i)}<td class:now={tier === i + 1}>{value ? tx(value) : '–'}</td>{/each}
-								</tr>
-							{/each}
-						</tbody>
-					</table>
+					<StepTable {group} {tier} />
 					{#each group.extras ?? [] as extra (extra.name.vi)}
 						<p class="extra"><b>{tx(extra.name)}.</b> {tx(extra.text)}</p>
 					{/each}
@@ -79,7 +73,7 @@
 						{#each members(group) as { id, cost } (id)}
 							<li class:have={owned.has(id)} style:--cost={COST_COLOR[cost]}>
 								<img src={getStudentIconUrl(id)} alt="" loading="lazy" />
-								<span>{units.get(id)?.student.baseName}</span>
+								<span>{wrapName(units.get(id)?.student.baseName)}</span>
 							</li>
 						{/each}
 					</ul>
@@ -153,6 +147,9 @@
 		scrollbar-color: rgb(255 169 207 / 0.5) transparent;
 		scrollbar-width: thin;
 	}
+	.rules > .found {
+		box-shadow: inset 0 0 0 2px #f98cbe;
+	}
 	.rules > li {
 		display: grid;
 		align-content: start;
@@ -177,50 +174,6 @@
 		color: #ffc4e0;
 		font-size: 14px;
 		line-height: 1.3;
-	}
-	table {
-		width: 100%;
-		border-collapse: collapse;
-		font-size: 14px;
-	}
-	thead th {
-		padding-bottom: 4px;
-	}
-	thead i {
-		display: grid;
-		place-items: center;
-		width: 28px;
-		height: 28px;
-		margin: 0 auto;
-		border-radius: 9px;
-		background: rgb(255 224 242 / 0.12);
-		font-size: 15px;
-		font-style: normal;
-		font-weight: 800;
-	}
-	thead i.now {
-		background: #ffd45e;
-		color: #22102f;
-	}
-	tbody tr {
-		border-top: 1px solid rgb(255 224 242 / 0.12);
-	}
-	tbody th {
-		padding: 5px 8px 5px 0;
-		color: rgb(255 235 246 / 0.82);
-		font-weight: 500;
-		line-height: 1.35;
-		text-align: left;
-	}
-	td {
-		min-width: 46px;
-		padding: 5px 4px;
-		font-weight: 700;
-		text-align: center;
-		white-space: nowrap;
-	}
-	td.now {
-		color: #ffd45e;
 	}
 	.extra {
 		color: rgb(255 235 246 / 0.86);
@@ -283,28 +236,6 @@
 		}
 		.rules {
 			padding: 0 10px 12px;
-		}
-		/* Màn hẹp: tên chỉ số nằm riêng một dòng phía trên các giá trị */
-		table,
-		thead,
-		tbody {
-			display: block;
-		}
-		tr {
-			display: grid;
-			grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-		}
-		thead th:first-child {
-			display: none;
-		}
-		tbody th {
-			grid-column: 1 / -1;
-			padding: 6px 0 0;
-			text-align: center;
-		}
-		td {
-			min-width: 0;
-			padding: 1px 0 6px;
 		}
 	}
 </style>

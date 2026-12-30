@@ -1,34 +1,22 @@
 <!--
   Thanh điều hướng nổi bằng kính. Máy tính: tên trang bên trái, thanh tab bên phải.
   Điện thoại: thanh tab nằm dưới đáy như iOS. Kéo giọt kính sang tab khác rồi thả để chuyển trang.
+  Trong ván cờ thì thanh này trượt ra ngoài (`away`), các trang được gom vào nút Menu của bàn cờ.
 -->
 <script lang="ts">
-	import { Coffee, Hexagon, Languages, LayoutGrid, Sparkles, Telescope, UsersRound } from 'lucide-svelte';
-	import { invalidateAll } from '$app/navigation';
+	import { Languages, Sparkles } from 'lucide-svelte';
 	import { page } from '$app/state';
 	import { droplet } from '#lib/actions/droplet';
 	import GlassLayer from '#lib/components/ui/GlassLayer.svelte';
-	import { LANG_COOKIE, LANGS, type Lang } from '#lib/core/lang';
+	import { LANGS } from '#lib/core/lang';
 	import { lang, t } from '#lib/i18n';
 	import { lastCatalog } from '#lib/stores/last-catalog.svelte';
+	import { setLang, siteLinks } from './site-links';
 
+	let { away = false }: { away?: boolean } = $props();
 	/** Từ trang học sinh bấm Danh bạ là quay về đúng danh sách đang xem dở. */
 	const isStudent = $derived(page.route.id === '/hoc-sinh/[slug]');
-	const links = $derived([
-		{ href: '/', id: '/', label: t('Bầu trời', '星空'), icon: Telescope },
-		{ href: `/danh-ba${isStudent ? lastCatalog.search : ''}`, id: '/danh-ba', label: t('Danh bạ', '生徒名簿'), icon: LayoutGrid },
-		{ href: '/doi-hinh', id: '/doi-hinh', label: t('Đội hình', '編成'), icon: UsersRound },
-		{ href: '/co', id: '/co', label: t('Đấu cờ', 'チェス'), icon: Hexagon },
-		{ href: '/cafe', id: '/cafe', label: t('Cafe', 'カフェ'), icon: Coffee }
-	]);
-
-	/** Ghi lựa chọn vào cookie để server trả đúng dữ liệu, rồi nạp lại dữ liệu mà vẫn ở nguyên chỗ đang xem. */
-	async function setLang(code: Lang): Promise<void> {
-		if (code === lang()) return;
-		document.cookie = `${LANG_COOKIE}=${code}; path=/; max-age=31536000; samesite=lax`;
-		await invalidateAll();
-		document.documentElement.lang = code;
-	}
+	const links = $derived(siteLinks(isStudent ? lastCatalog.search : ''));
 	const path = $derived(page.url.pathname);
 	const isMap = $derived(path === '/');
 	let scrollY = $state(0);
@@ -39,7 +27,7 @@
 <!-- Nội dung cuộn tới mép trên thì mờ dần, để chữ không chạy ngang dưới thanh kính -->
 <div class="edge" class:on={!isMap && scrollY > 8} aria-hidden="true"></div>
 
-<header class="site-bar">
+<header class="site-bar" class:away inert={away}>
 	<a class="brand lg-press" href="/" aria-label={t('Kivotos Archive, về bầu trời', 'Kivotos Archive、星空へ')}>
 		<GlassLayer />
 		<Sparkles size={19} />
@@ -103,6 +91,12 @@
 		gap: 10px;
 		padding: 0 24px;
 		pointer-events: none;
+		transition: translate var(--lg-smooth-ms) var(--lg-spring-smooth), visibility 0s;
+	}
+	.site-bar.away {
+		visibility: hidden;
+		translate: 0 -90px;
+		transition-delay: 0s, var(--lg-smooth-ms);
 	}
 	.brand,
 	nav,
@@ -195,6 +189,9 @@
 			gap: 6px;
 			padding: 0 6px;
 		}
+		.site-bar.away {
+			translate: 0 110px;
+		}
 		nav {
 			margin: 0;
 		}
@@ -221,6 +218,11 @@
 		}
 		.langs :global(svg) {
 			display: block;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.site-bar {
+			transition: none;
 		}
 	}
 </style>

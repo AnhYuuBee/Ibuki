@@ -1,6 +1,6 @@
 """
 Các vật 3D bay hoặc rơi ra trong trận: tên lửa, lựu đạn, đạn cối, đoàn tàu liên trường, thùng tiếp tế thả dù,
-bao cát, mìn, khúc gỗ thế thân và đĩa bánh dâu. Màu và bóng ở khe kẽ được nướng thẳng vào từng đỉnh, nên không cần ảnh.
+bao cát, mìn, khúc gỗ thế thân, đĩa bánh dâu, hộp quà rơi ra từ quái và boss, đồng xu, cá mòi và tảng băng của boss. Màu và bóng ở khe kẽ được nướng thẳng vào từng đỉnh, nên không cần ảnh.
 
     blender -b --factory-startup -P vat.py -- <tệp .glb> [thư mục ảnh xem thử]
 
@@ -490,7 +490,95 @@ def breaker():
     b.done('song', ground=False, near=0.22)
 
 
-for make in (rocket, grenade, shell, lambda: carriage(True), lambda: carriage(False), crate, chute, sandbags, mine, log, cake, breaker):
+def gift():
+    """Hộp quà rơi ra từ quái và boss: hộp trắng, nắp hồng, dải ruy băng vàng thắt nơ."""
+    b = Build()
+    b.box((0.34, 0.34, 0.24), '#fdf6fb', at=(0, 0, 0.12), bevel=0.022, steps=3)
+    b.box((0.39, 0.39, 0.09), '#ff8fb8', at=(0, 0, 0.275), bevel=0.024, steps=3)
+    for turn in (0, math.pi / 2):
+        b.box((0.075, 0.346, 0.236), '#ffd45e', at=(0, 0, 0.121), rot=(0, 0, turn), bevel=0.008)
+        b.box((0.078, 0.397, 0.095), '#ffd45e', at=(0, 0, 0.276), rot=(0, 0, turn), bevel=0.012)
+    # Nơ: bốn cánh tròn và hai đuôi rủ, ở giữa là nút thắt
+    for i in range(4):
+        a = i / 4 * TAU + TAU / 8
+        bm = bmesh.new()
+        rings = []
+        for t in range(13):
+            turn = t / 12 * TAU
+            rings.append([bm.verts.new((0.088 - 0.088 * math.cos(turn), side * (0.022 + 0.022 * math.sin(turn / 2)), 0.062 * math.sin(turn) * (1 - 0.35 * math.cos(turn)))) for side in (-1, 1)])
+        for one, two in zip(rings, rings[1:]):
+            bm.faces.new((one[0], one[1], two[1], two[0]))
+        bmesh.ops.solidify(bm, geom=bm.faces, thickness=0.014)
+        b.put(bm, '#fff3a6', at=(0, 0, 0.352), rot=(0, -0.42, a))
+    b.lathe([(0, -0.03), (0.026, -0.022), (0.036, 0), (0.026, 0.022), (0, 0.03)], '#fff0b0', at=(0, 0, 0.352), sides=18)
+    b.done('hop-qua', near=0.14)
+
+
+def coin():
+    """Đồng xu khổng lồ của Goz, đứng nghiêng cạnh để lăn đi; mặt có hình ngôi sao."""
+    b = Build()
+    k = dict(rot=(math.pi / 2, 0, math.pi / 2), sides=40)
+    b.lathe([(0, -0.028), (0.2, -0.028), (0.205, -0.036), (0.24, -0.036), (0.25, -0.024), (0.25, 0.024), (0.24, 0.036), (0.205, 0.036), (0.2, 0.028), (0, 0.028)], '#ffc62e', **k)
+    star = [((0.145 if i % 2 == 0 else 0.062) * math.sin(i / 10 * TAU), (0.145 if i % 2 == 0 else 0.062) * math.cos(i / 10 * TAU)) for i in range(10)]
+    b.slab(star, 0.074, '#fff2b8', rot=(0, 0, math.pi / 2), bevel=0.006)
+    b.done('dong-xu', ground=False, near=0.1)
+
+
+def sardine():
+    """Tên lửa cá mòi của KAITEN: thân thon lưng xanh bụng bạc, đuôi xòe, luồng lửa phụt ở đuôi do trang web vẽ thêm."""
+    b = Build()
+    back, belly = rgb('#3d6fa8'), rgb('#eef5fb')
+
+    def skin(co):
+        k = min(1, max(0, (co.z + 0.012) / 0.03))
+        return tuple(belly[i] * (1 - k) + back[i] * k for i in range(3))
+
+    bm = bmesh.new()
+    profile = [(0, 0.24), (0.026, 0.222), (0.05, 0.18), (0.068, 0.11), (0.07, 0.03), (0.056, -0.07), (0.034, -0.15), (0.016, -0.2), (0, -0.204)]
+    rings = [[bm.verts.new((0, -y, 0))] if r < 1e-5 else [bm.verts.new((0.72 * r * math.cos(i / 24 * TAU), -y, r * math.sin(i / 24 * TAU))) for i in range(24)] for r, y in profile]
+    for one, two in zip(rings, rings[1:]):
+        for i in range(24):
+            q = (i + 1) % 24
+            bm.faces.new((one[0], two[i], two[q]) if len(one) == 1 else (one[i], one[q], two[0]) if len(two) == 1 else (one[i], one[q], two[q], two[i]))
+    b.put(bm, '#8fb6d8', tint=skin)
+    side = dict(rot=(0, 0, math.pi / 2))
+    b.slab([(0.18, 0), (0.29, 0.1), (0.262, 0), (0.29, -0.1)], 0.012, '#35608f', bevel=0.002, **side)
+    b.slab([(-0.03, 0.06), (0.05, 0.115), (0.075, 0.105), (0.06, 0.055)], 0.01, '#35608f', bevel=0.002, **side)
+    b.slab([(-0.02, -0.06), (0.04, -0.105), (0.06, -0.055)], 0.01, '#5f8fc0', bevel=0.002, **side)
+    for s in (-1, 1):
+        b.lathe([(0, 0.012), (0.012, 0.009), (0.017, 0), (0.017, -0.01)], '#ffffff', at=(s * 0.031, -0.182, 0.014), rot=(0, s * math.pi / 2, 0), sides=16)
+        b.lathe([(0, 0.017), (0.008, 0.014), (0.01, 0.004)], '#1b2238', at=(s * 0.031, -0.184, 0.014), rot=(0, s * math.pi / 2, 0), sides=14)
+        b.slab([(0, 0), (0.07, 0.018), (0.06, -0.022)], 0.006, '#7fb0d8', at=(s * 0.05, -0.05, -0.01), rot=(0, s * 0.5, math.pi / 2), bevel=0.001)
+    b.done('ca-moi', ground=False, near=0.1)
+
+
+def berg():
+    """Tảng băng của Geburah: khối đa diện sắc cạnh, đỉnh trắng, chân xanh ngả tím."""
+    b = Build()
+    rnd = random.Random(11)
+
+    def frost(co):
+        k = min(1, max(0, co.z / 0.95))
+        low, high = rgb('#5fb4ec'), rgb('#f4fdff')
+        return tuple(low[i] * (1 - k) + high[i] * k for i in range(3))
+
+    for x, y, r, h, lean in ((0, 0, 0.3, 1.05, 0.05), (0.26, 0.1, 0.19, 0.66, 0.3), (-0.25, 0.06, 0.2, 0.74, -0.26), (0.05, -0.25, 0.17, 0.5, 0.12), (-0.12, -0.2, 0.13, 0.36, -0.3), (0.16, -0.14, 0.12, 0.42, 0.34)):
+        bm = bmesh.new()
+        sides = 6
+        rings = []
+        for k, (wide, up) in enumerate(((1, 0), (1.06, 0.3), (0.82, 0.68), (0.34, 0.92))):
+            rings.append([bm.verts.new((r * wide * rnd.uniform(0.86, 1.14) * math.cos(i / sides * TAU + k * 0.12), r * wide * rnd.uniform(0.86, 1.14) * math.sin(i / sides * TAU + k * 0.12), h * up + (rnd.uniform(-0.03, 0.03) if k else 0))) for i in range(sides)])
+        top = bm.verts.new((rnd.uniform(-0.04, 0.04), rnd.uniform(-0.04, 0.04), h))
+        for one, two in zip(rings, rings[1:]):
+            for i in range(sides):
+                bm.faces.new((one[i], one[(i + 1) % sides], two[(i + 1) % sides], two[i]))
+        for i in range(sides):
+            bm.faces.new((rings[-1][i], rings[-1][(i + 1) % sides], top))
+        b.put(bm, '#bfe8ff', at=(x, y, 0), rot=(0, lean, 0), bevel=0.012, steps=1, smooth=False, tint=frost)
+    b.done('tang-bang', near=0.22)
+
+
+for make in (rocket, grenade, shell, lambda: carriage(True), lambda: carriage(False), crate, chute, sandbags, mine, log, cake, breaker, gift, coin, sardine, berg):
     make()
 
 OUT.parent.mkdir(parents=True, exist_ok=True)

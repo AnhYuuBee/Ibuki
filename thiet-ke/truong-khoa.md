@@ -4,7 +4,7 @@ Trạng thái: **đang chơi thử**. Tên gọi "Trường - Khoa" đã chốt 
 
 **Đọc hiệu quả của từng nhóm ở trang web: [/co/truong-khoa](http://localhost:5173/co/truong-khoa)** (cần bật `npm run dev`). Trang đó có số liệu từng mốc, học sinh của nhóm và bảng giá.
 
-Có 27 nhóm: 12 Trường, 7 Khoa chiến đấu, 8 Khoa trang phục. Mỗi em thuộc 1 trường và 1 khoa; riêng 50 em có thêm một khoa chiến đấu (danh sách và lý do ở `src/lib/core/chess/dual.json`, hoặc tab Hai khoa trên trang). Nội dung nằm ở `src/lib/core/chess/groups.ts`, muốn đổi chữ hay số thì sửa file đó. Tài liệu này chỉ giữ phần nguyên tắc và cách cân bằng.
+Có 27 nhóm: 12 Trường, 7 Khoa chiến đấu, 8 Khoa trang phục. Mỗi em thuộc 1 trường và 1 khoa; riêng 52 em có thêm một khoa chiến đấu (danh sách và lý do ở `src/lib/core/chess/dual.json`, hoặc tab Hai khoa trên trang). Nội dung nằm ở `src/lib/core/chess/groups.ts`, muốn đổi chữ hay số thì sửa file đó. Tài liệu này chỉ giữ phần nguyên tắc và cách cân bằng.
 
 ## Nguyên tắc
 
@@ -88,7 +88,57 @@ Vật che chắn là điểm nối giữa các khoa: Phòng thủ dựng, Hỏa 
 
 - Đủ số em ở một mốc thì hiệu quả được kích hoạt. Mốc cao thay cho mốc thấp, không cộng dồn hai mốc.
 - Hai quân cùng một học sinh chỉ tính là một em.
-- Special ở khu ngoài bàn cũng tính một em cho Trường và Khoa của mình. Nhờ vậy mọi mốc đều với tới được: từ cấp 8, 8 Striker cộng 2 Special là đủ cho mốc 10.
+- Special ở khu ngoài bàn cũng tính một em cho Trường và Khoa của mình. Muốn đủ mốc 10 thì phải có cả 8 Striker lẫn 2 Special của trường đó, sớm nhất là ở cấp 8.
+
+## Rút học sinh cho mỗi ván
+
+Mỗi ván mở 21 nhóm và khoảng 73 học sinh (57 Striker, 16 Special). **Số chỗ thì cố định, ai ngồi vào thì ngẫu nhiên.** Mốc càng cao càng thiếu người, như các hệ mốc 10 của Đấu Trường Chân Lý.
+
+| Mốc cao nhất | Trường | Mỗi ván mở | Striker | Special | Muốn đạt mốc cao nhất |
+|---|---|---|---|---|---|
+| 10 | Gehenna, Millennium, Trinity, Hyakkiyako | 3 trong 4 | 8 | 2 | Phải đủ mặt cả 10 em |
+| 9 | Liên Tuyến | 7 trong 8 trường còn lại | 7 | 2 | Phải đủ mặt cả 9 em |
+| 5–6 | Red Winter, Wild Hunt, Abydos, Shanhaijing | như trên | 5–6 | 1 | Dư 1 em |
+| 3–4 | SRT, Arius, Valkyrie | như trên | 3–4 | 1 | Dư 1 em |
+
+Trường mốc 4–6 thỉnh thoảng nhường một chỗ Striker cho Special thứ hai.
+
+- **Giá ngẫu nhiên.** Trường mốc 6 trở lên có đủ giá từ 1 tới 5, mỗi giá 1–3 Striker, giá 5 nhiều nhất 2 em. Trường nhỏ hơn không đủ người để trải hết, chỉ bảo đảm có em rẻ (1–2) và em đắt (4–5).
+- **Tổng cả ván thì giữ chừng mực**, để cửa hàng ra quân đúng nhịp: 12–15 em giá 1, 11–14 em giá 2 và giá 3, 10–13 em giá 4, 8–10 em giá 5.
+- **Khoa chiến đấu** mở đủ bảy khoa: mốc 6 thường có 7–9 Striker, mốc 4–5 có 4–8.
+- **Khoa trang phục** mở bốn khoa. Đồ bơi ván nào cũng có vì có 50 em ở 8 trường. Ba khoa còn lại thay phiên, mỗi khoa chừng 4–5 Striker, thường phải nhờ thêm Special mới đủ mốc cuối.
+- Một trường hầu như không dồn quá 3 em vào một khoa chiến đấu, hay quá 4 em vào một khoa trang phục.
+- **Em nào hay gặp trong 20 ván gần nhất thì được nghỉ** nếu trường còn người thay. Ở trường mốc 10, trung bình chỉ 23% học sinh gặp lại ở ván kế tiếp.
+
+### Em nào cũng có thể được rút
+
+Đổi giá 7 em ngày 30/12/2026 để không còn em nào bị kẹt. Hai bản của cùng một người không vào chung một ván, nên nếu trường chỉ có một người giữ một mức giá bắt buộc thì các bản khác của người ấy không bao giờ được rút.
+
+| Học sinh | Trường | Giá | Để làm gì |
+|---|---|---|---|
+| Chise (Đồ bơi) | Hyakkiyako | 4 → 5 | Thay phiên với Wakamo, nhờ vậy có Wakamo (Đồ bơi) |
+| Anna | Red Winter | 4 → 5, thêm khoa Bắn tỉa | Thay phiên với Cherino, nhờ vậy có Cherino (Suối nước nóng) |
+| Marina | Red Winter | 2 → 4 | Giữ giá 4 thay cho Anna |
+| Kisaki (Đồ bơi) | Shanhaijing | 2 → 4 | Thay phiên với Shun và Shunling (Đồ bơi), nhờ vậy có Shun (Bé gái) |
+| Neru | Millennium | 4 → 5 | Trước đó chỉ gặp ở 2% số ván |
+| Tsurugi | Trinity | 4 → 5, thêm khoa Tấn công | Trước đó chỉ gặp ở 3% số ván |
+| Kayoko | Gehenna | 1 → 2 | Trước đó chỉ gặp ở 2% số ván |
+
+Đo 3.000 lần rút: cả 284 quân đều có mặt, hiếm nhất là Toki với 3% số ván. Chơi 10 ván thì gặp khoảng 236 em, 30 ván là 282 em, 50 ván là đủ 284 em. Lần sau đổi giá thì đo lại như vậy.
+
+### Mốc cao khó tới đâu
+
+Đo bằng máy chơi trọn ván ngày 30/12/2026, sau khi đổi giá 7 em ở trên: 100 ván cố gom một trường mốc 10 và 50–60 ván chơi bình thường.
+
+| | Cách rút cũ | Cách rút này |
+|---|---|---|
+| Cố gom, đủ 10 em | 33% số ván | 1% |
+| Cố gom, đủ 8 em | 89% | 64% |
+| Chơi bình thường, đủ 8 em | 16% người chơi | 6% |
+| Chơi bình thường, đủ 10 em | 2% | 0% |
+| Số nhóm được kích hoạt ở nhiệm vụ 3-5 | 3,4 | 3,1 |
+
+Muốn chỉnh thì sửa các con số ở đầu `src/lib/core/chess/draft.ts`.
 
 ## Cách cân bằng
 

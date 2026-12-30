@@ -17,6 +17,8 @@
 	{ "id": 10128, "khoa": "support", "why": { "vi": "Giảm giáp địch và giúp đồng đội bắn nhanh hơn.", "ja": "敵の防御力を下げ、味方の攻撃速度を上げる。" } },
 	{ "id": 10139, "khoa": "raider", "why": { "vi": "Đứng tuyến đầu, vừa tăng sức EX cho đồng đội vừa thiêu đốt 3 địch.", "ja": "前線で味方のEXを強化しつつ、敵3人を燃やす。" } },
 	{ "id": 10048, "khoa": "sniper", "why": { "vi": "Mỗi phát EX nhắm đúng một mục tiêu và chắc chắn chí mạng.", "ja": "EXは敵1人への確定会心の一撃。" } },
+	{ "id": 10151, "khoa": "sniper", "why": { "vi": "Dồn cả phát EX vào đúng một địch, đủ 4 Huân chương thì chắc chắn chí mạng.", "ja": "EXは敵1人に集中し、勲章が4個そろうと確定会心。" } },
+	{ "id": 10013, "khoa": "assault", "why": { "vi": "Tung EX là nạp lại đạn ngay, rồi xả cả băng đạn thành hình quạt.", "ja": "EXですぐリロードし、弾倉が空になるまで扇形に撃ち続ける。" } },
 
 	{ "id": 10086, "khoa": "heavy", "why": { "vi": "Đứng yên một chỗ, xả súng máy hạng nặng suốt 10 giây.", "ja": "その場に構え、10秒間機関銃を撃ち続ける。" } },
 	{ "id": 10148, "khoa": "intel", "why": { "vi": "Đánh dấu một địch, tích lại sát thương đồng đội gây lên địch đó.", "ja": "敵1人に印を付け、味方の与ダメージを蓄積する。" } },

@@ -3,8 +3,8 @@
 	import { X } from 'lucide-svelte';
 	import { modalLayer } from '#lib/actions/modal-layer';
 	import {
-		baseIncome, FULL_INCOME, incomeOf, INTEREST_MAX, INTEREST_STEP, interest, MAX_LEVEL, momentOf, nextStreak, ODDS, POOL, REROLL_COST, roundName, STAGE_DAMAGE, START_LEVEL,
-		STREAKS, total, WARM_UP, WIN_GOLD, XP_COST, XP_GAIN, XP_NEED, XP_ROUND
+		baseIncome, BOSS_DAMAGE, FULL_INCOME, incomeOf, INTEREST_MAX, INTEREST_STEP, interest, isDuel, MAX_LEVEL, MOB_DAMAGE, momentOf, nextStreak, ODDS, POOL, REROLL_COST, roundName,
+		STAGE_DAMAGE, STAGES, START_LEVEL, STREAKS, total, WARM_UP, WIN_GOLD, XP_COST, XP_GAIN, XP_NEED, XP_ROUND
 	} from '#lib/core/chess/economy';
 	import { COST_COLOR, WING_LEVELS, wingsAt, type Cost } from '#lib/core/chess/rules';
 	import { getStudentIconUrl } from '#lib/core/assets';
@@ -21,12 +21,14 @@
 	const YUUKA = 13010;
 	const COSTS: readonly Cost[] = [1, 2, 3, 4, 5];
 	const LEVELS = Array.from({ length: MAX_LEVEL - START_LEVEL + 1 }, (_, i) => START_LEVEL + i);
-	const STAGES = Object.keys(STAGE_DAMAGE).map(Number);
+	const AREAS = Array.from({ length: STAGES }, (_, i) => i + 1);
 	const SAVINGS = Array.from({ length: INTEREST_MAX }, (_, i) => i + 1);
 
-	const stage = $derived(now ? Math.min(STAGES.length, momentOf(now.round).stage) : 0);
+	const stage = $derived(now ? momentOf(now.round).stage : 0);
+	/** Chỉ trận với đối thủ mới có thù lao và dấu Arona; đánh quái, đánh boss và vòng nghỉ thì thắng thua nhận như nhau. */
+	const duel = $derived(!!now && isDuel(now.round));
 	/** Credit sẽ nhận sau trận sắp tới, theo số đang giữ. */
-	const forecast = $derived(now ? [true, false].map((won) => ({ won, income: incomeOf(now.round, now.gold, nextStreak(now.round, now.streak, won), won) })) : []);
+	const forecast = $derived(now ? (duel ? [true, false] : [false]).map((won) => ({ won, income: incomeOf(now.round, now.gold, nextStreak(now.round, now.streak, won), won) })) : []);
 	/** Số báo cáo phải viết để lên cấp kế tiếp ngay trong nhiệm vụ này. */
 	const buys = $derived(now && now.level < MAX_LEVEL ? Math.ceil((XP_NEED[now.level] - now.xp) / XP_GAIN) : 0);
 	const streakOn = (i: number) => {
@@ -59,10 +61,10 @@
 				<dl>
 					{#each forecast as { won, income } (won)}
 						<div>
-							<dt>{won ? t('Nếu thắng', '勝った場合') : t('Nếu thua', '負けた場合')}</dt>
+							<dt>{!duel ? t('Thắng hay thua đều được', '勝敗に関係なく') : won ? t('Nếu thắng', '勝った場合') : t('Nếu thua', '負けた場合')}</dt>
 							<dd>
 								<strong>+{total(income)} <ItemIcon name="credit" size={38} /></strong>
-								{t(`kinh phí ${income.base}, Cafe ${income.interest}, dấu Arona ${income.streak}`, `活動費${income.base}・カフェ${income.interest}・スタンプ${income.streak}`)}{income.win ? t(`, thù lao ${income.win}`, `・任務報酬${income.win}`) : ''}
+								{t(`kinh phí ${income.base}, Cafe ${income.interest}`, `活動費${income.base}・カフェ${income.interest}`)}{duel ? t(`, dấu Arona ${income.streak}`, `・スタンプ${income.streak}`) : ''}{income.win ? t(`, thù lao ${income.win}`, `・任務報酬${income.win}`) : ''}
 							</dd>
 						</div>
 					{/each}
@@ -110,7 +112,7 @@
 			</section>
 			<section>
 				<h3><ItemIcon name="stamp" size={34} /> {t('Dấu của Arona', 'アロナのスタンプ')}</h3>
-				<p>{t('Thắng liền hay thua liền, Arona đều đóng dấu động viên Sensei. Mỗi dấu là 1 Credit.', '連勝でも連敗でも、アロナがスタンプで励ましてくれます。1個につき1クレジット。')}</p>
+				<p>{t('Thắng liền hay thua liền các đối thủ, Arona đều đóng dấu động viên Sensei. Mỗi dấu là 1 Credit. Đánh quái và boss không làm đứt chuỗi.', 'ライバル戦の連勝でも連敗でも、アロナがスタンプで励ましてくれます。1個につき1クレジット。敵やボスとの戦いでは途切れません。')}</p>
 				<ol class="steps">
 					{#each STREAKS as [wins, gold], i (wins)}
 						<li class:on={streakOn(i)}><b>+{gold}</b>{i === STREAKS.length - 1 ? t(`từ ${wins} trận`, `${wins}戦〜`) : STREAKS[i + 1][0] - wins > 1 ? t(`${wins}–${STREAKS[i + 1][0] - 1} trận`, `${wins}〜${STREAKS[i + 1][0] - 1}戦`) : t(`${wins} trận`, `${wins}戦`)}</li>
@@ -119,18 +121,33 @@
 			</section>
 			<section>
 				<h3>{t('Kinh phí và thù lao', '活動費と任務報酬')}</h3>
-				<p>{t(`S.C.H.A.L.E cấp ${baseIncome(2)}, ${baseIncome(3)}, ${baseIncome(4)} Credit sau ba nhiệm vụ đầu, từ nhiệm vụ ${roundName(WARM_UP + 1)} luôn là ${FULL_INCOME}. Thắng thì thêm ${WIN_GOLD} thù lao. Tuyển lại tốn ${REROLL_COST} Credit.`, `シャーレの活動費は最初の3任務が${baseIncome(2)}・${baseIncome(3)}・${baseIncome(4)}クレジット、${roundName(WARM_UP + 1)}からは毎回${FULL_INCOME}。勝てば任務報酬+${WIN_GOLD}。再募集は${REROLL_COST}クレジット。`)}</p>
+				<p>{t(`S.C.H.A.L.E cấp ${baseIncome(2)}, ${baseIncome(3)}, ${baseIncome(4)} Credit sau ba nhiệm vụ đầu, từ nhiệm vụ ${roundName(WARM_UP + 1)} luôn là ${FULL_INCOME}. Thắng một đối thủ thì thêm ${WIN_GOLD} thù lao. Tuyển lại tốn ${REROLL_COST} Credit.`, `シャーレの活動費は最初の3任務が${baseIncome(2)}・${baseIncome(3)}・${baseIncome(4)}クレジット、${roundName(WARM_UP + 1)}からは毎回${FULL_INCOME}。ライバルに勝てば任務報酬+${WIN_GOLD}。再募集は${REROLL_COST}クレジット。`)}</p>
 			</section>
 		</div>
 
 		<section>
 			<h3><ItemIcon name="ap" size={34} /> {t('Thua mất bao nhiêu AP', '敗北で減るAP')}</h3>
-			<p>{t('AP là thể lực của Sensei, cạn thì bị loại. Số dưới đây theo khu vực, cộng thêm 1 cho mỗi Striker địch còn đứng. Khu vực 1 là diễn tập: chưa mất AP và chưa có dấu Arona.', 'APは先生の体力で、0になると脱落です。エリアごとの値に、残った敵Striker1人につき1を加えます。エリア1は演習なので、APは減らず、スタンプもまだ付きません。')}</p>
-			<ol class="steps">
-				{#each STAGES as it (it)}
-					<li class:on={stage === it}><b>{STAGE_DAMAGE[it] >= 100 ? t('Hết', '全損') : STAGE_DAMAGE[it]}</b><span><span class="wide">{t('Khu', '')}&nbsp;</span>{it === STAGES.length ? `${it}+` : it}</span></li>
-				{/each}
-			</ol>
+			<p>{t('AP là thể lực của Sensei, cạn thì bị loại. Thua đối thủ hoặc quái thì mất số dưới đây, cộng thêm 1 cho mỗi địch còn đứng. Với boss, số này là khi nó còn nguyên HP; đánh được bao nhiêu phần thì bớt đi bấy nhiêu.', 'APは先生の体力で、0になると脱落です。ライバルや敵に負けると下の値に、残った敵1体につき1を加えて減ります。ボスの値はHPが満タンのままの場合で、削った分だけ少なくなります。')}</p>
+			<table class="loss">
+				<thead>
+					<tr>
+						<th scope="col">{t('Khu vực', 'エリア')}</th>
+						<th scope="col">{t('Đối thủ', 'ライバル')}</th>
+						<th scope="col">{t('Quái', '敵')}</th>
+						<th scope="col">Boss</th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each AREAS as it (it)}
+						<tr class:now={stage === it}>
+							<th scope="row">{it}</th>
+							<td class:none={!STAGE_DAMAGE[it]}>{STAGE_DAMAGE[it] || '–'}</td>
+							<td class:none={!MOB_DAMAGE[it]}>{MOB_DAMAGE[it] || '–'}</td>
+							<td class:none={!BOSS_DAMAGE[it]}>{BOSS_DAMAGE[it] ?? '–'}</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
 		</section>
 		<section>
 			<h3><ItemIcon name="ticket" size={34} /> {t('Danh sách tuyển sinh chung', '共通の募集リスト')}</h3>
@@ -258,6 +275,9 @@
 		line-height: 1.25;
 	}
 
+	.loss {
+		align-self: start;
+	}
 	table {
 		width: 100%;
 		border-collapse: collapse;
@@ -265,6 +285,7 @@
 	}
 	thead th {
 		padding: 2px 4px 6px;
+		text-align: center;
 		font-size: 14px;
 		font-weight: 800;
 		white-space: nowrap;

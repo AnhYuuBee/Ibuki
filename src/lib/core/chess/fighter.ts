@@ -1,6 +1,8 @@
 import type { Ailment, Mode, Op, Ride, Stat, Stats } from './ex';
 import { rangeStep } from './ex';
-import type { Spot } from './grid';
+import { around, distance, FIELD, type Spot } from './grid';
+import type { Npc } from './npc';
+import type { Raid } from './raid';
 import type { Entry, Star, UnitFacts } from './rules';
 
 /** Phòng thủ: vật che chắn đứng yên tại chỗ, đỡ đạn cho cả những em đứng sát nó. */
@@ -87,6 +89,14 @@ export interface Fighter {
 	readonly star: Star;
 	side: 0 | 1;
 	readonly entry: Entry;
+	/** Quái và boss: hồ sơ riêng; học sinh thì để trống. */
+	readonly npc: Npc | null;
+	/** Boss đang làm gì: tuyệt kỹ kế tiếp, thanh ATG và thanh Choáng. */
+	raid: Raid | null;
+	/** Thân to lấn thêm mấy ô quanh chỗ đứng. */
+	readonly girth: 0 | 1;
+	/** Đang giữ hộp quà thứ mấy, gục thì rơi ra. */
+	drops: number[];
 	readonly facts: UnitFacts;
 	maxHp: number;
 	/** Sức của 100% trong chiêu EX: khi gây sát thương và khi hồi máu. */
@@ -215,6 +225,13 @@ export interface Fighter {
 	taken: number;
 	healed: number;
 }
+
+/** Còn cách địch này mấy ô, tính từ mép thân của nó. */
+export const gap = (at: Spot, to: Fighter) => Math.max(0, distance(at, to.spot) - to.girth);
+/** Các ô sát bên một em; với boss thì là vòng ngoài thân nó. */
+export const rim = (of: Fighter): readonly Spot[] => (of.girth ? FIELD.filter((it) => distance(it, of.spot) === of.girth + 1) : around(of.spot));
+/** Số máu để tính các đòn "phần trăm HP": boss trâu hơn học sinh nhiều nên chỉ tính một phần. */
+export const bulk = (it: Fighter) => (it.raid ? it.maxHp / 9 : it.maxHp);
 
 export const shieldOf = (it: Fighter) => it.shields.reduce((sum, s) => sum + s.left, 0);
 /** Không phải quân thật: Mimesis của Arius hoặc vật triệu hồi. */

@@ -43,7 +43,7 @@ const UNIQUE = 1;
 const LEADS = new Set([10005, 10008, 10013, 10048, 10017, 10000, 10119, 10011]);
 const LEAD_NOTE = 'Chủ lực của trường';
 /**
- * Giá chỉnh lại (27/12/2026) để trường nào cũng có em rẻ mở đầu và em giá 4–5 Credit làm chủ lực,
+ * Giá chỉnh lại để trường nào cũng có em rẻ mở đầu và em giá 4–5 Credit làm chủ lực,
  * vì quy tắc chung chỉ nhìn từng em nên có trường toàn em đắt, có trường toàn em rẻ.
  */
 const TUNED = new Map([
@@ -52,7 +52,10 @@ const TUNED = new Map([
 	[10096, 3], [10118, 3], // Kanna (Đồ bơi), Nozomi
 	[10042, 2], [10136, 2], [10120, 2], // Atsuko, Eimi (Lâm chiến), Natsu (Ban nhạc)
 	[10041, 1], [10050, 1], [10070, 1], [10127, 1], [10128, 1], // Misaki, Kokona, Mina, Miyo, Fuyu
-	[10141, 1], [10030, 1], [10114, 1] // Haruka (Váy dạ hội), Chinatsu (Suối nước nóng), Juri (Làm thêm)
+	[10141, 1], [10030, 1], [10114, 1], // Haruka (Váy dạ hội), Chinatsu (Suối nước nóng), Juri (Làm thêm)
+	// 30/12/2026: để mỗi ván em nào cũng có thể được rút, xem draft.ts
+	[10047, 5], [10151, 5], [10008, 5], [10013, 5], // Chise (Đồ bơi), Anna, Neru, Tsurugi
+	[10037, 4], [10145, 4], [13005, 2] // Marina, Kisaki (Đồ bơi), Kayoko
 ]);
 const TUNED_NOTE = 'Chỉnh cho đủ mức giá';
 /** Tính "một người" khác với tên trong hồ sơ: Shiroko*Terror là một Shiroko khác, còn Shunling là dạng nhỏ của Shun. Giống PERSON trong groups.ts. */
@@ -107,6 +110,18 @@ const JOB_FIXED = new Map([
 	// Đứng tuyến đầu nhưng EX là đòn tấn công: Marina, Reisa, Haruka, Kurumi, Ikumi, Manami
 	[10037, 'raider'], [10068, 'raider'], [16000, 'raider'], [10140, 'raider'], [10156, 'raider'], [10154, 'raider']
 ]);
+/**
+ * Tuyến hợp với từng Striker, theo chỗ đứng thật trong trò chơi: Front ở tuyến trên, Back ở tuyến dưới.
+ * Em chỗ giữa (Middle) thì lên tuyến trên nếu bắn gần bằng súng lục và tự đánh, hoặc nếu EX quét hình quạt tầm ngắn;
+ * còn lại, gồm cả các em chỉ hồi máu hay tăng sức cho đồng đội, ở tuyến dưới.
+ */
+const SHORT_RANGE = 550;
+const EX_OPS = new Map(read('src/lib/core/chess/ex.json').map((it) => [it.id, it.ops]));
+function lineOf(s, job) {
+	if (s.Position !== 'Middle') return s.Position === 'Front' ? 'front' : 'back';
+	const fan = EX_OPS.get(s.Id)?.some((op) => op.area === 'fan');
+	return fan || (s.Range <= SHORT_RANGE && job !== 'support') ? 'front' : 'back';
+}
 /** Những em có hai khoa, kèm lý do. */
 const DUAL = new Map(read('src/lib/core/chess/dual.json').map((it) => [it.id, it]));
 
@@ -125,19 +140,19 @@ const fullName = (s) => {
 };
 /** Bản thường: khoa chiến đấu. Bản trang phục: khoa trang phục. Riêng các em trong DUAL có thêm một khoa chiến đấu. */
 const khoaOf = (s) => [outfitOf(s) ?? jobOf(s), DUAL.get(s.Id)?.khoa].filter(Boolean);
-const rows = students.filter((s) => !MERGED.has(s.Id)).map(
-	(s) =>
-		known.get(s.Id) ?? {
-			id: s.Id,
-			name: fullName(s),
-			squad: isSpecial(s) ? 'special' : 'striker',
-			school: EXCHANGE.includes(s.School) ? 'Exchange' : s.School,
-			job: jobOf(s),
-			khoa: khoaOf(s),
-			cost: costOf(s),
-			...(FORM.has(s.Id) && { form: FORM.get(s.Id) })
-		}
-);
+const rows = students.filter((s) => !MERGED.has(s.Id)).map((s) => {
+	const { id, name, squad, school, job, line, ...rest } = known.get(s.Id) ?? {
+		id: s.Id,
+		name: fullName(s),
+		squad: isSpecial(s) ? 'special' : 'striker',
+		school: EXCHANGE.includes(s.School) ? 'Exchange' : s.School,
+		job: jobOf(s),
+		khoa: khoaOf(s),
+		cost: costOf(s),
+		...(FORM.has(s.Id) && { form: FORM.get(s.Id) })
+	};
+	return { id, name, squad, school, job, ...(squad === 'striker' && { line: line ?? lineOf(s, job) }), ...rest };
+});
 rows.sort((a, b) => SCHOOLS.indexOf(a.school) - SCHOOLS.indexOf(b.school) || b.squad.localeCompare(a.squad) || b.cost - a.cost || a.id - b.id);
 writeFileSync(at(OUT), `[\n${rows.map((it) => `\t${JSON.stringify(it).replace(/":/g, '": ').replace(/,"/g, ', "').replace('{', '{ ').replace(/}$/, ' }')}`).join(',\n')}\n]\n`);
 
@@ -149,6 +164,8 @@ const table = (head, body) => [`| ${head.join(' | ')} |`, `|${head.map(() => '--
 const COSTS = [1, 2, 3, 4, 5];
 const khoaName = (key) => JOBS[key] ?? OUTFITS[key].name;
 const isStriker = (it) => it.squad === 'striker';
+const LINES = { front: 'Trên', back: 'Dưới' };
+const inLine = (line, cost) => count((it) => it.line === line && (!cost || it.cost === cost));
 const why = (it) => {
 	const s = byId.get(it.id);
 	return it.cost === costOf(s) ? whyOf(s) : 'Chỉnh tay';
@@ -170,14 +187,15 @@ Dữ liệu gốc lấy từ SchaleDB. Bluearchive.wiki chặn đọc tự độ
 - Một **Trường**.
 - Một **Khoa**: bản thường thuộc khoa chiến đấu, bản trang phục thuộc khoa trang phục. Ví dụ Seia là Trinity · Hậu cần, còn Seia (Đồ bơi) là Trinity · Đồ bơi.
 - Riêng **${DUAL.size} em** có thêm một khoa chiến đấu nữa, vì kỹ năng thật của các em ấy có hai vai rõ ràng. Mọi em giá 5 Credit đều có hai khoa.
-- Máu, tầm bắn và chỗ đứng theo **cách đánh** (mục \`job\` trong file JSON), kể cả khi bản trang phục không thuộc khoa chiến đấu đó.
+- Máu, sức bắn và tầm bắn theo **cách đánh** (mục \`job\` trong file JSON), kể cả khi bản trang phục không thuộc khoa chiến đấu đó.
+- Striker nào cũng có một **tuyến** hợp nhất (mục \`line\`): tuyến trên hoặc tuyến dưới.
 - Một **giá** từ 1 đến 5 Credit.
 
 ## Quy tắc giá
 
 | Giá | Ai | Striker | Special |
 |---|---|---|---|
-| 5 | Học sinh Anniversary và nửa năm Anniversary, cùng 5 em chỉnh riêng ở dưới | ${count((it) => it.cost === 5 && isStriker(it))} | ${count((it) => it.cost === 5 && !isStriker(it))} |
+| 5 | Học sinh Anniversary và nửa năm Anniversary, cùng ${[...TUNED.values()].filter((it) => it === 5).length} em chỉnh riêng ở dưới | ${count((it) => it.cost === 5 && isStriker(it))} | ${count((it) => it.cost === 5 && !isStriker(it))} |
 | 4 | 3★ giới hạn, 3★ có chiêu EX từ 6 Cost, và gương mặt chủ lực | ${count((it) => it.cost === 4 && isStriker(it))} | ${count((it) => it.cost === 4 && !isStriker(it))} |
 | 3 | 3★ có chiêu EX 4–5 Cost | ${count((it) => it.cost === 3 && isStriker(it))} | ${count((it) => it.cost === 3 && !isStriker(it))} |
 | 2 | 3★ có chiêu EX tối đa 3 Cost | ${count((it) => it.cost === 2 && isStriker(it))} | ${count((it) => it.cost === 2 && !isStriker(it))} |
@@ -185,13 +203,26 @@ Dữ liệu gốc lấy từ SchaleDB. Bluearchive.wiki chặn đọc tự độ
 
 Chủ lực được nâng lên 4 Credit: ${[...LEADS].filter((id) => !TUNED.has(id)).map((id) => latin(byId.get(id))).join(', ')}.
 
-Riêng ${TUNED.size} em sau được chỉnh khác quy tắc, để trường nào cũng có em rẻ mở đầu và em giá 4–5 Credit làm chủ lực:
+Riêng ${TUNED.size} em sau được chỉnh khác quy tắc, để trường nào cũng có em rẻ mở đầu, có em giá 4–5 Credit làm chủ lực, và ván nào cũng có thể rút trúng bất kỳ em nào:
 
 ${COSTS.toReversed().map((cost) => `- **${cost} Credit:** ${[...TUNED].filter(([, it]) => it === cost).map(([id]) => fullName(byId.get(id))).join(', ')}.`).join('\n')}
 
 Shiroko*Terror được tính là người khác với Shiroko. Shunling là dạng nhỏ của Shun nên tính chung một người.
 
 Quân biến hình: ${[...MERGED].map(([from, into]) => `**${fullName(byId.get(into))}** gộp cả thẻ ${fullName(byId.get(from))}`).join('; ')}. Vì vậy ${students.length} học sinh thành ${rows.length} quân.
+
+## Tuyến
+
+Tuyến trên là hai hàng sát đối thủ, tuyến dưới là hai hàng phía sau. Special đứng ngoài bàn nên không có tuyến.
+
+${table(['Giá', 'Tuyến trên', 'Tuyến dưới'], [...COSTS.map((cost) => [`${cost} Credit`, inLine('front', cost), inLine('back', cost)]), ['Tất cả', inLine('front'), inLine('back')]])}
+
+Cách xếp dựa theo chỗ đứng thật (Position) trong Blue Archive:
+
+- **Front** ở tuyến trên, **Back** ở tuyến dưới.
+- **Middle** thì xét thêm: em bắn gần (tầm ${SHORT_RANGE}, thường là súng lục) và tự đánh, hoặc em có EX quét hình quạt, thì lên tuyến trên. Còn lại ở tuyến dưới, gồm cả các em chỉ hồi máu hay tăng sức cho đồng đội.
+
+Những em tuyến trên mà không thuộc cách đánh Phòng thủ hay Xung kích: ${rows.filter((it) => it.line === 'front' && !['tank', 'raider'].includes(it.job)).map((it) => it.name).join(', ')}. Các em này có thêm 30% HP và 12 giáp, đổi lại tầm bắn còn 3 ô.
 
 ## Trường
 
@@ -225,10 +256,10 @@ ${SCHOOLS.map((key) => {
 	const part = (title, test) => {
 		const some = list.filter(test);
 		if (!some.length) return '';
-		return `**${title}: ${some.length} thẻ**\n\n${table(['Giá', 'Học sinh', 'Khoa', 'Cách đánh', 'Vì sao giá này'], some.map((it) => {
+		return `**${title}: ${some.length} thẻ**\n\n${table(['Giá', 'Học sinh', 'Khoa', 'Cách đánh', ...(some[0].line ? ['Tuyến'] : []), 'Vì sao giá này'], some.map((it) => {
 			const own = byId.get(it.id).School;
 			const from = key === 'Exchange' ? ` · ${own === 'ETC' ? 'khách mời' : glossary.School[own]}` : '';
-			return [it.cost, it.name + from, it.khoa.map(khoaName).join(' · '), JOBS[it.job], why(it)];
+			return [it.cost, it.name + from, it.khoa.map(khoaName).join(' · '), JOBS[it.job], ...(it.line ? [LINES[it.line]] : []), why(it)];
 		}))}\n`;
 	};
 	return `### ${schoolName(key)}\n\n${part('Striker', isStriker)}\n${part('Special', (it) => !isStriker(it))}`;

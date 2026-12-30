@@ -48,7 +48,7 @@
 	const FPS = 30;
 
 	/** Khoảng trống của trang, không phải nút hay bảng nào. */
-	const isOpen = (it: EventTarget | null): boolean => it instanceof Element && !!it.closest('.game') && !it.closest('button, a, li, input, .shop, .info, .meter, .round, .versus, .panel');
+	const isOpen = (it: EventTarget | null): boolean => it instanceof Element && !!it.closest('.game') && !it.closest('button, a, li, input, .shop, .tools, .info, .meter, .rounds, .result, .panel');
 
 	function touch({ target, clientX, clientY }: PointerEvent): void {
 		if (!view || !field || !isOpen(target) || (target as Element).closest('.veil')) return;
@@ -209,7 +209,8 @@
 	.arena,
 	.talk {
 		position: absolute;
-		top: -72px;
+		/* Trang này bắt đầu ngay dưới thanh điều hướng; nền phải phủ lên tận mép trên màn hình */
+		top: calc(-1 * var(--above, 0px));
 		left: 0;
 		width: 100%;
 		height: 100vh;
@@ -225,13 +226,6 @@
 	/* Bong bóng nói nằm trên quân cờ, dưới các bảng */
 	.talk {
 		z-index: 1;
-	}
-	/* Bằng khoảng đệm phía trên của trang, xem +layout.svelte */
-	@media (max-width: 767px) {
-		.arena,
-		.talk {
-			top: -8px;
-		}
 	}
 	img {
 		position: absolute;

@@ -1,6 +1,6 @@
 # Sân đấu
 
-Có ba sân, đổi bằng nút bảng màu trên thanh nhiệm vụ hoặc trong bảng Cách chơi. Máy nhớ sân đã chọn.
+Có ba sân, đổi bằng nút "Sân đấu" ở màn mở đầu hoặc trong ván. Máy nhớ sân đã chọn.
 
 | Sân | Cảnh | Nửa bàn Sensei / đối thủ |
 |---|---|---|

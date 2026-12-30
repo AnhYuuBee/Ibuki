@@ -1,8 +1,8 @@
 import type * as ThreeNS from 'three';
 import { applySwitches, dressUp, OUTLINE, type Switches, type ThreeModule } from './chibi-library';
 
-/** Em có nhiều động tác EX thì đánh số tiếp theo; `rise` là lúc vật triệu hồi vào sân. */
-export type ClipName = 'idle' | 'run' | 'aim' | 'attack' | 'death' | 'win' | 'pickup' | 'rise' | 'ex' | 'ex2' | 'ex3' | 'ex4';
+/** Em có nhiều động tác EX thì đánh số tiếp theo; `rise` là lúc vật triệu hồi vào sân, `groggy` là lúc boss bị choáng. */
+export type ClipName = 'groggy' | 'idle' | 'run' | 'aim' | 'attack' | 'death' | 'win' | 'pickup' | 'rise' | 'ex' | 'ex2' | 'ex3' | 'ex4';
 
 interface Template {
 	readonly scene: ThreeNS.Group;

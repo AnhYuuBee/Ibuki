@@ -10,6 +10,7 @@
 	import SiteFooter from '#lib/components/layout/SiteFooter.svelte';
 	import SiteHeader from '#lib/components/layout/SiteHeader.svelte';
 	import { recallCatalog } from '#lib/stores/last-catalog.svelte';
+	import { play } from '#lib/stores/play.svelte';
 	import { prefersReducedMotion, SPRING_SMOOTH } from '#lib/motion';
 
 	let { children }: LayoutProps = $props();
@@ -20,6 +21,7 @@
 	const isStage = $derived(page.route.id === '/hoc-sinh/[slug]');
 	// Bàn cờ chiếm vừa khít màn hình, không có chân trang
 	const isGame = $derived(page.route.id === '/co');
+	const inPlay = $derived(isGame && play.on);
 	// Các mẫu giao diện /mau có thanh điều hướng riêng
 	const isPrototype = $derived(page.route.id?.startsWith('/mau') ?? false);
 
@@ -101,7 +103,7 @@
 	{#if isPrototype}
 		{@render children()}
 	{:else}
-		<div class="page relative flex min-h-screen flex-col text-foreground" class:stage={isStage}>
+		<div class="page relative flex min-h-screen flex-col text-foreground" class:stage={isStage} class:play={inPlay}>
 			<main class="flex-1">
 				{@render children()}
 			</main>
@@ -111,7 +113,7 @@
 {/if}
 <!-- Một thanh duy nhất cho mọi trang, nên giọt kính trượt được từ tab này sang tab kia -->
 {#if !isPrototype}
-	<SiteHeader />
+	<SiteHeader away={inPlay} />
 {/if}
 
 <style>
@@ -130,5 +132,9 @@
 		.page {
 			padding: 8px 0 calc(76px + env(safe-area-inset-bottom));
 		}
+	}
+	/* Trong ván cờ thanh điều hướng đã cất đi, bàn cờ dùng cả màn hình */
+	.page.play {
+		padding: 0;
 	}
 </style>

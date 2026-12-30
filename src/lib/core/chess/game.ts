@@ -1,7 +1,8 @@
 import { Battle, isGhost, MAX_HEARTS, type Dish, type Spot, type Team } from './battle';
+import { BONUS, BOSS_POWER, BOSS_SPOT, BOSS_TUNE, CARDS, drawFoes, LOOT, RECRUITS, type Pack, type Prize, type Wave } from './campaign';
 import { draft } from './draft';
 import {
-	hpLoss, incomeOf, MAX_LEVEL, momentOf, nextStreak, ODDS, POOL, REROLL_COST, START_GOLD, START_HP, START_LEVEL, total, XP_COST, XP_GAIN, XP_NEED, XP_ROUND, type Income
+	hasOffer, hpLoss, incomeOf, isDuel, isRest, kindOf, LAST_ROUND, MAX_LEVEL, momentOf, nextDuel, nextStreak, ODDS, POOL, REROLL_COST, roundName, START_GOLD, START_HP, START_LEVEL, total, XP_COST, XP_GAIN, XP_NEED, XP_ROUND, type Income, type StepKind
 } from './economy';
 import {
 	amount, baseStats, BENCH, COLS, copiesIn, countGroups, ENTRY, isSpecial, nextRandom, PLAYERS, ROWS, sellPrice, tierOf, wingsAt,
@@ -12,6 +13,8 @@ import {
 export const ON_BENCH = -1;
 /** Hàng −2 là khu Special ngoài bàn, `c` là chỗ thứ mấy. */
 export const ON_WING = -2;
+/** Quái đánh số từ đây để không trùng với học sinh nào. */
+const FOE_UID = 9_000_000;
 /** Ô cuối cửa hàng chỉ ra Special, mở cùng lúc với chỗ Special đầu tiên. */
 export const WING_SLOT = 5;
 
@@ -24,7 +27,13 @@ export interface Piece {
 	/** Thường ngày: số trái tim đã gom. */
 	hearts: number;
 }
-export type Result = 'win' | 'loss' | 'draw';
+/** `rest` là vòng không có trận đấu: rút thẻ và chiêu mộ. */
+export type Result = 'win' | 'loss' | 'draw' | 'rest';
+/** Một lần chọn quà đang chờ Sensei. */
+export interface Offer {
+	readonly kind: 'card' | 'bonus' | 'recruit';
+	readonly options: readonly Prize[];
+}
 export interface Player {
 	no: number;
 	hp: number;
@@ -40,7 +49,8 @@ export interface Player {
 	locked: boolean;
 	/** Hạng chung cuộc khi đã bị loại. */
 	place: number | null;
-	foe: number;
+	/** Đã gặp ai ở từng vòng; −1 là quái, boss hoặc vòng không có trận. */
+	met: number[];
 	/** Trường mà đối thủ máy thích gom. */
 	favourite: string;
 	/** Abydos: điểm trả nợ và số đợt đã trả xong. */
@@ -56,17 +66,22 @@ export interface Player {
 	unlucky?: boolean;
 	/** Số lượt đổi quân miễn phí còn lại. */
 	freeRolls: number;
+	/** Phải chọn xong mới đi tiếp được. */
+	offer: Offer | null;
+	/** Quà nằm trong các hộp của vòng này, hạ được con nào thì nhận hộp con đó giữ. */
+	loot: Prize[];
 	/** Ô ngoài cùng bên trái của sân khấu. */
 	podium: Spot;
 }
 export interface Pairing {
 	readonly home: number;
-	readonly away: number;
+	/** `null` là đánh quái hoặc boss của nhiệm vụ. */
+	readonly away: number | null;
 	/** Số người còn lại lẻ: đánh với bản sao của `away`, bản gốc không bị ảnh hưởng. */
 	readonly ghost: boolean;
 }
 export interface Game {
-	version: 5;
+	version: 7;
 	seed: number;
 	/** Trường - Khoa và học sinh rút được cho ván này. */
 	open: string[];
@@ -74,10 +89,15 @@ export interface Game {
 	/** Hyakkiyako: thứ tự các ô treo Đèn Lồng trên nửa bàn, ai cũng như ai. */
 	lanterns: Spot[];
 	round: number;
+	/** Boss trấn giữ từng khu vực, và đội hình quái của từng nhiệm vụ rút được cho ván này. */
+	bosses: Record<number, number>;
+	waves: Record<string, Wave>;
 	nextUid: number;
 	players: Player[];
 	pool: Record<number, number>;
 	pairings: Pairing[];
+	/** Cặp đã bốc sẵn cho trận kế tiếp với một Sensei khác, để biết trước sắp gặp ai. */
+	ahead: Pairing[];
 	over: boolean;
 }
 
@@ -98,7 +118,7 @@ export const onWing = (player: Player) => player.pieces.filter((it) => it.r === 
 export const fielded = (player: Player) => player.pieces.filter((it) => it.r !== ON_BENCH);
 export const onBench = (player: Player) => player.pieces.filter((it) => it.r === ON_BENCH);
 const cost = (id: number): Cost => ENTRY.get(id)!.cost;
-const pickOne = <T>(game: Game, list: readonly T[]): T => list[Math.floor(nextRandom(game) * list.length)];
+const pickOne = <T>(game: { seed: number }, list: readonly T[]): T => list[Math.floor(nextRandom(game) * list.length)];
 
 /* ---------- Trường - Khoa giữa các vòng ---------- */
 
@@ -239,6 +259,29 @@ function merge(player: Player): number[] {
 }
 /** Mua xong có đủ ba quân để ghép không. */
 export const completes = (player: Player, id: number) => player.pieces.filter((it) => it.id === id && it.star === 1).length >= 2;
+/** Người chơi đang có gì ở một học sinh, để cửa hàng đánh dấu. */
+export interface Holding {
+	/** Có mặt trong đội hình; nếu không thì chỉ ở phòng trực. */
+	fielded: boolean;
+	/** Số sao cao nhất đang có. */
+	star: Star;
+	/** Tổng số bản đã gom, quân 2 sao tính là 3 bản. */
+	copies: number;
+	/** Tuyển thêm một em nữa thì lên mấy sao; 0 là chưa đủ để ghép. */
+	rise: 0 | 2 | 3;
+}
+export function holdingOf(player: Player, id: number | null): Holding | null {
+	const mine = player.pieces.filter((it) => it.id === id);
+	if (!mine.length) return null;
+	const count = (star: Star) => mine.filter((it) => it.star === star).length;
+	return {
+		fielded: mine.some((it) => it.r !== ON_BENCH),
+		star: Math.max(...mine.map((it) => it.star)) as Star,
+		copies: mine.reduce((sum, it) => sum + copiesIn(it.star), 0),
+		// Ghép ra quân 2 sao thứ ba thì ghép tiếp luôn lên 3 sao
+		rise: count(1) < 2 ? 0 : count(2) < 2 ? 2 : 3
+	};
+}
 export function canBuy(player: Player, id: number | null): boolean {
 	return id !== null && player.gold >= cost(id) && (freeSeat(player) >= 0 || completes(player, id));
 }
@@ -255,6 +298,80 @@ function join(game: Game, player: Player, id: number): number[] {
 	player.pieces.push({ uid: game.nextUid++, id, star: 1, c: seat < 0 ? BENCH : seat, r: ON_BENCH, hearts: 0 });
 	return merge(player);
 }
+
+/* ---------- Quà: hộp rơi, rút thẻ, điểm thưởng, chiêu mộ ---------- */
+
+/** Còn chỗ cho em này không: phòng trực còn ghế, hoặc vừa đủ ba bản để ghép. */
+export const fits = (player: Player, prize: Prize) => prize.kind !== 'unit' || freeSeat(player) >= 0 || completes(player, prize.id);
+/** Rút một món cụ thể; học sinh được lấy ra khỏi kho ngay để không ai giành mất. */
+function open(game: Game, player: Player, pack: Pack): Prize {
+	if (pack.kind === 'unit') {
+		const tier = pickOne(game, pack.costs);
+		const id = drawUnit(game, tier, false);
+		return id === null ? { kind: 'gold', n: tier } : { kind: 'unit', id };
+	}
+	if (pack.kind === 'own') {
+		// Ưu tiên em đang đứng trên bàn mà chưa lên ba sao
+		const mine = player.pieces.filter((it) => it.star < 3 && game.pool[it.id] > 0);
+		const list = mine.filter((it) => it.r !== ON_BENCH);
+		if (!mine.length) return open(game, player, { kind: 'unit', costs: [2] });
+		const { id } = pickOne(game, list.length ? list : mine);
+		game.pool[id]--;
+		return { kind: 'unit', id };
+	}
+	return { kind: pack.kind, n: pack.from + Math.floor(nextRandom(game) * (pack.to - pack.from + 1)) };
+}
+/** Trao một món. Học sinh không còn chỗ thì đổi ra vàng; trả về đúng thứ đã nhận. */
+function grant(game: Game, player: Player, prize: Prize): Prize {
+	if (prize.kind === 'unit') {
+		if (fits(player, prize)) {
+			join(game, player, prize.id);
+			return prize;
+		}
+		game.pool[prize.id]++;
+		player.gold += cost(prize.id);
+		return { kind: 'gold', n: cost(prize.id) };
+	}
+	if (prize.kind === 'gold') player.gold += prize.n;
+	else if (prize.kind === 'xp') addXp(game, player, prize.n);
+	else if (prize.kind === 'rolls') player.freeRolls += prize.n;
+	else player.hp = Math.min(START_HP, player.hp + prize.n);
+	return prize;
+}
+const putBack = (game: Game, list: readonly Prize[]) => {
+	for (const it of list) if (it.kind === 'unit') game.pool[it.id]++;
+};
+const shuffled = <T>(game: Game, list: readonly T[]): T[] => list.map((it) => ({ it, key: nextRandom(game) })).sort((a, b) => a.key - b.key).map(({ it }) => it);
+
+function makeOffer(game: Game, player: Player): Offer | null {
+	const kind = kindOf(game.round);
+	const { stage } = momentOf(game.round);
+	if (kind === 'card') return { kind, options: shuffled(game, CARDS[stage]).slice(0, 3).map((pack) => open(game, player, pack)) };
+	if (kind === 'bonus') return { kind, options: BONUS[stage].map((pack) => open(game, player, pack)) };
+	if (kind !== 'recruit') return null;
+	// Chiêu mộ: năm em khác nhau, em nào cũng cùng Trường hoặc Khoa với đội đang ra sân
+	const keys = new Set(fielded(player).flatMap((it) => ENTRY.get(it.id)!.groups));
+	const options: Prize[] = [];
+	for (const tier of RECRUITS[stage]) {
+		const fresh = (kin: boolean) => game.roster.filter((id) => cost(id) === tier && game.pool[id] > 0 && !options.some((it) => it.kind === 'unit' && it.id === id) && (!kin || ENTRY.get(id)!.groups.some((key) => keys.has(key))));
+		const bag = fresh(true).length ? fresh(true) : fresh(false);
+		if (!bag.length) continue;
+		const id = pickOne(game, bag);
+		game.pool[id]--;
+		options.push({ kind: 'unit', id });
+	}
+	return { kind, options };
+}
+/** Chọn một món trong lượt chọn quà; các món còn lại trả về kho. */
+export function choose(game: Game, player: Player, at: number): Prize | null {
+	const { offer } = player;
+	const prize = offer?.options[at];
+	if (!prize || !fits(player, prize)) return null;
+	player.offer = null;
+	putBack(game, offer.options.filter((_, i) => i !== at));
+	return grant(game, player, prize);
+}
+
 /** Tặng một quân; hết quân giá đó hoặc hết chỗ thì đổi thành vàng. */
 function present(game: Game, player: Player, tier: Cost, school?: string): Pick<Gift, 'unit' | 'gold'> {
 	const id = drawUnit(game, tier, false, school) ?? drawUnit(game, tier, false);
@@ -320,10 +437,10 @@ const strength = ({ id, star }: Piece) => {
 	const { hp, atk } = baseStats(ENTRY.get(id)!, star);
 	return hp * atk;
 };
-/** Chống chịu và xung phong đứng hàng đầu, còn lại lùi về sau. */
+/** Mỗi em vào đúng tuyến của mình: Phòng thủ ở hàng sát đối thủ, Bắn tỉa ở hàng sau cùng. */
 function bestSpot(player: Player, piece: Piece, lit: readonly Spot[] = []): Spot | null {
-	const { job } = ENTRY.get(piece.id)!;
-	const rows = job === 'tank' ? [0, 1, 2, 3] : job === 'raider' ? [1, 0, 2, 3] : job === 'sniper' ? [3, 2, 1, 0] : [2, 3, 1, 0];
+	const { job, line } = ENTRY.get(piece.id)!;
+	const rows = line === 'front' ? (job === 'tank' ? [0, 1, 2, 3] : [1, 0, 2, 3]) : job === 'sniper' ? [3, 2, 1, 0] : [2, 3, 1, 0];
 	const taken = new Set(onBoard(player).map((it) => `${it.c},${it.r}`));
 	const lantern = lit.filter((it) => rows.indexOf(it.r) < 2 && !taken.has(`${it.c},${it.r}`)).sort((a, b) => rows.indexOf(a.r) - rows.indexOf(b.r))[0];
 	if (lantern) return lantern;
@@ -333,14 +450,32 @@ function bestSpot(player: Player, piece: Piece, lit: readonly Spot[] = []): Spot
 
 /* ---------- Đối thủ máy ---------- */
 
-/** Cấp máy muốn có khi tới một vòng, theo lịch lên cấp quen thuộc: 4 ở 2-1, 5 ở 2-5, 6 ở 3-2, 7 ở 4-1, 8 ở 4-5, 9 ở 5-5, 10 ở 6-5. */
-const LEVEL_PLAN = [[1, 2], [2.1, 4], [2.5, 5], [3.2, 6], [4.1, 7], [4.5, 8], [5.5, 9], [6.5, 10]] as const;
+/** Cấp máy muốn có khi tới vòng thứ mấy. */
+const LEVEL_PLAN = [[1, 2], [4, 4], [8, 5], [12, 6], [18, 7], [22, 8], [29, 9], [33, 10]] as const;
 /** Mỗi máy một nếp: người lên cấp sớm, người theo lịch, người ở lại cấp thấp để đổi quân ghép sao. */
 const HASTE = [0, 0, 1, -2] as const;
-const levelGoal = (player: Player, round: number) => {
-	const { stage, step } = momentOf(Math.max(1, round + HASTE[player.no % HASTE.length]));
-	return LEVEL_PLAN.findLast(([from]) => stage + step / 10 >= from)![1];
-};
+const levelGoal = (player: Player, round: number) => LEVEL_PLAN.findLast(([from]) => Math.max(1, round + HASTE[player.no % HASTE.length]) >= from)![1];
+/** Máy chọn quà: học sinh ghép được sao hoặc hợp Trường trước, yếu AP thì lấy AP, còn lại theo giá trị quy ra vàng. */
+function pickPrize(game: Game, player: Player): void {
+	const { offer } = player;
+	if (!offer) return;
+	const worth = (it: Prize): number => {
+		if (!fits(player, it)) return -1;
+		if (it.kind === 'unit') {
+			const copies = player.pieces.filter((o) => o.id === it.id).reduce((sum, o) => sum + copiesIn(o.star), 0);
+			return cost(it.id) * (1 + (copies < 9 ? copies * 0.5 : 0)) + (ENTRY.get(it.id)!.school === player.favourite ? 3 : 0);
+		}
+		if (it.kind === 'xp') return player.level >= MAX_LEVEL ? 0 : it.n * 0.95;
+		if (it.kind === 'rolls') return it.n * 1.8;
+		if (it.kind === 'ap') return player.hp > 95 ? 0 : it.n * (player.hp < 35 ? 2 : 0.7);
+		return it.n;
+	};
+	const best = offer.options.reduce((top, it, i) => (worth(it) > worth(offer.options[top]) ? i : top), 0);
+	if (!choose(game, player, best)) {
+		putBack(game, offer.options);
+		player.offer = null;
+	}
+}
 /** Máy chơi đúng luật như người: cùng số vàng, cùng cửa hàng, cùng kho quân. */
 function playBot(game: Game, player: Player): void {
 	const { favourite } = player;
@@ -424,7 +559,7 @@ function lineup(player: Player): Piece[] {
 	const spare = ranked.slice(player.level);
 	const score = (list: readonly Piece[]) => {
 		const tiers = countGroups(list.map((it) => it.id)).reduce((sum, { tier }) => sum + tier, 0);
-		const front = list.filter((it) => ['tank', 'raider'].includes(ENTRY.get(it.id)!.job)).length;
+		const front = list.filter((it) => ENTRY.get(it.id)!.line === 'front').length;
 		const lopsided = Math.max(0, list.length / 3 - front);
 		return list.reduce((sum, it) => sum + Math.sqrt(strength(it)), 0) * (1 + tiers * 0.09 - lopsided * 0.07);
 	};
@@ -471,10 +606,12 @@ function hang(state: { seed: number }): Spot[] {
 	});
 }
 
-export function newGame(seed: number): Game {
+/** `past` là mã học sinh và quái của những ván vừa chơi, ván mới nhất đứng đầu, để ván mới khác hẳn những ván ấy. */
+export function newGame(seed: number, past: readonly (readonly number[])[] = []): Game {
 	const state = { seed };
-	const { open, roster } = draft(state);
+	const { open, roster } = draft(state, past.flat());
 	const lanterns = hang(state);
+	const { bosses, waves } = drawFoes(state, past);
 	const schools = open.filter((key) => roster.some((id) => ENTRY.get(id)!.school === key));
 	/** Trường ruột không mở trong ván thì gom một trường khác, cố không giẫm chân nhau. */
 	const taken = new Set<string>(RIVALS.map((it) => it.school).filter((key) => schools.includes(key)));
@@ -485,54 +622,117 @@ export function newGame(seed: number): Game {
 		return other;
 	};
 	const game: Game = {
-		version: 5,
+		version: 7,
 		seed: state.seed,
 		open, roster, lanterns,
 		round: 1,
+		bosses, waves,
 		nextUid: 1,
 		over: false,
 		pairings: [],
+		ahead: [],
 		pool: Object.fromEntries(roster.map((id) => [id, POOL[cost(id)]])),
 		players: Array.from({ length: PLAYERS }, (_, no) => ({
-			no, hp: START_HP, gold: START_GOLD, level: START_LEVEL, xp: 0, streak: 0, results: [], pieces: [], shop: [], locked: false, place: null, foe: -1,
-			favourite: no ? favourite(RIVALS[no - 1].school) : '', debt: 0, paid: 0, pantry: 0, feast: false, chief: null, festive: 0, freeRolls: 0, podium: { c: 2, r: 2 }
+			no, hp: START_HP, gold: START_GOLD, level: START_LEVEL, xp: 0, streak: 0, results: [], pieces: [], shop: [], locked: false, place: null, met: [],
+			favourite: no ? favourite(RIVALS[no - 1].school) : '', debt: 0, paid: 0, pantry: 0, feast: false, chief: null, festive: 0, freeRolls: 0, offer: null, loot: [], podium: { c: 2, r: 2 }
 		}))
 	};
 	openRound(game);
 	return game;
 }
 
-/** Mở cửa hàng, cho máy mua sắm và xếp cặp; sau đó tới lượt người chơi chuẩn bị. */
+/** Mở cửa hàng và lượt chọn quà, cho máy mua sắm và xếp cặp; sau đó tới lượt người chơi chuẩn bị. */
 function openRound(game: Game): void {
-	for (const player of living(game)) {
+	const alive = living(game);
+	// Ai cũng gặp cùng loại quà, chỉ khác học sinh bên trong
+	const boxes = (LOOT[roundName(game.round)] ?? []).map((list) => pickOne(game, list));
+	for (const player of alive) {
+		player.loot = boxes.map((pack) => open(game, player, pack));
+		if (hasOffer(game.round)) player.offer = makeOffer(game, player);
 		if (player.locked) player.locked = false;
 		else rollShop(game, player);
-		if (player.no > 0) playBot(game, player);
+		if (player.no > 0) {
+			pickPrize(game, player);
+			playBot(game, player);
+		}
 	}
-	pairUp(game);
+	game.pairings = [];
+	if (isDuel(game.round)) [game.pairings, game.ahead] = [pairUp(game, game.ahead), []];
+	else if (!isRest(game.round)) game.pairings = alive.map(({ no }) => ({ home: no, away: null, ghost: false }));
+	lookAhead(game);
 }
-function pairUp(game: Game): void {
-	const alive = living(game);
+const lookAhead = (game: Game) => void (game.ahead = nextDuel(game.round) === null ? [] : pairUp(game, game.ahead));
+/** Ván lưu từ trước khi có lịch gặp mặt: điền thêm những gì còn thiếu. */
+export function mendSave(game: Game): void {
+	for (const player of game.players) player.met ??= player.results.map(() => -1);
+	if (!game.ahead) {
+		game.ahead = [];
+		lookAhead(game);
+	}
+}
+/** Người Sensei gặp ở một vòng: đã gặp, đang gặp, hoặc đã bốc sẵn cho trận kế tiếp. Chưa bốc, hoặc vòng không đấu người, thì `null`. */
+export function rivalAt(game: Game, round: number): number | null {
+	const pairs = round === game.round ? game.pairings : round === nextDuel(game.round) ? game.ahead : [];
+	const no = pairs.find((it) => it.home === 0)?.away ?? game.players[0].met[round - 1] ?? -1;
+	return no < 0 ? null : no;
+}
+/** Boss của khu vực này. */
+export const bossOf = (game: Game, stage = momentOf(game.round).stage): number | null => game.bosses[stage] ?? null;
+/** Đội quái hoặc boss của một vòng, mặc định là vòng đang chơi; vòng không đánh quái thì để trống. */
+export function foesOf(game: Game, round = game.round): Team | null {
+	const { stage } = momentOf(round);
+	const name = roundName(round);
+	if (kindOf(round) === 'boss') {
+		const id = game.bosses[stage];
+		const [hp, atk] = BOSS_POWER[stage];
+		const [more, harder] = BOSS_TUNE[id] ?? [1, 1];
+		return { units: [{ uid: FOE_UID, id, star: 1, ...BOSS_SPOT, power: [hp * more, atk * harder], drops: (LOOT[name] ?? []).map((_, i) => i) }] };
+	}
+	const wave = game.waves[name];
+	return wave ? { units: wave.foes.map((it, i) => ({ uid: FOE_UID + i, star: 1, ...it, power: wave.power })) } : null;
+}
+/** Mới gặp ở mấy trận gần nhất thì tránh gặp lại; càng gần càng tránh. */
+const MEMORY = 3;
+/**
+ * Xếp cặp cho mọi người còn lại. `kept` là cặp đã bốc trước: không ai rời ván thì giữ nguyên,
+ * có người bị loại thì cặp nào còn đủ hai người vẫn giữ, chỉ bốc lại phần còn lẻ.
+ */
+function pairUp(game: Game, kept: readonly Pairing[]): Pairing[] {
+	const alive = living(game).map((it) => it.no);
+	const whole = kept.filter(({ home, away }) => alive.includes(home) && alive.includes(away!));
+	if (kept.length && whole.length === kept.length) return [...kept];
+	const solid = whole.filter((it) => !it.ghost);
+	const loose = alive.filter((no) => !solid.some(({ home, away }) => home === no || away === no));
+	/** Đối thủ gần đây của một người, kể cả trận đang mở; mới nhất đứng đầu. */
+	const recent = (no: number) => {
+		const now = game.pairings.flatMap(({ home, away, ghost }) => (away === null ? [] : home === no ? [away] : away === no && !ghost ? [home] : []));
+		return [...game.players[no].met.filter((it) => it >= 0), ...now].reverse().slice(0, MEMORY);
+	};
+	const past = new Map(alive.map((no) => [no, recent(no)]));
+	const stale = (no: number, foe: number) => {
+		const at = past.get(no)!.indexOf(foe);
+		return at < 0 ? 0 : (MEMORY - at) ** 2;
+	};
 	let best: Pairing[] = [];
-	let fewest = Infinity;
-	// Xáo vài lần, lấy cách xếp ít gặp lại đối thủ vừa rồi nhất
-	for (let t = 0; t < 12 && fewest > 0; t++) {
-		const order = alive.map((it) => ({ it, key: nextRandom(game) })).sort((a, b) => a.key - b.key).map(({ it }) => it.no);
+	let least = Infinity;
+	// Xáo nhiều lần, lấy cách xếp ít gặp lại người vừa đấu nhất
+	for (let t = 0; t < 24 && least > 0; t++) {
+		const order = loose.map((no) => ({ no, key: nextRandom(game) })).sort((a, b) => a.key - b.key).map(({ no }) => no);
 		const pairs: Pairing[] = [];
 		for (let i = 0; i < order.length; i += 2) {
 			// Người chơi luôn là chủ nhà của trận mình
 			if (i + 1 < order.length) pairs.push(order[i + 1] === 0 ? { home: 0, away: order[i], ghost: false } : { home: order[i], away: order[i + 1], ghost: false });
-			else pairs.push({ home: order[i], away: pickOne(game, order.slice(0, i)), ghost: true });
+			else pairs.push({ home: order[i], away: pickOne(game, alive.filter((no) => no !== order[i])), ghost: true });
 		}
-		const repeats = pairs.filter(({ home, away }) => game.players[home].foe === away || game.players[away].foe === home).length;
-		if (repeats < fewest) [best, fewest] = [pairs, repeats];
+		const sum = pairs.reduce((total, { home, away, ghost }) => total + stale(home, away!) + (ghost ? 0 : stale(away!, home)), 0);
+		if (sum < least) [best, least] = [pairs, sum];
 	}
-	game.pairings = best;
+	return [...solid, ...best];
 }
 
-export function battleOf(game: Game, pairing: Pairing, facts: Facts): Battle {
-	const seed = (game.seed ^ (pairing.home * 7919 + pairing.away * 104729 + game.round * 1299709)) | 0;
-	return new Battle(teamOf(game, game.players[pairing.home]), teamOf(game, game.players[pairing.away]), facts, seed, dishOf(game));
+export function battleOf(game: Game, { home, away }: Pairing, facts: Facts): Battle {
+	const seed = (game.seed ^ (home * 7919 + (away ?? PLAYERS) * 104729 + game.round * 1299709)) | 0;
+	return new Battle(teamOf(game, game.players[home]), away === null ? foesOf(game)! : teamOf(game, game.players[away]), facts, seed, dishOf(game));
 }
 export const myPairing = (game: Game) => game.pairings.find((it) => it.home === 0) ?? null;
 
@@ -584,34 +784,48 @@ function reap(game: Game, player: Player, won: boolean, { kills }: Battle['sides
 
 export interface Outcome {
 	readonly player: number;
-	readonly foe: number;
+	/** Đối thủ; `null` là đánh quái, đánh boss hoặc vòng không có trận. */
+	readonly foe: number | null;
+	readonly kind: StepKind;
 	readonly won: boolean;
 	readonly draw: boolean;
 	readonly lost: number;
 	readonly income: Income;
 	readonly gifts: readonly Gift[];
+	/** Quà đã rơi ra trong trận. */
+	readonly loot: readonly Prize[];
+	/** Phần HP boss còn lại (0–1). */
+	readonly left: number;
 }
 
-/** Tính thắng thua cho mọi cặp, trừ máu, phát vàng rồi mở vòng kế. */
+/** Tính thắng thua cho mọi cặp, trừ máu, phát vàng rồi mở vòng kế. Vòng không có trận thì truyền danh sách rỗng. */
 export function settle(game: Game, battles: readonly { readonly pairing: Pairing; readonly battle: Battle }[]): Outcome[] {
 	const outcomes: Outcome[] = [];
-	const conclude = (no: number, foe: number, battle: Battle, side: 0 | 1) => {
+	const kind = kindOf(game.round);
+	const conclude = (no: number, foe: number | null, battle: Battle | null, side: 0 | 1) => {
 		const player = game.players[no];
-		const won = battle.winner === side;
-		const lost = won ? 0 : hpLoss(game.round, battle.alive(side === 0 ? 1 : 0).filter((it) => !isGhost(it) && !it.owner).length);
+		const won = battle?.winner === side;
+		const raid = battle?.raid;
+		const left = raid ? raid.hp / raid.maxHp : 0;
+		const lost = won || !battle ? 0 : hpLoss(game.round, battle.alive(side === 0 ? 1 : 0).filter((it) => !isGhost(it) && !it.owner).length, left);
 		player.hp -= lost;
-		player.foe = foe;
-		player.results.push(won ? 'win' : battle.winner === null ? 'draw' : 'loss');
+		player.met.push(foe ?? -1);
+		player.results.push(!battle ? 'rest' : won ? 'win' : battle.winner === null ? 'draw' : 'loss');
 		player.streak = nextStreak(game.round, player.streak, won);
 		const income = incomeOf(game.round, player.gold, player.streak, won);
 		player.gold += total(income);
-		outcomes.push({ player: no, foe, won, draw: battle.winner === null, lost, income, gifts: reap(game, player, won, battle.sides[side]) });
+		const fell = new Set(battle?.dropped);
+		const loot = player.loot.flatMap((it, i) => (fell.has(i) ? [grant(game, player, it)] : []));
+		putBack(game, player.loot.filter((_, i) => !fell.has(i)));
+		player.loot = [];
+		outcomes.push({ player: no, foe, kind, won, draw: battle?.winner === null, lost, income, gifts: battle ? reap(game, player, won, battle.sides[side]) : [], loot, left });
 		addXp(game, player, XP_ROUND);
 	};
-	for (const { pairing, battle } of battles) {
-		conclude(pairing.home, pairing.away, battle, 0);
-		if (!pairing.ghost) conclude(pairing.away, pairing.home, battle, 1);
+	for (const { pairing: { home, away, ghost }, battle } of battles) {
+		conclude(home, away, battle, 0);
+		if (!ghost && away !== null) conclude(away, home, battle, 1);
 	}
+	if (isRest(game.round)) for (const { no } of living(game)) conclude(no, null, null, 0);
 
 	// Cùng gục một vòng thì ai còn nhiều máu hơn (ít âm hơn) xếp trên
 	const alive = living(game);
@@ -627,6 +841,8 @@ export function settle(game: Game, battles: readonly { readonly pairing: Pairing
 		player.shop = [];
 	}
 	const left = living(game);
+	// Qua trận boss cuối cùng thì xếp hạng theo AP còn lại
+	if (game.round >= LAST_ROUND) left.sort((a, b) => b.hp - a.hp || a.no - b.no).forEach((player, i) => (player.place = i + 1));
 	if (left.length === 1) left[0].place = 1;
 	game.over = game.players[0].place !== null;
 	if (!game.over) {

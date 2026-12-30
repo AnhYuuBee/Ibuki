@@ -2,10 +2,11 @@ import type { BulletType } from '../types';
 import type { Battle, Shape } from './battle';
 import {
 	beat, boonTime, BULLET_GAIN, BULLET_OTHER, brewing, BURST, COST_MANA, dotTotal, GANG, GROWN, holding, lasting, LAUNCH, LOOK, regenTotal, rideLook, SERIES_GAP, swell, SWELL, TACTICAL, TACTICAL_MEND, VOLLEY,
-	CARE_BASE, WARD_BASE, type Fx, type Hit, type Op, type Reach, type Ride, type Stats
+	CARE_BASE, WARD_BASE, type Ex, type Fx, type Hit, type Op, type Reach, type Ride, type Stats
 } from './ex';
-import { addBoons, cleanse, illsOf, isGhost, reachOf, shieldOf, sumOf, type Fighter } from './fighter';
+import { addBoons, cleanse, gap, illsOf, isGhost, reachOf, rim, shieldOf, sumOf, type Fighter } from './fighter';
 import { around, cell, distance, FIELD, place, type Spot } from './grid';
+import { shakeByControl } from './raid';
 
 /** Chạy chiêu EX của từng em theo các phần ghi trong ex.json. */
 interface Run {
@@ -75,7 +76,7 @@ const rideOf = (b: Battle, it: Fighter) => b.fighters.find((o) => o.owner === it
 export function ready(b: Battle, it: Fighter): boolean {
 	const { ex } = it.entry;
 	const now = b.time;
-	if (isGhost(it) || it.wall || it.tactical || it.confusedUntil > now) return false;
+	if (isGhost(it) || it.npc?.mute || it.wall || it.tactical || it.confusedUntil > now) return false;
 	if (ex.shift === 'grow' && it.form) return now - it.formAt >= GROWN;
 	const need = costOf(it) * COST_MANA;
 	if (it.mana < need - (it.loan && it.loan.until > now ? it.loan.left * COST_MANA : 0)) return false;
@@ -99,22 +100,24 @@ export function ready(b: Battle, it: Fighter): boolean {
 	return true;
 }
 
+/** Cả chiêu gây được chừng bao nhiêu phần trăm sát thương, tính gộp những địch trúng lây. */
+export function exForce({ ops }: Ex): number {
+	let sum = 0;
+	for (const op of flatten(ops)) {
+		if (op.op === 'hit') sum += (op.main ?? op.pct) * (op.shots ?? 1) * (op.area && !op.main ? 1.8 : 1);
+		else if (op.op === 'hop' || op.op === 'salvo' || op.op === 'rain') sum += op.pct * 3;
+		else if (op.op === 'series') sum += op.steps.reduce((s, h) => s + h.pct, 0) * 1.6;
+		else if (op.op === 'duel') sum += op.pct * 1.7;
+		else if (op.op === 'battery') sum += op.main.pct * 2;
+		for (const fx of 'fx' in op ? (op.fx ?? []) : []) if ('dot' in fx) sum += dotTotal(fx);
+	}
+	return sum;
+}
 /** Sức của cả chiêu, dùng để chọn ai đáng được tiếp sức cho EX. */
 const punches = new Map<number, number>();
 function punch(it: Fighter): number {
 	let sum = punches.get(it.id);
-	if (sum === undefined) {
-		sum = 0;
-		for (const op of flatten(it.entry.ex.ops)) {
-			if (op.op === 'hit') sum += (op.main ?? op.pct) * (op.shots ?? 1) * (op.area && !op.main ? 1.8 : 1);
-			else if (op.op === 'hop' || op.op === 'salvo' || op.op === 'rain') sum += op.pct * 3;
-			else if (op.op === 'series') sum += op.steps.reduce((s, h) => s + h.pct, 0) * 1.6;
-			else if (op.op === 'duel') sum += op.pct * 1.7;
-			else if (op.op === 'battery') sum += op.main.pct * 2;
-			for (const fx of 'fx' in op ? (op.fx ?? []) : []) if ('dot' in fx) sum += dotTotal(fx);
-		}
-		punches.set(it.id, sum);
-	}
+	if (sum === undefined) punches.set(it.id, (sum = exForce(it.entry.ex)));
 	return sum * it.exAtk;
 }
 
@@ -177,8 +180,10 @@ function pick(run: Run, reach: Reach, stats: Stats | null = null, care = !stats)
 /** Những địch nằm trong vùng của một đòn khi nhắm vào `at`. */
 export function caught(it: Fighter, at: Spot, hit: Hit, foes: readonly Fighter[]): Fighter[] {
 	const { area, r = 1, w = 0.5, deg = 60 } = hit;
-	if (area === 'circle') return foes.filter((foe) => distance(at, foe.spot) <= r);
-	if (area === 'around') return foes.filter((foe) => distance(it.spot, foe.spot) <= r);
+	// Nổ ngay trên người boss thì lan ra từ mép thân nó
+	const wide = foes.find((foe) => foe.girth && cell(foe.spot) === cell(at))?.girth ?? 0;
+	if (area === 'circle') return foes.filter((foe) => gap(at, foe) <= r + wide);
+	if (area === 'around') return foes.filter((foe) => gap(it.spot, foe) <= r);
 	const [a, t] = [place(it.spot), place(at)];
 	const length = Math.hypot(t.x - a.x, t.z - a.z) || 1;
 	const [ux, uz] = [(t.x - a.x) / length, (t.z - a.z) / length];
@@ -193,12 +198,12 @@ export function caught(it: Fighter, at: Spot, hit: Hit, foes: readonly Fighter[]
 			if (foe.spot === at || (foe.spot.c === at.c && foe.spot.r === at.r)) return true;
 			switch (area) {
 				// Thân người rộng chừng 0,35 ô nên mép quạt cũng rộng thêm chừng đó
-				case 'fan': return along > 0 && far <= r + 0.35 && off <= Math.tan(Math.min(half, 1.4)) * along + 0.35;
-				case 'behind': return along > 0 && far <= r + 0.2 && off <= Math.tan(half) * along + 0.35;
-				case 'arc': return along > 0 && Math.abs(far - length) <= 1.05 && off <= Math.tan(Math.min(half, 1.3)) * along + 0.2;
-				case 'line': return along > 0 && along <= r + 0.2 && off <= w + 0.1;
-				case 'band': return Math.abs(along - length) <= w && off <= r;
-				case 'cross': return (dx <= 0.6 && dz <= r) || (dz <= 0.5 && dx <= r);
+				case 'fan': return along > 0 && far <= r + 0.35 + foe.girth && off <= Math.tan(Math.min(half, 1.4)) * along + 0.35 + foe.girth;
+				case 'behind': return along > 0 && far <= r + 0.2 + wide + foe.girth && off <= Math.tan(half) * along + 0.35 + foe.girth;
+				case 'arc': return along > 0 && Math.abs(far - length) <= 1.05 + foe.girth && off <= Math.tan(Math.min(half, 1.3)) * along + 0.2 + foe.girth;
+				case 'line': return along > 0 && along <= r + 0.2 + foe.girth && off <= w + 0.1 + foe.girth * 0.9;
+				case 'band': return Math.abs(along - length) <= w + foe.girth && off <= r + foe.girth;
+				case 'cross': return (dx <= 0.6 + foe.girth && dz <= r + foe.girth) || (dz <= 0.5 + foe.girth && dx <= r + foe.girth);
 				default: return false;
 			}
 		})
@@ -209,7 +214,7 @@ export function caught(it: Fighter, at: Spot, hit: Hit, foes: readonly Fighter[]
 function aim({ b, it, at }: Run, hit: Hit): Fighter {
 	const foes = b.foes(it);
 	if (hit.same && at) return at.hp > 0 ? at : closest(at.spot, foes)[0];
-	const near = foes.filter((foe) => it.wing || distance(foe.spot, it.spot) <= reachOf(it, b.time));
+	const near = foes.filter((foe) => it.wing || gap(it.spot, foe) <= reachOf(it, b.time));
 	const list = near.length ? near : [it.target!];
 	const best = (score: (foe: Fighter) => number) => list.reduce((top, foe) => (score(foe) > score(top) ? foe : top), list.includes(it.target!) ? it.target! : list[0]);
 	if (it.duel && it.duel.hp > 0) return it.duel;
@@ -235,7 +240,8 @@ function afflict({ b, it, share, echo, times }: Run, foe: Fighter, list: readonl
 			if (fx.cc === 'stun') b.stun(foe, seconds);
 			else if (fx.cc === 'fear') {
 				if (b.stun(foe, seconds)) foe.fearUntil = now + seconds;
-			} else if (foe.roused) continue;
+			} else if (foe.raid) shakeByControl(b, foe);
+			else if (foe.roused) continue;
 			else if (fx.cc === 'confuse') foe.confusedUntil = Math.max(foe.confusedUntil, now + seconds);
 			else {
 				foe.taunt = { by: it, until: now + seconds };
@@ -248,7 +254,7 @@ function afflict({ b, it, share, echo, times }: Run, foe: Fighter, list: readonl
 			foe.drips = [...foe.drips.filter((o) => !(o.from === it && o.kind === fx.dot)), { from: it, kind: fx.dot, each, until: now + seconds }];
 		} else if ('push' in fx) for (let i = 0; i < fx.push; i++) b.push(foe, it.side === 0 ? -1 : 1);
 		else if ('pull' in fx) {
-			if (distance(foe.spot, it.spot) > 1) b.push(foe, it.side === 0 ? 1 : -1);
+			if (gap(it.spot, foe) > 1) b.push(foe, it.side === 0 ? 1 : -1);
 		} else if ('focus' in fx) foe.calledUntil = Math.max(foe.calledUntil, now + lasting(fx.focus) * share);
 		else if ('brand' in fx) foe.brands = [...foe.brands.filter((o) => o.from !== it), { from: it, extra: (it.exAtk * fx.brand * VOLLEY * times) / 100, until: now + brewing(fx.s) * share }];
 		else if (!echo) {
@@ -276,6 +282,9 @@ function strike(run: Run, foe: Fighter, pct: number, { ignore = 0, crit, cdmg = 
 	const heir = bomb && closest(foe.spot, b.foes(it))[0];
 	if (heir) afflict(run, heir, [bomb], dealt);
 }
+
+/** Đòn của boss: trúng một em, tính theo sức tấn công của nó. */
+export const smite = (b: Battle, it: Fighter, foe: Fighter, pct: number, fx?: readonly Fx[]) => strike(fresh(b, it), foe, pct, { fx });
 
 const SHAPES: Readonly<Record<NonNullable<Hit['area']>, Shape>> = { circle: 'ring', around: 'ring', fan: 'cone', behind: 'shot', arc: 'arc', line: 'line', band: 'band', cross: 'cross' };
 /** Tính phần mạnh lên theo trạng thái riêng của từng em rồi mới bắn. */
@@ -327,15 +336,15 @@ function shoot(run: Run, hit: Hit): void {
 		b.show(hit.area ? SHAPES[hit.area] : 'shot', it, spot, hit.area === 'line' || hit.area === 'fan' || hit.area === 'behind' ? hit.r! : hit.area ? (hit.r ?? 1) : Math.min(2, 0.7 + (base * boost) / 1600), { deg: hit.deg, w: hit.w });
 		let power = 100;
 		// Chọn các em gần tâm trước khi vùng chỉ trúng được số địch có hạn
-		const list = hit.max ? [...foes].sort((x, y) => distance(spot, x.spot) - distance(spot, y.spot)).slice(0, hit.max) : foes;
+		const list = hit.max ? [...foes].sort((x, y) => gap(spot, x) - gap(spot, y)).slice(0, hit.max) : foes;
 		for (const foe of list) {
 			const center = foe === target;
-			const rim = !center && hit.out && distance(spot, foe.spot) > 0 ? hit.out / 100 : 1;
+			const edge = !center && hit.out && gap(spot, foe) > 0 ? hit.out / 100 : 1;
 			const giant = hit.hp ? 1 + (hit.hp - 1) * ratio(foe) : hit.low ? 1 + (hit.low - 1) * (1 - ratio(foe)) : 1;
 			afflict(run, foe, hit.pre, 0);
 			const luck = hit.luck && b.random() * 100 < hit.luck[0] ? hit.luck[1] : 0;
 			const more = luck + (hit.big && foe.owner ? hit.big : 0);
-			const pct = ((center && hit.main ? hit.main : hit.sick ? step(hit.sick, illsOf(foe, now)) : base) + more) * boost * rim * giant * (power / 100);
+			const pct = ((center && hit.main ? hit.main : hit.sick ? step(hit.sick, illsOf(foe, now)) : base) + more) * boost * edge * giant * (power / 100);
 			strike(run, foe, pct, { ignore: hit.ignore, crit, cdmg, cells, bare: !!hit.bare, fx: [...(hit.fx ?? []), ...pal, ...(center ? (hit.mainFx ?? []) : [])] });
 			if (hit.drop) power = Math.max(hit.floor ?? 0, power - hit.drop);
 		}
@@ -348,11 +357,11 @@ export const raging = ({ entry: { ex } }: Fighter, now: number) => !!ex.rage && 
 
 /* ---------- Di chuyển và triệu hồi ---------- */
 
-const closest = (from: Spot, list: readonly Fighter[]) => [...list].sort((x, y) => distance(from, x.spot) - distance(from, y.spot));
+const closest = (from: Spot, list: readonly Fighter[]) => [...list].sort((x, y) => gap(from, x) - gap(from, y));
 function leap({ b, it }: Run, to: Fighter): void {
-	if (distance(it.spot, to.spot) > 1) {
+	if (gap(it.spot, to) > 1) {
 		const free = b.free();
-		const landing = around(to.spot).filter((s) => free(s)).sort((x, y) => distance(it.spot, x) - distance(it.spot, y))[0];
+		const landing = rim(to).filter((s) => free(s)).sort((x, y) => distance(it.spot, x) - distance(it.spot, y))[0];
 		if (!landing) return;
 		b.moveTo(it, landing, 0.3);
 	}
@@ -380,7 +389,7 @@ function summon(run: Run, op: Extract<Op, { op: 'summon' }>): void {
 		const spot = room(b, target.spot, (s) => distance(s, it.spot));
 		if (!spot) return;
 		const doll = b.conjure(it, { look: LOOK.peroro, spot, hp: (it.maxHp * op.hp!) / 100, atk: 0, range: 1, rate: 1, fixed: true, seconds });
-		for (const foe of b.foes(it)) if (distance(foe.spot, spot) <= 2 && !foe.roused) {
+		for (const foe of b.foes(it)) if (gap(spot, foe) <= 2 && !foe.roused && !foe.raid) {
 			foe.taunt = { by: doll, until: b.time + holding(op.taunt!) };
 			foe.target = doll;
 		}
@@ -473,7 +482,7 @@ function perform(run: Run, op: Op): void {
 					strike(run, to, pct, { fx: op.fx });
 				});
 				const { spot }: Fighter = at;
-				at = closest(spot, [...left]).find((o) => distance(o.spot, spot) <= 2);
+				at = closest(spot, [...left]).find((o) => gap(spot, o) <= 2);
 			}
 			break;
 		}
@@ -485,15 +494,15 @@ function perform(run: Run, op: Op): void {
 				if (op.burst || op.splash) b.show('ring', it, to.spot, 1);
 				if (op.burst) {
 					for (const foe of b.foes(it)) {
-						const gap = distance(foe.spot, to.spot);
-						if (gap > 1) continue;
+						const far = gap(to.spot, foe);
+						if (far > 1) continue;
 						const held = foe.stunUntil > b.time || foe.confusedUntil > b.time;
-						strike(run, foe, (held ? op.held![0] : op.pct) * (gap ? 0.5 : 1), { fx: held ? [{ cc: 'stun', s: op.held![1] }] : fx });
+						strike(run, foe, (held ? op.held![0] : op.pct) * (far ? 0.5 : 1), { fx: held ? [{ cc: 'stun', s: op.held![1] }] : fx });
 					}
 					return;
 				}
 				strike(run, to, op.pct, { fx });
-				if (op.splash) for (const foe of b.foes(it)) if (foe !== to && distance(foe.spot, to.spot) <= (op.r ?? 1)) strike(run, foe, op.splash);
+				if (op.splash) for (const foe of b.foes(it)) if (foe !== to && gap(to.spot, foe) <= (op.r ?? 1) + to.girth) strike(run, foe, op.splash);
 			}));
 			break;
 		}
@@ -503,14 +512,14 @@ function perform(run: Run, op: Op): void {
 				const { spot } = order[i % order.length];
 				b.after(i * 0.12, () => {
 					b.show('ring', it, spot, 0.9);
-					for (const foe of b.foes(it)) if (distance(foe.spot, spot) <= 1) strike(run, foe, op.pct * (distance(foe.spot, spot) ? 0.5 : 1));
+					for (const foe of b.foes(it)) if (gap(spot, foe) <= 1) strike(run, foe, op.pct * (gap(spot, foe) ? 0.5 : 1));
 				});
 			}
 			break;
 		}
 		case 'curse': {
 			if (op.area) b.show('ring', it, it.spot, op.r!);
-			for (const foe of op.area ? foes.filter((o) => distance(o.spot, it.spot) <= op.r!) : [it.target!]) {
+			for (const foe of op.area ? foes.filter((o) => gap(it.spot, o) <= op.r!) : [it.target!]) {
 				if (!op.area) b.show('shot', it, foe.spot, 0.8);
 				afflict(run, foe, op.fx, 0);
 				b.mark(it, foe);
@@ -610,12 +619,12 @@ function perform(run: Run, op: Op): void {
 			it.hp = Math.max(1, it.hp - ((op.current ? it.hp : it.maxHp) * op.pct) / 100);
 			break;
 		case 'leap': {
-			const list = op.to === 'weak' ? foes.filter((o) => distance(o.spot, it.spot) <= 5) : [];
+			const list = op.to === 'weak' ? foes.filter((o) => gap(it.spot, o) <= 5) : [];
 			leap(run, list.length ? list.reduce((x, y) => (y.hp < x.hp ? y : x)) : it.target!);
 			break;
 		}
 		case 'gather': {
-			const idle = closest(it.spot, b.mates(it)).filter((o) => o !== it && distance(o.spot, it.spot) > 1 && !o.castAt && !foes.some((foe) => distance(foe.spot, o.spot) <= reachOf(o, now)));
+			const idle = closest(it.spot, b.mates(it)).filter((o) => o !== it && distance(o.spot, it.spot) > 1 && !o.castAt && !foes.some((foe) => gap(o.spot, foe) <= reachOf(o, now)));
 			for (const to of idle.slice(0, op.count)) {
 				const free = b.free();
 				const seat = around(it.spot).filter((s) => free(s)).sort((x, y) => distance(to.spot, x) - distance(to.spot, y))[0];
@@ -699,11 +708,11 @@ function perform(run: Run, op: Op): void {
 		}
 		case 'bless': {
 			const mates = b.mates(it);
-			const score = (at: Fighter) => mates.reduce((sum, o) => sum + (distance(o.spot, at.spot) <= 1 ? 1 - ratio(o) : 0), 0) + foes.filter((foe) => distance(foe.spot, at.spot) <= 1).length * 0.25;
+			const score = (at: Fighter) => mates.reduce((sum, o) => sum + (distance(o.spot, at.spot) <= 1 ? 1 - ratio(o) : 0), 0) + foes.filter((foe) => gap(at.spot, foe) <= 1).length * 0.25;
 			const at = mates.reduce((best, o) => (score(o) > score(best) ? o : best)).spot;
 			b.show('aura', it, at, 1);
 			for (const to of mates) if (distance(to.spot, at) <= 1) b.heal(to, care(op.heal), it);
-			for (const foe of foes) if (distance(foe.spot, at) <= 1) strike(run, foe, op.pct);
+			for (const foe of foes) if (gap(at, foe) <= 1) strike(run, foe, op.pct);
 			break;
 		}
 		case 'feed': {
@@ -730,7 +739,7 @@ function perform(run: Run, op: Op): void {
 			const at = aim(run, { op: 'hit', pct: 1, area: 'circle', r: 1 }).spot;
 			b.after(0.25, () => {
 				b.show('ring', it, at, 1);
-				for (const foe of b.foes(it)) if (distance(foe.spot, at) <= 1) strike(run, foe, op.pct * n, { crit: 'sure' });
+				for (const foe of b.foes(it)) if (gap(at, foe) <= 1) strike(run, foe, op.pct * n, { crit: 'sure' });
 			});
 			break;
 		}
@@ -769,7 +778,7 @@ function perform(run: Run, op: Op): void {
 			const at = room(b, spot, (s) => (it.side === 0 ? -s.r : s.r)) ?? spot;
 			b.zone({ kind: 'mine', from: it, spot: at, r: op.r, until: now + span(op.s), arm: now + 0.7, end: () => {
 				b.show('ring', it, at, op.r + 0.3);
-				for (const foe of b.foes(it)) if (distance(foe.spot, at) <= op.r) strike(run, foe, op.pct);
+				for (const foe of b.foes(it)) if (gap(at, foe) <= op.r) strike(run, foe, op.pct);
 			} });
 			break;
 		}
@@ -782,7 +791,7 @@ function perform(run: Run, op: Op): void {
 			const mates = b.mates(it);
 			const free = b.free();
 			// Chỗ trống có nhiều đồng đội quanh đó nhất, và không sát mặt địch
-			const score = (s: Spot) => mates.filter((o) => distance(o.spot, s) <= op.r).length - foes.filter((foe) => distance(foe.spot, s) <= 1).length * 0.4;
+			const score = (s: Spot) => mates.filter((o) => distance(o.spot, s) <= op.r).length - foes.filter((foe) => gap(s, foe) <= 1).length * 0.4;
 			const spot = FIELD.filter(free).reduce((best, s) => (score(s) > score(best) ? s : best));
 			b.moveTo(it, spot, 0.5);
 			b.zone({ kind: 'aura', from: it, spot, r: op.r, until: now + boonTime(op) * share * might, stats: swell({ ...op.stats, ...op.cheer?.stats }, it.star), friendly: true, end: () => b.moveTo(it, it.wing!, 0.5) });
@@ -793,12 +802,12 @@ function perform(run: Run, op: Op): void {
 			break;
 		}
 		case 'carry': {
-			const gap = (s: Spot) => Math.min(...foes.map((foe) => distance(foe.spot, s)));
+			const away = (s: Spot) => Math.min(...foes.map((foe) => gap(s, foe)));
 			run.crew = b.mates(it).filter((o) => o !== it).sort((x, y) => ratio(x) - ratio(y)).slice(0, op.count);
 			for (const to of run.crew) {
 				if (to.castAt || to.seriesUntil > now) continue;
 				const [free, reach] = [b.free(), reachOf(to, now)];
-				const best = FIELD.filter((s) => distance(s, to.spot) <= 3 && free(s) && gap(s) <= reach).reduce<Spot>((x, y) => (gap(y) > gap(x) ? y : x), to.spot);
+				const best = FIELD.filter((s) => distance(s, to.spot) <= 3 && free(s) && away(s) <= reach).reduce<Spot>((x, y) => (away(y) > away(x) ? y : x), to.spot);
 				if (best !== to.spot) {
 					b.moveTo(to, best, 0.5);
 					to.hitAt = 0;
@@ -812,9 +821,9 @@ function perform(run: Run, op: Op): void {
 			const list = closest(center.spot, foes).slice(0, op.count);
 			b.show('ring', it, center.spot, 1.4);
 			for (const foe of list) {
-				if (distance(foe.spot, center.spot) > 1 && !foe.fixed) {
+				if (gap(foe.spot, center) > 1 && !foe.fixed) {
 					const free = b.free();
-					const seat = around(center.spot).filter(free).sort((x, y) => distance(foe.spot, x) - distance(foe.spot, y))[0];
+					const seat = rim(center).filter(free).sort((x, y) => distance(foe.spot, x) - distance(foe.spot, y))[0];
 					if (seat) {
 						b.moveTo(foe, seat, 0.35);
 						foe.hitAt = 0;
@@ -887,7 +896,7 @@ function perform(run: Run, op: Op): void {
 		case 'charge': {
 			leap(run, it.target!);
 			b.show('ring', it, it.spot, 1);
-			for (const foe of foes) if (distance(foe.spot, it.spot) <= 1) strike(run, foe, op.pct, { fx: [{ push: 1 }] });
+			for (const foe of foes) if (gap(it.spot, foe) <= 1) strike(run, foe, op.pct, { fx: [{ push: 1 }] });
 			break;
 		}
 		case 'mode': {
@@ -912,9 +921,9 @@ export function drive(b: Battle, it: Fighter, op: Ride): void {
 	const foes = b.foes(it);
 	const mates = b.mates(it);
 	if (!foes.length || !mates.length) return;
-	const gap = (s: Spot) => Math.min(...foes.map((foe) => distance(foe.spot, s)));
-	const near = op.lead ? mates.reduce((best, o) => (gap(o.spot) < gap(best.spot) ? o : best)).spot : hub(b, it, 2);
-	const spot = room(b, near, (s) => (op.lead ? gap(s) : -gap(s)));
+	const away = (s: Spot) => Math.min(...foes.map((foe) => gap(s, foe)));
+	const near = op.lead ? mates.reduce((best, o) => (away(o.spot) < away(best.spot) ? o : best)).spot : hub(b, it, 2);
+	const spot = room(b, near, (s) => (op.lead ? away(s) : -away(s)));
 	if (!spot) return;
 	const seconds = boonTime(op) * (1 + it.trait.ex);
 	const { gun, pulse, boost, aura } = op;
@@ -943,7 +952,7 @@ export function runKit(b: Battle, ride: Fighter): void {
 	const now = b.time;
 	const { gun, pulse, boost } = kit.op;
 	if (ride.stunUntil > now || ride.moveEnd > now) return;
-	if (kit.gun <= now && b.foes(ride).some((foe) => distance(foe.spot, ride.spot) <= Math.max(ride.range, 2))) {
+	if (kit.gun <= now && b.foes(ride).some((foe) => gap(ride.spot, foe) <= Math.max(ride.range, 2))) {
 		kit.gun = now + beat(gun!.every!);
 		fireKit(b, ride);
 	}
