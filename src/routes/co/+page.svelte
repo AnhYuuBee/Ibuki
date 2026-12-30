@@ -36,7 +36,7 @@
 	const SAVE = 'co-kivotos';
 	const SAVE_ARENA = 'co-san-dau';
 	const units = $derived(new Map<number, UnitInfo>(data.units.map((it) => [it.student.id, it])));
-	const facts: Facts = $derived(new Map(data.units.map(({ student: s }) => [s.id, { bulletType: s.bulletType, armorType: s.armorType }])));
+	const facts: Facts = $derived(new Map(data.units.map(({ student: s }) => [s.id, { bulletType: s.bulletType, armorType: s.armorType, weaponType: s.weaponType }])));
 
 	/* ---------- Ván cờ ---------- */
 	let game = $state<Game | null>(null);

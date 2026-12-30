@@ -19,8 +19,8 @@ interface Template {
 /** Một quân đang đứng trên bàn: khung xương riêng, còn hình khối và ảnh dùng chung với các bản khác của cùng một em. */
 export interface Puppet {
 	readonly scene: ThreeNS.Object3D;
-	/** `seconds` là thời gian muốn diễn xong; `fastest` giới hạn độ tua, dài quá thì cắt đoạn cuối. */
-	play(name: ClipName, options?: { seconds?: number; fastest?: number; once?: boolean; fade?: number; restart?: boolean }): void;
+	/** `seconds` là thời gian muốn diễn xong; `fastest` giới hạn độ tua, dài quá thì cắt đoạn cuối; `from` là bỏ qua mấy giây đầu của động tác. */
+	play(name: ClipName, options?: { seconds?: number; from?: number; fastest?: number; once?: boolean; fade?: number; restart?: boolean }): void;
 	has(name: ClipName): boolean;
 	/** Phủ màu bóng ma cho riêng bản này. */
 	haunt(): void;
@@ -58,6 +58,12 @@ export class ChessModels {
 		this.resolution = new three.Vector2(1, 1);
 	}
 
+	/** Đọc một tệp mô hình đứng yên, không tô màu lại. */
+	async things(url: string): Promise<ThreeNS.Group> {
+		const response = await fetch(url);
+		if (!response.ok) throw new Error(`HTTP ${response.status}`);
+		return (await this.#parse(await response.arrayBuffer())).scene;
+	}
 	/** Tải trước, không dựng gì. */
 	preload(id: number): Promise<unknown> {
 		return this.#template(id);
@@ -143,7 +149,7 @@ export class ChessModels {
 		let gone = false;
 		return {
 			scene,
-			play(name, { seconds, fastest = Infinity, once = false, fade = 0.16, restart = false } = {}) {
+			play(name, { seconds, from = 0, fastest = Infinity, once = false, fade = 0.16, restart = false } = {}) {
 				if (name.startsWith('ex') && !template.clips.has(name)) name = 'ex';
 				const clip = template.clips.get(name) ?? template.clips.get('idle');
 				if (!clip) return;
@@ -153,7 +159,8 @@ export class ChessModels {
 				action.reset();
 				action.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity);
 				action.clampWhenFinished = once;
-				action.timeScale = seconds ? Math.min(fastest, Math.max(1, clip.duration / seconds)) : 1;
+				action.timeScale = seconds ? Math.min(fastest, Math.max(1, (clip.duration - from) / seconds)) : 1;
+				action.time = from;
 				action.setEffectiveWeight(1).play();
 				if (current && current !== action) {
 					if (template.cut) current.stop();

@@ -1,5 +1,4 @@
 import type * as ThreeNS from 'three';
-import { BULLET_META } from '#lib/core/combat-meta';
 import { getStudentIconUrl } from '#lib/core/assets';
 import { fieldSpot, FULL_COST, isGhost, place, shieldOf, TICK, type Battle, type BattleEvent, type Cover, type Fighter, type Note, type Spot, type Zone } from '#lib/core/chess/battle';
 import { aboard, COST_MANA, looksOf, LOOK, PANCHAN_BY, SERIES_GAP } from '#lib/core/chess/ex';
@@ -8,9 +7,13 @@ import { ON_BENCH, ON_WING } from '#lib/core/chess/game';
 import { inField, wingSpot } from '#lib/core/chess/grid';
 import { BENCH, COLS, COST_COLOR, ENTRY, isSpecial, ROWS, WING_LEVELS, type Star } from '#lib/core/chess/rules';
 import { t } from '#lib/i18n';
+import { prefersReducedMotion } from '#lib/motion';
+import { BattleFx, SHIELD_TINT, type Aura } from './battle-fx';
 import { ARENAS, BACK_Z, LAYOUT, POSE, viewFor, type ArenaId } from './arena';
 import type { ThreeModule } from './chibi-library';
 import { ChessModels, type ClipName, type Puppet } from './chess-models';
+import type { Vec } from './fx-sprites';
+import { FEATHER, PALETTE, styleOf, type Mark, type Style } from './gun-fx';
 
 export interface StagePiece {
 	readonly uid: number;
@@ -50,6 +53,8 @@ interface Doll {
 	fade: number;
 	/** Đã gục được bao lâu; nằm một lúc rồi biến đi cho thoáng bàn. */
 	fallen: number;
+	/** Những gì đã thấy ở khung hình trước, để biết khiên vừa dựng hay vừa vỡ, băng vừa tan, chỉ số vừa tăng. */
+	readonly seen: { shield: boolean; frozen: boolean; good: number; bad: number; next: number; healed: number };
 }
 interface Floater {
 	readonly text: string;
@@ -62,23 +67,6 @@ interface Floater {
 	readonly life: number;
 	age: number;
 }
-interface Tracer {
-	readonly from: ThreeNS.Vector3;
-	readonly to: ThreeNS.Vector3;
-	readonly color: string;
-	readonly width: number;
-	readonly life: number;
-	age: number;
-}
-interface Flash {
-	readonly mesh: ThreeNS.Mesh<ThreeNS.BufferGeometry, ThreeNS.MeshBasicMaterial>;
-	readonly life: number;
-	readonly from: number;
-	readonly to: number;
-	/** Bề ngang của tia. */
-	readonly wide: number;
-	age: number;
-}
 /** Vật có mô hình riêng nhưng không phải quân: Vali của Iroha, máy của Kei, Panchan của Juri. */
 interface Thing {
 	readonly group: ThreeNS.Group;
@@ -89,12 +77,11 @@ interface Thing {
 	/** Giảm dần về 0 khi biến đi; còn ở lại thì là vô hạn. */
 	left: number;
 }
-/** Vùng nằm lại trên bàn: nền sáng, viền và khói hoặc lửa bốc lên. */
+/** Vùng nằm lại trên bàn: khói, lửa, hơi độc, mặt băng, vòng hồi máu, mìn hoặc mưa đạn. */
 interface Patch {
-	readonly group: ThreeNS.Group;
-	readonly floor: ThreeNS.Mesh<ThreeNS.BufferGeometry, ThreeNS.MeshBasicMaterial>;
-	readonly puffs: readonly { readonly sprite: ThreeNS.Sprite; readonly x: number; readonly z: number; readonly shift: number }[];
 	readonly thing: Thing | null;
+	readonly mine: ThreeNS.Object3D | null;
+	readonly style: Style;
 	age: number;
 	left: number;
 }
@@ -108,8 +95,10 @@ const GHOST_COLOR = '#a48bff';
 /** Thời gian vật triệu hồi diễn động tác vào sân, và thời gian biến đi. */
 const RISE_TIME = 0.9;
 const LEAVE_TIME = 0.8;
-const ZONE_COLOR: Readonly<Record<Exclude<Zone['kind'], 'storm'>, string>> = { smoke: '#dfe5f2', fire: '#ff7a3d', aura: '#7dffb4', device: '#ff5c8a', heal: '#8dffca', gas: '#a6e85c', ice: '#a5e8ff', mine: '#ff6f7f' };
 const BOMB_COLOR: Readonly<Record<Bomb['kind'], string>> = { vali: '#7fe8d4', store: '#ff8fae' };
+const BOMB_FIRE = { vali: { fire: '#2fd9b8', light: '#8ff5e2', smoke: '#b9d2d0' }, store: { fire: '#ff5f8f', light: '#ffa6c0', smoke: '#cbb3c0' } } as const satisfies Record<Bomb['kind'], unknown>;
+/** Chiêu có những việc này thì vòng sáng của nó là vòng hồi máu màu xanh. */
+const HEALING: ReadonlySet<string> = new Set(['heal', 'mend', 'regen', 'aid']);
 /** EX của Nexon dài 1,3–9,5 giây; tua nhanh hơn mức này thì không còn nhìn ra động tác. */
 const EX_FASTEST = 2.4;
 const NOTES: Readonly<Record<Note, () => readonly [string, string]>> = {
@@ -142,6 +131,22 @@ const NOTES: Readonly<Record<Note, () => readonly [string, string]>> = {
 	vali: () => [t('Vali nổ!', 'スーツケース爆発！'), BOMB_COLOR.vali],
 	store: () => [t('Bom nổ!', '爆発！'), BOMB_COLOR.store]
 };
+/** Những điều vừa xảy ra có thêm vài món nhỏ bay lên cho đúng ý. */
+const NOTE_MARK: Partial<Record<Note, Mark>> = {
+	chief: { cell: 'sao', drift: 'float', tints: ['#ff6f6f', '#ffe14a'], size: 0.2 },
+	revolution: { cell: 'sao', drift: 'burst', tints: ['#ff5a5a'], size: 0.22 },
+	baton: { cell: 'sao', drift: 'float', tints: ['#b6f08a'], size: 0.17 },
+	battle: { cell: 'dom', drift: 'burst', tints: ['#ff5f86', '#ffb0c4'], size: 0.13 },
+	hymn: { cell: 'long', drift: 'flutter', tints: ['#ffffff', '#fff0b8'], size: 0.26 },
+	memory: { cell: 'tim', drift: 'float', tints: ['#ffffff'], size: 0.2 },
+	masterpiece: { cell: 'son', drift: 'burst', tints: ['#ff6fae', '#ffd23f', '#5fd8ff', '#8f7bff'], size: 0.24 },
+	charge: { cell: 'dien', drift: 'float', tints: ['#ffffff'], size: 0.2 },
+	cuffed: { cell: 'sao', drift: 'burst', tints: ['#8fc4ff'], size: 0.17 },
+	copy: { cell: 'luc', drift: 'float', tints: ['#8fe0ff'], size: 0.18 },
+	backup: { cell: 'luc', drift: 'float', tints: ['#8fe0ff'], size: 0.18 },
+	odyssey: { cell: 'bong', drift: 'float', tints: ['#c4f0ff'], size: 0.2 },
+	guest: { cell: 'dien', drift: 'burst', tints: ['#ffffff'], size: 0.2 }
+};
 /** Trạng thái đang có trên người, xếp theo mức quan trọng; chỉ hiện hai cái đầu. */
 const STATES: readonly { readonly on: (it: Fighter, now: number) => boolean; readonly mark: string; readonly color: string }[] = [
 	{ on: (it, now) => it.frozenUntil > now, mark: '❄', color: '#a5e8ff' },
@@ -161,7 +166,7 @@ const STATES: readonly { readonly on: (it: Fighter, now: number) => boolean; rea
 ];
 
 /**
- * Bàn cờ 3D: khung dưới vẽ bàn và nhân vật bằng WebGL, khung trên vẽ thanh máu, đường đạn và số sát thương.
+ * Bàn cờ 3D: khung dưới vẽ nhân vật và hiệu ứng bằng WebGL, khung trên vẽ thanh máu và số sát thương.
  * Luật chơi nằm hết trong `Battle`; ở đây chỉ chạy đồng hồ và diễn lại những gì vừa xảy ra.
  */
 export class ChessStage {
@@ -185,10 +190,12 @@ export class ChessStage {
 	#wings = 0;
 	readonly #dolls = new Map<number, Doll>();
 	readonly #floaters: Floater[] = [];
-	readonly #tracers: Tracer[] = [];
-	readonly #flashes: Flash[] = [];
+	/** Bộ hiệu ứng tải riêng; chưa xong thì trận đấu vẫn chạy, chỉ là chưa thấy lửa đạn. */
+	#fx: BattleFx | null = null;
+	/** Đạn của ai đang bay thì chữ số sát thương phải chờ tới lúc này mới hiện. */
+	readonly #landing = new Map<number, number>();
 	readonly #icons = new Map<number, HTMLImageElement>();
-	readonly #shapes: { base: ThreeNS.BufferGeometry; ring: ThreeNS.BufferGeometry; disc: ThreeNS.BufferGeometry; beam: ThreeNS.BufferGeometry; shadow: ThreeNS.Material };
+	readonly #shapes: { base: ThreeNS.BufferGeometry; shadow: ThreeNS.Material };
 	readonly #resize: ResizeObserver;
 	#battle: Battle | null = null;
 	#onEnd: (() => void) | null = null;
@@ -197,24 +204,11 @@ export class ChessStage {
 	#podium: readonly ReadonlySet<string>[] = [new Set(), new Set()];
 	#lit: readonly ReadonlySet<string>[] = [new Set(), new Set()];
 	#lamps: ThreeNS.InstancedMesh | null = null;
-	/** Những vật chỉ có mặt một lúc: chuyến tàu, khúc gỗ thế thân, thùng tiếp tế, món ăn. `move` nhận thời gian từ 0 tới 1. */
-	readonly #props: { readonly mesh: ThreeNS.Object3D; readonly move: (t: number) => void; readonly life: number; age: number }[] = [];
 	readonly #covers = new Map<Cover, ThreeNS.Object3D>();
 	readonly #things = new Set<Thing>();
 	readonly #cases = new Map<Bomb, Thing>();
 	readonly #patches = new Map<Zone, Patch>();
-	readonly #sectors = new Map<string, ThreeNS.BufferGeometry>();
-	#haze: ThreeNS.Texture | null = null;
-	#sandbags: ThreeNS.Group | null = null;
-	#crate: ThreeNS.Mesh | null = null;
-	#mine: ThreeNS.Group | null = null;
-	#dish: ThreeNS.Group | null = null;
-	#train: ThreeNS.Group | null = null;
-	#log: ThreeNS.Mesh | null = null;
 	#placing = false;
-	readonly #surf: { readonly mesh: ThreeNS.Mesh<ThreeNS.BufferGeometry, ThreeNS.MeshBasicMaterial>; readonly crest: ThreeNS.Mesh<ThreeNS.BufferGeometry, ThreeNS.MeshBasicMaterial>; readonly dir: 1 | -1; age: number }[] = [];
-	#surfMap: ThreeNS.Texture | null = null;
-	#crest: ThreeNS.BufferGeometry | null = null;
 	#over: Cell | null = null;
 	#showing = false;
 	#stale = true;
@@ -247,12 +241,17 @@ export class ChessStage {
 		const key = new THREE.DirectionalLight(0xffffff, 1.55);
 		key.position.set(3, 8, 6);
 		scene.add(key);
+		// Đèn chớp khi súng nổ và bom nổ; có sẵn từ đầu vì thêm đèn giữa chừng thì mọi vật liệu phải biên dịch lại
+		const lamps = [0, 1].map(() => new THREE.PointLight(0xffffff, 0, 3.4, 1.3));
+		scene.add(...lamps);
+		void BattleFx.create(THREE, scene, models, lamps, prefersReducedMotion()).then(async (fx) => {
+			if (this.#dead) return fx.dispose();
+			this.#fx = fx;
+			await this.#renderer.compileAsync(scene, this.#camera);
+		}).catch((error) => console.warn('Không tải được hiệu ứng trận đấu', error));
 
 		this.#shapes = {
 			base: new THREE.RingGeometry(0.3, 0.345, 48).rotateX(-Math.PI / 2),
-			ring: new THREE.RingGeometry(0.82, 1, 48).rotateX(-Math.PI / 2),
-			disc: new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2),
-			beam: new THREE.PlaneGeometry(1, 1).translate(0.5, 0, 0).rotateX(-Math.PI / 2),
 			shadow: new THREE.MeshBasicMaterial({ map: this.#shadowTexture(), transparent: true, depthWrite: false, opacity: 0.55 })
 		};
 		// Sàn, ô và ghế đã có trong ảnh dựng sẵn (Arena.svelte); ở đây chỉ thắp sáng những chỗ cần chú ý
@@ -280,13 +279,13 @@ export class ChessStage {
 
 	/* ---------- Bàn ---------- */
 
-	#shadowTexture(color = '8,2,20'): ThreeNS.Texture {
+	#shadowTexture(): ThreeNS.Texture {
 		const c = document.createElement('canvas');
 		c.width = c.height = 64;
 		const g = c.getContext('2d')!;
 		const fill = g.createRadialGradient(32, 32, 4, 32, 32, 32);
-		fill.addColorStop(0, `rgba(${color},.95)`);
-		fill.addColorStop(1, `rgba(${color},0)`);
+		fill.addColorStop(0, 'rgba(8,2,20,.95)');
+		fill.addColorStop(1, 'rgba(8,2,20,0)');
 		g.fillStyle = fill;
 		g.fillRect(0, 0, 64, 64);
 		return new this.#three.CanvasTexture(c);
@@ -475,7 +474,7 @@ export class ChessStage {
 				doll.pop = 1;
 			} else if (doll.star !== piece.star) {
 				doll.pop = 1.6;
-				this.#flash('ring', x, z, 0.3, 1.5, STAR_COLOR[piece.star], 0.7);
+				this.#fx?.promote({ x, z }, piece.star, STAR_COLOR[piece.star]);
 			}
 			Object.assign(doll, { star: piece.star, side: piece.side, x, z, gone: false, fighter: null, fade: 1, fallen: 0, yaw: 0 });
 			doll.base.material = this.#baseMaterial(piece);
@@ -492,7 +491,7 @@ export class ChessStage {
 		shadow.position.y = 0.008;
 		group.add(base, shadow);
 		this.#scene.add(group);
-		const doll: Doll = { uid, id, look: id, star, side, group, base, puppet: null, x: 0, z: 0, yaw: 0, lift: 0, pop: 0, spin: 0, fighter: null, busyUntil: 0, castUntil: 0, gone: false, fade: 1, fallen: 0 };
+		const doll: Doll = { uid, id, look: id, star, side, group, base, puppet: null, x: 0, z: 0, yaw: 0, lift: 0, pop: 0, spin: 0, fighter: null, busyUntil: 0, castUntil: 0, gone: false, fade: 1, fallen: 0, seen: { shield: false, frozen: false, good: 0, bad: 0, next: 0, healed: 0 } };
 		this.#dolls.set(uid, doll);
 		this.#fetch(doll);
 		return doll;
@@ -615,6 +614,7 @@ export class ChessStage {
 		if (doll) {
 			doll.puppet?.play('idle');
 			doll.pop = 0.8;
+			this.#fx?.after(0.1, () => this.#fx?.land(doll));
 		}
 		this.#paint();
 	}
@@ -628,12 +628,15 @@ export class ChessStage {
 		this.#onEnd = onEnd;
 		this.#clock = -0.7;
 		this.#showing = false;
+		this.#fx?.clear();
+		this.#landing.clear();
 		for (const fighter of [...battle.fighters, ...battle.specials]) {
 			const doll = this.#dolls.get(fighter.uid);
 			if (!doll) continue;
 			doll.fighter = fighter;
 			doll.gone = false;
 			doll.busyUntil = doll.castUntil = 0;
+			Object.assign(doll.seen, { shield: shieldOf(fighter) > 0, frozen: false, good: Infinity, bad: Infinity, next: 0, healed: 0 });
 			doll.puppet?.play('aim', { fade: 0.3 });
 			this.preload([...(fighter.entry.form ? [fighter.entry.form] : []), ...looksOf(fighter.entry.ex)]);
 		}
@@ -656,9 +659,10 @@ export class ChessStage {
 	/** Dọn mọi vật và vùng do chiêu EX để lại. */
 	#clear(): void {
 		for (const thing of [...this.#things]) this.#remove(thing);
-		for (const patch of this.#patches.values()) this.#sweep(patch);
+		for (const patch of this.#patches.values()) patch.mine?.removeFromParent();
 		this.#patches.clear();
 		this.#cases.clear();
+		this.#fx?.clear();
 	}
 	/** Bỏ qua phần diễn, nhảy tới kết quả. */
 	skip(): void {
@@ -675,10 +679,7 @@ export class ChessStage {
 			case 'shoot': {
 				const doll = this.#dolls.get(event.from.uid);
 				if (!doll) return;
-				const seconds = Math.min(event.period, 0.7);
-				doll.busyUntil = this.#clock + seconds;
-				doll.puppet?.play('attack', { seconds, once: true, fade: 0.06, restart: true });
-				this.#trace(event.from, event.to, 2.2, 0.16);
+				this.#shoot(doll, event.to, Math.min(event.period, 0.7));
 				return;
 			}
 			case 'cast': {
@@ -689,7 +690,7 @@ export class ChessStage {
 				// Xe khai hỏa thì chỉ diễn động tác, không phải một lần tung EX
 				if (event.from.owner) return;
 				const { x, z } = doll.group.position;
-				this.#flash('ring', x, z, 0.2, 0.75, '#fff2b8', 0.45);
+				this.#fx?.cast({ x, z }, styleOf(event.from), event.seconds);
 				this.#float('EX', x, 1.55, z, '#ffe48a', 17);
 				return;
 			}
@@ -700,113 +701,50 @@ export class ChessStage {
 				doll.puppet?.play((['ex2', 'ex3', 'ex4'] as const)[event.step] ?? 'ex', { seconds: SERIES_GAP, fastest: EX_FASTEST, once: true, fade: 0.08, restart: true });
 				return;
 			}
-			case 'effect': {
-				const color = event.shape === 'aura' ? '#9dffd0' : BULLET_META[event.from.facts.bulletType].solid;
-				const at = place(event.at);
-				const back = event.from.side === 0 ? BACK_Z + 1.32 : -BACK_Z - 1.32;
-				if (event.shape === 'shell') {
-					// Pháo của Toramaru và của Tiệc trà bắn từ sau hàng quân, ngoài bàn cờ
-					const tint = event.from.entry.school === 'Trinity' ? '#ffe08a' : '#ff9a4d';
-					this.#beam({ x: tint === '#ffe08a' ? -1.5 : 1.5, z: back }, at, 9, tint, 0.4);
-					this.#flash('ring', at.x, at.z, 0.2, event.size + 0.8, tint, 0.6);
-					return;
-				}
-				if (event.shape === 'laser') {
-					this.#beam({ x: at.x, z: back }, { x: at.x, z: -back }, 10 + event.size * 8, '#7dd8ff', 0.55);
-					this.#flash('beam', at.x, back, Math.abs(back) * 2, Math.abs(back) * 2, '#7dd8ff', 0.6).rotation.y = back > 0 ? Math.PI / 2 : -Math.PI / 2;
-					return;
-				}
-				if (event.shape === 'train') {
-					this.#ride(at.z, event.from.side);
-					return;
-				}
-				if (event.shape === 'blaze') {
-					this.#flash('ring', at.x, at.z, 0.2, event.size + 0.6, '#ff6a3d', 0.55);
-					return;
-				}
-				if (event.shape === 'supply') {
-					this.#dropCrate(at);
-					return;
-				}
-				if (event.shape === 'scan') {
-					this.#flash('ring', at.x, at.z, 1.3, 0.4, '#5fe0e0', 0.5);
-					return;
-				}
-				if (event.shape === 'serve') {
-					this.#bring(this.#at(event.from), at);
-					return;
-				}
-				if (event.shape === 'waltz') {
-					const doll = this.#dolls.get(event.from.uid);
-					if (doll) doll.spin = 1;
-					this.#flash('ring', at.x, at.z, 0.3, event.size + 0.1, '#b48cff', 0.7);
-					this.#float('♪', at.x, 1.35, at.z, '#dcc6ff', 20, 1.1);
-					return;
-				}
-				if (event.shape === 'firework') {
-					if (event.from.look === LOOK.launcher) {
-						const stand = this.#dolls.get(event.from.uid);
-						stand?.puppet?.play('attack', { seconds: 1.2, once: true, fade: 0.05, restart: true });
-						if (stand) stand.busyUntil = this.#clock + 1.2;
-						this.#beam(this.#at(event.from), at, 6, '#ff9ad8', 0.4);
-					}
-					for (const [i, spark] of ['#ff7ed0', '#ffe45e', '#7dd8ff'].entries()) this.#flash('ring', at.x, at.z, 0.1, event.size - i * 0.2, spark, 0.5 + i * 0.12);
-					return;
-				}
-				if (event.shape === 'ring') this.#flash('ring', at.x, at.z, 0.2, event.size + 0.55, color, 0.5);
-				else if (event.shape === 'aura') this.#flash('ring', at.x, at.z, 0.25, event.size + 0.35, color, 0.7);
-				else if (event.shape === 'shot') {
-					const from = event.start ? place(event.start) : this.#at(event.from);
-					if (event.from.look === PANCHAN_BY) this.#release(from, at);
-					// Có góc mở là phát bắn tỏa ra phía sau mục tiêu
-					this.#beam(from, at, event.deg ? 6 : 5 * event.size + 2, color, 0.32);
-					if (event.deg) this.#flash(this.#sector(event.deg), at.x, at.z, event.size, event.size, color, 0.5).rotation.y = Math.atan2(-(at.z - from.z), at.x - from.x);
-				} else if (event.shape === 'cross') {
-					const reach = event.size * 2;
-					this.#flash('beam', at.x - event.size, at.z, reach, reach, color, 0.55);
-					this.#flash('beam', at.x, at.z - event.size, reach, reach, color, 0.55).rotation.y = -Math.PI / 2;
-				} else {
-					// Special bắn từ ngay sau hàng cuối, đúng chỗ luật chơi tính, chứ không phải từ chỗ em ấy đứng trên màn
-					const { x, z } = event.from.wing ? place(event.from.spot) : this.#at(event.from);
-					// Tia bắn xuyên dừng ở mép bàn
-					const far = Math.hypot(at.x - x, at.z - z) || 1;
-					const edge = (from: number, step: number, half: number) => (step ? (Math.sign(step) * half - from) / step : Infinity);
-					const reach = Math.max(far, Math.min(event.size, edge(x, (at.x - x) / far, (COLS + 1) / 2), edge(z, (at.z - z) / far, ROWS)));
-					const turn = Math.atan2(-(at.z - z), at.x - x);
-					if (event.shape === 'cone') this.#flash(this.#sector(event.deg ?? 60), x, z, event.size, event.size, color, 0.55).rotation.y = turn;
-					else if (event.shape === 'arc') this.#flash(this.#sector(event.deg ?? 60, Math.max(0, 1 - 0.9 / far)), x, z, far + 0.9, far + 0.9, color, 0.6).rotation.y = turn;
-					else if (event.shape === 'band') {
-						// Dải nằm ngang trước mặt, chính giữa là mục tiêu
-						const [ux, uz] = [(at.x - x) / far, (at.z - z) / far];
-						this.#flash('beam', at.x + uz * event.size, at.z - ux * event.size, event.size * 2, event.size * 2, color, 0.6, (event.w ?? 0.5) * 2).rotation.y = turn - Math.PI / 2;
-					} else this.#flash('beam', x, z, reach, reach, color, 0.55, (event.w ?? 0.5) * 2).rotation.y = turn;
-				}
+			case 'effect':
+				this.#blow(event);
 				return;
-			}
 			case 'damage': {
 				if (event.amount < 6) return;
 				const { x, z } = this.#at(event.to);
+				const late = Math.max(0, (this.#landing.get(event.from.uid) ?? 0) - this.#clock);
 				const strong = event.factor > 1;
 				const color = event.crit ? '#ffd84d' : strong ? '#ff9d6b' : event.factor < 1 ? '#b9b4cf' : '#ffffff';
-				this.#float(String(Math.round(event.amount)), x + (Math.random() - 0.5) * 0.5, 1.15, z, color, (event.skill ? 19 : 13) + (event.crit ? 3 : 0));
+				this.#float(String(Math.round(event.amount)), x + (Math.random() - 0.5) * 0.5, 1.15, z, color, (event.skill ? 19 : 13) + (event.crit ? 3 : 0), 0.85, late);
+				const doll = this.#dolls.get(event.to.uid);
+				this.#fx?.after(late, () => {
+					if (event.crit) this.#fx?.crit(this.#at(event.to));
+					if (doll?.seen.shield && Math.random() < 0.5) this.#fx?.shield('hit', doll.group.position, this.#domeOf(doll));
+				});
 				return;
 			}
 			case 'heal': {
 				if (event.amount < 12) return;
 				const { x, z } = this.#at(event.to);
 				this.#float(`+${Math.round(event.amount)}`, x, 1.25, z, '#7dffb4', 15);
+				const seen = this.#dolls.get(event.to.uid)?.seen;
+				// Hồi máu từng giây thì chỉ vài dấu thập nhỏ, hồi một lần thật nhiều mới có cả vòng sáng
+				const part = event.amount / event.to.maxHp;
+				if (part > 0.07 && (!seen || seen.healed < this.#clock)) {
+					this.#fx?.heal({ x, z }, 0.35 + Math.min(0.4, part), 3 + Math.min(5, Math.round(part * 14)));
+					if (seen) seen.healed = this.#clock + 0.5;
+				} else this.#fx?.pluses({ x, z }, 2, 0.3);
 				return;
 			}
 			case 'dodge': {
 				const { x, z } = this.#at(event.to);
 				this.#float('MISS', x, 1.2, z, '#a9d8ff', 13);
+				this.#fx?.dodge({ x, z }, Math.random() < 0.5 ? 0 : Math.PI);
 				return;
 			}
 			case 'note': {
 				const { x, z } = this.#at(event.to);
 				const [text, color] = NOTES[event.what]();
 				this.#float(text, x, 1.5, z, color, 16, 1.5);
-				if (event.what === 'decoy') this.#dropLog(event.to);
+				const mark = NOTE_MARK[event.what];
+				if (mark) this.#fx?.sign([x, 0.75, z], mark, 7);
+				if (event.what === 'decoy') this.#fx?.decoy(place(event.to.from));
+				if (event.what === 'supply') this.#fx?.boon({ x, z }, true, '#8dffca');
 				return;
 			}
 			case 'form': {
@@ -814,7 +752,7 @@ export class ChessStage {
 				if (!doll) return;
 				this.#wear(doll, event.to.look);
 				const { x, z } = doll.group.position;
-				this.#flash('ring', x, z, 0.2, 1.2, '#fff2b8', 0.6);
+				this.#fx?.appear({ x, z }, styleOf(event.to).light);
 				doll.pop = 1.3;
 				return;
 			}
@@ -828,15 +766,15 @@ export class ChessStage {
 				if (owner) {
 					doll.yaw = doll.group.rotation.y = side === 0 ? Math.PI : 0;
 					doll.pop = 1.2;
-					this.#flash('ring', x, z, 0.2, 1, SIDE_COLOR[side], 0.7);
+					this.#fx?.appear({ x, z }, SIDE_COLOR[side]);
 					return;
 				}
-				this.#flash('ring', x, z, 0.2, 1, GHOST_COLOR, 0.8);
+				this.#fx?.haunt({ x, z });
 				this.#float('MIMESIS', x, 1.4, z, '#c9b8ff', 14, 1.3);
 				return;
 			}
 			case 'wave':
-				this.#wave(event.side);
+				this.#fx?.wave(event.side === 0 ? -1 : 1);
 				return;
 			case 'zone': {
 				const patch = this.#patches.get(event.zone);
@@ -853,12 +791,14 @@ export class ChessStage {
 				if (thing) this.#remove(thing);
 				this.#cases.delete(event.bomb);
 				const { x, z } = this.#at(event.to);
-				for (const [i, tint] of [BOMB_COLOR[event.bomb.kind], '#fff2b8'].entries()) this.#flash('ring', x, z, 0.1, 1.1 - i * 0.35, tint, 0.55 + i * 0.1);
+				this.#fx?.blast({ x, z }, 0.95, BOMB_FIRE[event.bomb.kind], styleOf(event.bomb.from).mark);
 				return;
 			}
 			case 'death': {
 				const doll = this.#dolls.get(event.to.uid);
-				doll?.puppet?.play('death', { once: true, seconds: 1.1, fade: 0.1 });
+				if (!doll) return;
+				doll.puppet?.play('death', { once: true, seconds: 1.1, fade: 0.1 });
+				this.#fx?.leave(doll.group.position, STAR_SCALE[doll.star], isGhost(event.to) && !event.to.owner ? GHOST_COLOR : styleOf(event.to).light);
 			}
 		}
 	}
@@ -869,45 +809,127 @@ export class ChessStage {
 	#where(fighter: Fighter, spot: Spot): { x: number; z: number } {
 		return fighter.wing && !inField(spot) ? this.#perch(spot.c, fighter.side) : place(spot);
 	}
-	#float(text: string, x: number, y: number, z: number, color: string, size: number, life = 0.85): void {
+	#float(text: string, x: number, y: number, z: number, color: string, size: number, life = 0.85, wait = 0): void {
 		if (this.#floaters.length > 60) this.#floaters.shift();
-		this.#floaters.push({ text, color, size, x, y, z, drift: (Math.random() - 0.5) * 0.3, life, age: 0 });
-	}
-	#trace(from: Fighter, to: Fighter, width: number, life: number): void {
-		const a = this.#at(from);
-		const b = this.#at(to);
-		this.#beam(a, b, width, BULLET_META[from.facts.bulletType].solid, life);
-	}
-	#beam(a: { x: number; z: number }, b: { x: number; z: number }, width: number, color: string, life: number): void {
-		const THREE = this.#three;
-		const start = new THREE.Vector3(a.x, 0.52, a.z);
-		const end = new THREE.Vector3(b.x, 0.5, b.z);
-		// Đầu nòng súng cách người một quãng
-		start.lerp(end, Math.min(0.5, 0.45 / Math.max(0.5, start.distanceTo(end))));
-		this.#tracers.push({ from: start, to: end, color, width, life, age: 0 });
-	}
-	#flash(shape: 'ring' | 'beam' | ThreeNS.BufferGeometry, x: number, z: number, from: number, to: number, color: string, life: number, wide = 1): ThreeNS.Mesh {
-		const THREE = this.#three;
-		const mesh = new THREE.Mesh(
-			typeof shape === 'string' ? this.#shapes[shape] : shape,
-			new THREE.MeshBasicMaterial({ color: new THREE.Color(color).lerp(new THREE.Color('#fff'), 0.35), transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })
-		);
-		mesh.position.set(x, 0.03, z);
-		this.#scene.add(mesh);
-		this.#flashes.push({ mesh, life, from, to, wide, age: 0 });
-		return mesh;
+		this.#floaters.push({ text, color, size, x, y, z, drift: (Math.random() - 0.5) * 0.3, life, age: -wait });
 	}
 
-	/** Hình quạt bán kính 1 mở góc này, hướng về trục x; `inner` lớn hơn 0 thì thành vành cung. */
-	#sector(deg: number, inner = 0): ThreeNS.BufferGeometry {
-		const key = `${Math.round(deg)}:${inner.toFixed(2)}`;
-		let shape = this.#sectors.get(key);
-		if (!shape) {
-			const open = (deg * Math.PI) / 180;
-			shape = new this.#three.RingGeometry(Math.max(0.001, inner), 1, 28, 1, -open / 2, open).rotateX(-Math.PI / 2);
-			this.#sectors.set(key, shape);
+	/* ---------- Súng đạn và chiêu EX ---------- */
+
+	/** Đầu nòng thứ `i` trên sân, tính theo chỗ đứng, hướng xoay và cỡ hiện giờ của mô hình. */
+	#muzzleOf({ group: { position, rotation, scale } }: Doll, { barrels }: Style, i = 0): Vec {
+		const [x, y, z] = barrels[i % barrels.length];
+		const [cos, sin] = [Math.cos(rotation.y), Math.sin(rotation.y)];
+		return [position.x + (x * cos + z * sin) * scale.x, y * scale.y, position.z + (z * cos - x * sin) * scale.x];
+	}
+	/** Bắn thường: tia lửa khớp với từng nhịp giật của khẩu súng trong động tác. */
+	#shoot(doll: Doll, to: Fighter, seconds: number): void {
+		const from = doll.fighter!;
+		const style = styleOf(from);
+		// Súng bắn tỉa giơ lên ngắm khá lâu rồi mới giật; bỏ bớt đoạn đầu để đạn bay ra ngay
+		const slow = Math.max(1, style.length / seconds);
+		const skip = Math.max(0, style.shots[0] - 0.1 * slow);
+		const pace = Math.max(1, (style.length - skip) / seconds);
+		doll.busyUntil = this.#clock + seconds;
+		doll.puppet?.play('attack', { seconds, from: skip, once: true, fade: 0.06, restart: true });
+		const fx = this.#fx;
+		if (!fx) return;
+		const shots = style.gun.way === 'stream' ? style.shots.slice(0, 1) : style.shots;
+		const calm = 2 / shots.length;
+		for (const [i, at] of shots.entries()) {
+			fx.after((at - skip) / pace, () => {
+				if (from.hp <= 0 || from.stunUntil > this.#clock || doll.castUntil > this.#clock || doll.gone) return;
+				const { x, z } = this.#at(to);
+				const muzzle = this.#muzzleOf(doll, style, i);
+				const far = Math.hypot(x - muzzle[0], z - muzzle[2]) || 1;
+				// Trúng ở mặt trước của người chứ không phải giữa người
+				const short = Math.min(0.5, 0.14 / far);
+				const aim: Vec = [x + (muzzle[0] - x) * short + (Math.random() - 0.5) * 0.2, 0.42 + Math.random() * 0.24, z + (muzzle[2] - z) * short];
+				const fly = fx.shot(style, muzzle, aim, 1, Math.random() < calm ? 1 : 0);
+				if (!i) this.#landing.set(from.uid, this.#clock + fly);
+			});
 		}
-		return shape;
+		// Đạn bay chậm thì chữ số chờ tới lúc trúng; con số đúng sẽ thay vào khi viên đầu rời nòng
+		this.#landing.set(from.uid, this.#clock + (style.shots[0] - skip) / pace + 0.1);
+	}
+	#blow({ shape, from, at: spot, size, deg, w, start }: Extract<BattleEvent, { kind: 'effect' }>): void {
+		const fx = this.#fx;
+		const doll = this.#dolls.get(from.uid);
+		if (!fx) return;
+		const style = styleOf(from);
+		const at = place(spot);
+		if (shape === 'waltz') {
+			if (doll) doll.spin = 1;
+			this.#float('♪', at.x, 1.35, at.z, '#dcc6ff', 20, 1.1);
+		}
+		if (shape === 'firework' && doll && from.look === LOOK.launcher) {
+			doll.puppet?.play('attack', { seconds: 1.2, once: true, fade: 0.05, restart: true });
+			doll.busyUntil = this.#clock + 1.2;
+		}
+		// Special bắn từ ngay sau hàng cuối, đúng chỗ luật chơi tính, chứ không phải từ chỗ em ấy đứng trên màn
+		const spread = shape === 'line' || shape === 'cone' || shape === 'arc' || shape === 'band';
+		const base = start ? place(start) : spread && from.wing ? place(from.spot) : this.#at(from);
+		if (shape === 'shot' && from.look === PANCHAN_BY) this.#release(base, at);
+		const muzzle: Vec = start || !doll || (spread && from.wing) ? [base.x, 0.55, base.z] : this.#muzzleOf(doll, style);
+		// Tia bắn xuyên dừng ở mép bàn
+		const far = Math.hypot(at.x - base.x, at.z - base.z) || 1;
+		const [ux, uz] = [(at.x - base.x) / far, (at.z - base.z) / far];
+		const edge = (from: number, step: number, half: number) => (step ? (Math.sign(step) * half - from) / step : Infinity);
+		const reach = Math.max(far, Math.min(size, edge(base.x, ux, (COLS + 1) / 2), edge(base.z, uz, ROWS)));
+		const gold = shape === 'shell' && from.entry.school === 'Trinity';
+		const fly = fx.blow({
+			shape, side: from.side, muzzle, base, at, size, deg, w, gold,
+			style: gold ? { ...style, mark: FEATHER } : style,
+			end: { x: base.x + ux * reach, z: base.z + uz * reach },
+			healer: from.entry.ex.ops.some((op) => HEALING.has(op.op)),
+			back: from.side === 0 ? BACK_Z + 1.32 : -BACK_Z - 1.32
+		});
+		this.#landing.set(from.uid, this.#clock + fly);
+	}
+	/** Vòm khiên cao thấp theo số sao. */
+	#domeOf({ star }: Doll): number {
+		return STAR_SCALE[star] * 1.04;
+	}
+	/** Vẽ khiên, băng, lửa, khí độc… đang bám trên người, và nhận ra lúc chúng vừa hiện hay vừa mất. */
+	#wearAuras(doll: Doll, battle: Battle, dt: number): void {
+		const fx = this.#fx;
+		const { fighter: it, seen } = doll;
+		if (!fx || !it || it.hp <= 0 || doll.gone || this.#vanished(doll)) return;
+		const now = battle.time;
+		const at = doll.group.position;
+		const scale = STAR_SCALE[doll.star];
+		const phase = (doll.uid * 0.618) % 1;
+		const wear = (aura: Aura, on: boolean) => on && fx.wear(aura, at, scale, phase, dt);
+		const shield = shieldOf(it) > it.maxHp * 0.015;
+		const dome = it.trait.void && it.voidUntil > now ? '#b79cff' : SHIELD_TINT;
+		if (shield !== seen.shield) fx.shield(shield ? 'up' : 'break', at, this.#domeOf(doll), dome);
+		if (shield) fx.wear('shield', at, this.#domeOf(doll), phase, dt, 1, dome);
+		const frozen = it.frozenUntil > now;
+		if (seen.frozen && !frozen) fx.thaw(at);
+		Object.assign(seen, { shield, frozen });
+		wear('frozen', frozen);
+		wear('confuse', it.confusedUntil > now);
+		wear('fear', it.fearUntil > now);
+		wear('stun', !frozen && it.confusedUntil <= now && it.fearUntil <= now && it.stunUntil > now);
+		wear('burn', (!!it.blaze && it.blaze.until > now) || it.drips.some((o) => o.kind === 'burn' && o.until > now));
+		wear('poison', it.drips.some((o) => o.kind === 'poison' && o.until > now));
+		wear('chill', !frozen && it.drips.some((o) => o.kind === 'chill' && o.until > now));
+		wear('cheer', it.drips.some((o) => o.kind === 'cheer' && o.until > now));
+		wear('wet', it.wetUntil > now);
+		wear('void', it.voidUntil > now);
+		wear('mend', it.mendings.some((o) => o.until > now));
+		wear('called', it.calledUntil > now);
+		wear('roused', it.roused && !it.wing);
+		// Chỉ số vừa đổi thì mũi tên bay lên hoặc rơi xuống một lần
+		const last = (bad: boolean) => it.boons.reduce((max, o) => (o.bad === bad && o.until > now ? Math.max(max, o.until) : max), 0);
+		const [good, bad] = [last(false), last(true)];
+		if (seen.next <= now && good > seen.good + 0.3) fx.boon(at, true);
+		else if (seen.next <= now && bad > seen.bad + 0.3) fx.boon(at, false);
+		else {
+			Object.assign(seen, { good: Math.min(seen.good, good), bad: Math.min(seen.bad, bad) });
+			return;
+		}
+		Object.assign(seen, { good, bad, next: now + 1.1 });
 	}
 
 	/* ---------- Vật và vùng do chiêu EX để lại ---------- */
@@ -972,68 +994,22 @@ export class ChessStage {
 		});
 	}
 	#lay(zone: Zone): void {
-		const THREE = this.#three;
-		const color = zone.kind === 'storm' ? BULLET_META[zone.from.facts.bulletType].solid : ZONE_COLOR[zone.kind];
-		const size = zone.r * 0.93 + 0.5;
-		const group = new THREE.Group();
-		const glow = (opacity: number) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide });
-		const { lane } = zone;
-		const floor = new THREE.Mesh(lane ? this.#shapes.beam : this.#shapes.disc, glow(0.14));
-		const rim = new THREE.Mesh(this.#sector(360, 0.95), glow(zone.kind === 'mine' ? 0.22 : 0.5));
-		floor.position.y = 0.014;
-		rim.position.y = 0.018;
-		floor.scale.set(size, 1, size);
-		rim.scale.set(size, 1, size);
-		if (lane) {
-			floor.scale.set(lane * 2 + 1, 1, 0.9);
-			floor.position.x = -lane - 0.5;
-			rim.visible = false;
-		}
-		group.add(floor, rim);
-		if (zone.kind === 'mine') group.add(this.#bury());
-		const puffs: { sprite: ThreeNS.Sprite; x: number; z: number; shift: number }[] = [];
-		const many = zone.kind === 'smoke' || (zone.kind === 'gas' && !lane) ? 9 + zone.r * 7 : lane ? 14 : zone.kind === 'fire' ? 7 : zone.kind === 'ice' ? 8 : 0;
-		if (many) this.#haze ??= this.#shadowTexture('255,255,255');
-		for (let i = 0; i < many; i++) {
-			const [turn, far] = [i * 2.4, Math.sqrt((i + 0.5) / many) * size * 0.85];
-			const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
-				map: this.#haze, color: zone.kind === 'fire' && i % 3 === 0 ? '#ffd34d' : color, transparent: true, depthWrite: false, opacity: 0,
-				blending: zone.kind === 'fire' ? THREE.AdditiveBlending : THREE.NormalBlending
-			}));
-			group.add(sprite);
-			puffs.push({ sprite, x: lane ? ((i + 0.5) / many - 0.5) * (lane * 2 + 1) : Math.cos(turn) * far, z: lane ? Math.sin(turn) * 0.25 : Math.sin(turn) * far, shift: (i * 0.618) % 1 });
-		}
 		const { x, z } = place(zone.spot);
-		group.position.set(x, 0, z);
-		this.#scene.add(group);
 		const thing = zone.kind !== 'device' ? null : this.#thing(LOOK.amplifier, (_, it) => {
 			it.position.set(x + 0.4, 0, z + 0.42);
 			it.rotation.y = 0.3;
 			return true;
 		});
-		this.#patches.set(zone, { group, floor, puffs, thing, age: 0, left: Infinity });
-	}
-	/** Quả mìn của Akane (Bunny Girl): đế tròn dẹt, đèn đỏ ở giữa. */
-	#bury(): ThreeNS.Group {
-		if (!this.#mine) {
-			const THREE = this.#three;
-			this.#mine = new THREE.Group();
-			const body = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.21, 0.08, 24), new THREE.MeshLambertMaterial({ color: 0x3a3550 }));
-			const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 10), new THREE.MeshBasicMaterial({ color: 0xff5470 }));
-			body.position.y = 0.04;
-			lamp.position.y = 0.09;
-			this.#mine.add(body, lamp);
+		const mine = zone.kind === 'mine' ? (this.#fx?.thing('min') ?? null) : null;
+		if (mine) {
+			mine.position.set(x, 0, z);
+			this.#scene.add(mine);
 		}
-		return this.#mine.clone();
+		this.#patches.set(zone, { thing, mine, style: styleOf(zone.from), age: 0, left: Infinity });
 	}
 	#fold(patch: Patch): void {
 		patch.left = Math.min(patch.left, 0.35);
 		if (patch.thing) this.#dismiss(patch.thing);
-	}
-	#sweep({ group, puffs }: Patch): void {
-		group.removeFromParent();
-		for (const { sprite } of puffs) sprite.material.dispose();
-		for (const child of group.children) if ((child as ThreeNS.Mesh).isMesh) ((child as ThreeNS.Mesh).material as ThreeNS.Material).dispose();
 	}
 	#stir(dt: number): void {
 		for (const thing of [...this.#things]) {
@@ -1052,134 +1028,18 @@ export class ChessStage {
 			patch.age += dt;
 			patch.left -= dt;
 			if (patch.left <= 0) {
-				this.#sweep(patch);
+				patch.mine?.removeFromParent();
 				this.#patches.delete(zone);
 				continue;
 			}
 			const show = Math.min(1, patch.age * 5, patch.left / 0.35);
-			if (zone.follow) {
-				const { x, z } = this.#at(zone.from);
-				patch.group.position.set(x, 0, z);
-			}
-			patch.group.scale.setScalar(0.6 + show * 0.4);
-			patch.floor.material.opacity = (zone.kind === 'smoke' ? 0.26 : zone.kind === 'ice' ? 0.4 : zone.kind === 'mine' ? 0.05 : 0.14 + Math.sin(patch.age * 5) * 0.04) * show;
-			const fire = zone.kind === 'fire';
-			for (const { sprite, x, z, shift } of patch.puffs) {
-				const t = (patch.age * (fire ? 1.5 : 0.32) + shift) % 1;
-				sprite.position.set(x, fire ? 0.1 + t * 0.55 : 0.28 + t * 0.45, z);
-				sprite.scale.setScalar(fire ? 0.5 * (1 - t * 0.75) : 0.95 + t * 0.6);
-				sprite.material.opacity = Math.sin(t * Math.PI) * (fire ? 0.95 : zone.kind === 'ice' ? 0.2 : 0.42) * show;
-			}
+			patch.mine?.scale.setScalar(0.4 + show * 0.6);
+			this.#fx?.zone(zone, zone.follow ? this.#at(zone.from) : place(zone.spot), zone.r * 0.93 + 0.5, patch.age, show, dt, patch.style);
 		}
 	}
 
-	/** Chuyến tàu liên trường lao ngang hàng này; phe mình chạy từ trái sang, phe địch chạy từ phải sang. */
-	#ride(z: number, side: 0 | 1): void {
-		const THREE = this.#three;
-		if (!this.#train) {
-			const c = document.createElement('canvas');
-			c.width = 128;
-			c.height = 64;
-			const g = c.getContext('2d')!;
-			g.fillStyle = '#f4fbff';
-			g.fillRect(0, 0, 128, 64);
-			g.fillStyle = '#35b6d6';
-			g.fillRect(0, 44, 128, 9);
-			g.fillStyle = '#1d2c4d';
-			for (let i = 0; i < 4; i++) g.fillRect(8 + i * 30, 13, 22, 20);
-			const map = new THREE.CanvasTexture(c);
-			map.colorSpace = THREE.SRGBColorSpace;
-			const body = new THREE.BoxGeometry(0.92, 0.46, 0.44);
-			const side = new THREE.MeshBasicMaterial({ map });
-			const plain = new THREE.MeshBasicMaterial({ color: 0xdff1f8 });
-			this.#train = new THREE.Group();
-			for (let i = 0; i < 4; i++) {
-				const car = new THREE.Mesh(body, [plain, plain, plain, plain, side, side]);
-				car.position.set(i * 0.97 - 1.45, 0.3, 0);
-				this.#train.add(car);
-			}
-		}
-		const mesh = this.#train.clone();
-		const dir = side === 0 ? 1 : -1;
-		mesh.position.z = z;
-		this.#scene.add(mesh);
-		this.#props.push({ mesh, move: (t) => (mesh.position.x = 6.4 * dir * (t * 2 - 1)), life: 0.8, age: 0 });
-		this.#flash('beam', -((COLS + 1) / 2) * dir, z, COLS + 1, COLS + 1, '#7fd4e8', 0.8).rotation.y = dir > 0 ? 0 : Math.PI;
-	}
-	/** Thuật thế thân: để lại khúc gỗ ở chỗ vừa đứng. */
-	#dropLog({ from }: Fighter): void {
-		const THREE = this.#three;
-		this.#log ??= new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 0.62, 14), [
-			new THREE.MeshLambertMaterial({ color: 0x8a5a34 }), new THREE.MeshLambertMaterial({ color: 0xe6c08c }), new THREE.MeshLambertMaterial({ color: 0xe6c08c })
-		]);
-		const { x, z } = place(from);
-		const mesh = this.#log.clone();
-		mesh.position.set(x, 0.31, z);
-		this.#scene.add(mesh);
-		this.#props.push({ mesh, move: () => {}, life: 1.5, age: 0 });
-		this.#flash('ring', x, z, 0.2, 0.9, '#f4ead8', 0.5);
-	}
-	/** Hậu cần: thùng tiếp tế rơi từ trên trời xuống ngay trước mặt em nhận. */
-	#dropCrate({ x, z }: { x: number; z: number }): void {
-		const THREE = this.#three;
-		if (!this.#crate) {
-			const c = document.createElement('canvas');
-			c.width = c.height = 64;
-			const g = c.getContext('2d')!;
-			g.fillStyle = '#eef7ff';
-			g.fillRect(0, 0, 64, 64);
-			g.fillStyle = '#2f9be8';
-			g.fillRect(0, 0, 64, 9);
-			g.fillRect(0, 55, 64, 9);
-			g.fillRect(26, 18, 12, 28);
-			g.fillRect(18, 26, 28, 12);
-			const map = new THREE.CanvasTexture(c);
-			map.colorSpace = THREE.SRGBColorSpace;
-			this.#crate = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.42), new THREE.MeshLambertMaterial({ map }));
-		}
-		const mesh = this.#crate.clone();
-		mesh.position.set(x + 0.12, 4, z + 0.36);
-		mesh.rotation.y = 0.5;
-		this.#scene.add(mesh);
-		const move = (t: number) => {
-			const fall = Math.min(1, t / 0.35);
-			const rest = Math.max(0, (t - 0.35) / 0.65);
-			mesh.position.y = 0.21 + 3.8 * (1 - fall ** 2) + (rest < 0.3 ? Math.sin((rest / 0.3) * Math.PI) * 0.14 : 0);
-			mesh.scale.setScalar(rest > 0.75 ? 1 - (rest - 0.75) * 4 : 1);
-		};
-		this.#props.push({ mesh, move, life: 1.3, age: 0 });
-		this.#flash('ring', x, z, 0.2, 0.95, '#8dffca', 0.8);
-	}
-	/** Phục vụ: đĩa bánh dâu bay từ em phục vụ tới đồng đội. */
-	#bring(from: { x: number; z: number }, to: { x: number; z: number }): void {
-		const THREE = this.#three;
-		if (!this.#dish) {
-			this.#dish = new THREE.Group();
-			const layer = (top: number, bottom: number, height: number, y: number, color: number) => {
-				const mesh = new THREE.Mesh(new THREE.CylinderGeometry(top, bottom, height, 24), new THREE.MeshLambertMaterial({ color }));
-				mesh.position.y = y;
-				this.#dish!.add(mesh);
-			};
-			layer(0.24, 0.18, 0.03, 0, 0x7fd0ff);
-			layer(0.15, 0.15, 0.09, 0.06, 0xffffff);
-			layer(0.155, 0.155, 0.03, 0.115, 0xff9dc4);
-			layer(0.02, 0.055, 0.09, 0.17, 0xf0304a);
-		}
-		const mesh = this.#dish.clone();
-		const [x, z] = [from.x, from.z];
-		// Hai đĩa cùng mang tới một em thì bay lệch nhau cho khỏi chồng lên
-		const high = 0.6 + Math.random() * 0.6;
-		this.#scene.add(mesh);
-		const move = (t: number) => {
-			mesh.position.set(x + (to.x - x) * t, 0.75 + Math.sin(t * Math.PI) * high, z + (to.z - z) * t);
-			mesh.scale.setScalar(t > 0.85 ? (1 - t) / 0.15 : 1);
-		};
-		move(0);
-		this.#props.push({ mesh, move, life: 0.55 + Math.random() * 0.3, age: 0 });
-	}
 	/** Phòng thủ: dựng bao cát cho mỗi vật che chắn còn đứng, dọn đi khi vỡ. */
 	#guardPosts(battle: Battle): void {
-		const THREE = this.#three;
 		for (const cover of battle.covers) {
 			const { x, z } = place(cover.spot);
 			const mesh = this.#covers.get(cover);
@@ -1188,7 +1048,7 @@ export class ChessStage {
 				// Vật có mô hình riêng thì tự diễn cảnh đổ rồi mới biến đi
 				if (cover.look === null) mesh.removeFromParent();
 				this.#covers.delete(cover);
-				this.#flash('ring', x, z, 0.2, 0.8, '#ffe0a8', 0.45);
+				this.#fx?.cover({ x, z: z + (cover.side === 0 ? -0.4 : 0.4) }, false);
 			} else if (!mesh && cover.look !== null) {
 				// Kirino leo lên ghế cứu hộ, Mimori bày ô và ghế dài ngay cạnh em được che
 				const [dx, dz] = aboard(cover.look) ? [0.46, 0.12] : [0.1, -0.42];
@@ -1198,84 +1058,16 @@ export class ChessStage {
 					return cover.left > 0;
 				});
 				this.#covers.set(cover, thing.group);
-				this.#flash('ring', x, z, 0.2, 0.8, '#6fb6ff', 0.5);
-			} else if (!mesh) {
-				if (!this.#sandbags) {
-					this.#sandbags = new THREE.Group();
-					const bag = new THREE.CapsuleGeometry(0.085, 0.16, 4, 10).rotateZ(Math.PI / 2);
-					const cloth = [0xd8bd8a, 0xc6a873].map((color) => new THREE.MeshLambertMaterial({ color }));
-					for (const [i, [dx, y]] of [[-0.29, 0.085], [0, 0.085], [0.29, 0.085], [-0.15, 0.23], [0.15, 0.23]].entries()) {
-						const one = new THREE.Mesh(bag, cloth[i % 2]);
-						one.position.set(dx, y, 0);
-						this.#sandbags.add(one);
-					}
-				}
-				const post = this.#sandbags.clone();
+				this.#fx?.cover({ x, z }, true);
+			} else if (!mesh && this.#fx) {
+				const post = this.#fx.thing('bao-cat');
 				post.position.set(x, 0, z + (cover.side === 0 ? -0.4 : 0.4));
+				post.rotation.y = cover.side === 0 ? Math.PI : 0;
 				this.#scene.add(post);
 				this.#covers.set(cover, post);
-				this.#flash('ring', x, z, 0.2, 0.8, '#6fb6ff', 0.5);
+				this.#fx.cover(post.position, true);
 			}
 		}
-	}
-
-	/** Con sóng của khoa Đồ bơi quét từ phía đội này sang phía kia. */
-	#wave(side: 0 | 1): void {
-		const THREE = this.#three;
-		if (!this.#surfMap) {
-			const c = document.createElement('canvas');
-			c.width = 256;
-			c.height = 96;
-			const g = c.getContext('2d')!;
-			const fill = g.createLinearGradient(0, 0, 0, 80);
-			fill.addColorStop(0, 'rgba(255,255,255,0)');
-			fill.addColorStop(0.12, 'rgba(255,255,255,.95)');
-			fill.addColorStop(0.3, 'rgba(120,214,255,.8)');
-			fill.addColorStop(1, 'rgba(79,150,255,0)');
-			g.fillStyle = fill;
-			// Mép sóng gợn lên xuống
-			for (let x = 0; x < 256; x += 2) {
-				g.setTransform(1, 0, 0, 1, 0, Math.sin(x / 13) * 3 + Math.sin(x / 31) * 4 + 7);
-				g.fillRect(x, 0, 2, 80);
-			}
-			this.#surfMap = new THREE.CanvasTexture(c);
-		}
-		const mesh = new THREE.Mesh<ThreeNS.BufferGeometry, ThreeNS.MeshBasicMaterial>(
-			new THREE.PlaneGeometry(COLS + 1, 2.4).rotateX(-Math.PI / 2),
-			new THREE.MeshBasicMaterial({ map: this.#surfMap, transparent: true, depthWrite: false, side: THREE.DoubleSide })
-		);
-		if (!this.#crest) {
-			// Đầu sóng cuộn: một mặt cắt cong kéo dài hết bề ngang bàn, chân xanh đậm, ngọn trắng xóa
-			const profile = [[0.95, 0.02], [0.6, 0.12], [0.3, 0.34], [0.08, 0.6], [-0.12, 0.72], [-0.3, 0.66], [-0.36, 0.5], [-0.28, 0.4]] as const;
-			const tint = [[0.16, 0.45, 0.95, 0], [0.18, 0.55, 1, 0.55], [0.3, 0.7, 1, 0.75], [0.5, 0.84, 1, 0.85], [0.95, 0.99, 1, 0.95], [1, 1, 1, 0.95], [1, 1, 1, 0.8], [0.8, 0.95, 1, 0]] as const;
-			const columns = 48;
-			const points: number[] = [];
-			const colors: number[] = [];
-			const faces: number[] = [];
-			for (let i = 0; i <= columns; i++) {
-				const swell = 1 + Math.sin(i * 0.7) * 0.1 + Math.sin(i * 0.27) * 0.14;
-				for (const [k, [z, y]] of profile.entries()) {
-					points.push((i / columns - 0.5) * (COLS + 1), y * swell, z + Math.sin(i * 0.45) * 0.1);
-					colors.push(...tint[k]);
-					if (i && k) {
-						const at = i * profile.length + k;
-						faces.push(at, at - 1, at - profile.length, at - 1, at - profile.length - 1, at - profile.length);
-					}
-				}
-			}
-			this.#crest = new THREE.BufferGeometry();
-			this.#crest.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
-			this.#crest.setAttribute('color', new THREE.Float32BufferAttribute(colors, 4));
-			this.#crest.setIndex(faces);
-		}
-		const crest = new THREE.Mesh<ThreeNS.BufferGeometry, ThreeNS.MeshBasicMaterial>(this.#crest, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
-		crest.position.z = -0.75;
-		crest.renderOrder = 2;
-		mesh.add(crest);
-		if (side === 1) mesh.rotation.y = Math.PI;
-		mesh.position.y = 0.05;
-		this.#scene.add(mesh);
-		this.#surf.push({ mesh, crest, dir: side === 0 ? -1 : 1, age: 0 });
 	}
 
 	/* ---------- Mỗi khung hình ---------- */
@@ -1305,52 +1097,20 @@ export class ChessStage {
 						doll.puppet?.play('win', { once: true, fade: 0.25 });
 					}
 				}
+				if (battle.winner !== null) for (const doll of this.#dolls.values()) if (doll.fighter && doll.side === battle.winner && doll.fighter.hp > 0) this.#fx?.confetti(doll.group.position, 12);
 				const end = this.#onEnd;
 				setTimeout(() => !this.#dead && end?.(), 1700);
 			}
 		}
 		// Bàn trống thì vẽ một lần là đủ
-		if (!this.#dolls.size && !this.#flashes.length && !this.#floaters.length && !this.#stale) return;
+		if (!this.#dolls.size && !this.#fx?.busy && !this.#floaters.length && !this.#stale) return;
 		this.#stale = false;
+		this.#fx?.begin(dt);
 		for (const doll of [...this.#dolls.values()]) this.#moveDoll(doll, dt, real);
-		for (let i = this.#flashes.length - 1; i >= 0; i--) {
-			const flash = this.#flashes[i];
-			flash.age += dt;
-			const t = flash.age / flash.life;
-			if (t >= 1) {
-				flash.mesh.removeFromParent();
-				flash.mesh.material.dispose();
-				this.#flashes.splice(i, 1);
-				continue;
-			}
-			const size = flash.from + (flash.to - flash.from) * (1 - (1 - t) ** 3);
-			flash.mesh.scale.set(size, 1, flash.mesh.geometry === this.#shapes.beam ? 0.95 * flash.wide * (1 - t * 0.6) : size);
-			flash.mesh.material.opacity = 0.85 * (1 - t) ** 1.3;
-		}
-		for (let i = this.#surf.length - 1; i >= 0; i--) {
-			const it = this.#surf[i];
-			it.age += dt / 1.1;
-			if (it.age >= 1) {
-				it.mesh.removeFromParent();
-				it.mesh.geometry.dispose();
-				it.mesh.material.dispose();
-				it.crest.material.dispose();
-				this.#surf.splice(i, 1);
-				continue;
-			}
-			it.mesh.position.z = it.dir * (it.age * 9 - 4.2);
-			it.mesh.material.opacity = it.crest.material.opacity = Math.min(1, it.age * 6, (1 - it.age) * 4);
-		}
-		for (let i = this.#props.length - 1; i >= 0; i--) {
-			const it = this.#props[i];
-			it.age += dt / it.life;
-			if (it.age >= 1) {
-				it.mesh.removeFromParent();
-				this.#props.splice(i, 1);
-			} else it.move(it.age);
-		}
 		if (battle) this.#guardPosts(battle);
 		this.#stir(dt);
+		if (battle && !battle.over) for (const doll of this.#dolls.values()) this.#wearAuras(doll, battle, dt);
+		this.#fx?.end();
 		this.#renderer.render(this.#scene, this.#camera);
 		this.#drawOverlay(dt);
 	}
@@ -1435,33 +1195,6 @@ export class ChessStage {
 		g.setTransform(k, 0, 0, k, 0, 0);
 		g.clearRect(0, 0, this.#size.w, this.#size.h);
 
-		g.lineCap = 'round';
-		for (let i = this.#tracers.length - 1; i >= 0; i--) {
-			const it = this.#tracers[i];
-			it.age += dt;
-			const t = it.age / it.life;
-			if (t >= 1) {
-				this.#tracers.splice(i, 1);
-				continue;
-			}
-			const a = this.#project(it.from.x, it.from.y, it.from.z);
-			const b = this.#project(it.to.x, it.to.y, it.to.z);
-			const tail = Math.max(0, t * 1.5 - 0.5);
-			const head = Math.min(1, t * 2.2 + 0.25);
-			const line = (color: string, width: number, alpha: number) => {
-				g.globalAlpha = alpha * (1 - t * 0.6);
-				g.strokeStyle = color;
-				g.lineWidth = width;
-				g.beginPath();
-				g.moveTo(a.x + (b.x - a.x) * tail, a.y + (b.y - a.y) * tail);
-				g.lineTo(a.x + (b.x - a.x) * head, a.y + (b.y - a.y) * head);
-				g.stroke();
-			};
-			line(it.color, it.width * 2.6, 0.55);
-			line('#fff6fb', it.width, 0.95);
-		}
-		g.globalAlpha = 1;
-
 		if (this.#battle) this.#drawField(g, this.#battle);
 		else this.#drawPerches(g);
 		for (const doll of [...this.#dolls.values()].sort((a, b) => a.group.position.z - b.group.position.z)) {
@@ -1477,10 +1210,8 @@ export class ChessStage {
 			const it = this.#floaters[i];
 			it.age += dt;
 			const t = it.age / it.life;
-			if (t >= 1) {
-				this.#floaters.splice(i, 1);
-				continue;
-			}
+			if (t >= 1) this.#floaters.splice(i, 1);
+			if (t >= 1 || t < 0) continue;
 			const p = this.#project(it.x + it.drift * t, it.y + (1 - (1 - t) ** 2) * 0.55, it.z);
 			g.globalAlpha = t < 0.6 ? 1 : (1 - t) / 0.4;
 			g.font = `800 ${it.size}px 'Be Vietnam Pro', system-ui, sans-serif`;
@@ -1590,8 +1321,9 @@ export class ChessStage {
 		const metre = this.#project(x + 1, 0, z).x - feet.x;
 		const top = this.#project(x, 1.32 * STAR_SCALE[doll.star] + doll.lift * 0.8, z);
 
-		if (!doll.puppet) {
-			// Mô hình chưa tải xong thì tạm dùng ảnh tròn
+		const icon = doll.puppet ? null : this.#icon(doll.look);
+		if (icon?.complete && icon.naturalWidth) {
+			// Mô hình chưa tải xong thì tạm dùng ảnh tròn; vật triệu hồi không có ảnh nên thôi
 			const r = metre * 0.34;
 			const y = feet.y - r;
 			g.save();
@@ -1600,8 +1332,7 @@ export class ChessStage {
 			g.fillStyle = '#3a2359';
 			g.fill();
 			g.clip();
-			const icon = this.#icon(doll.look);
-			if (icon.complete && icon.naturalWidth) g.drawImage(icon, feet.x - r, y - r, r * 2, r * 2);
+			g.drawImage(icon, feet.x - r, y - r, r * 2, r * 2);
 			g.restore();
 		}
 		if (this.selected === doll.uid) {
@@ -1751,10 +1482,8 @@ export class ChessStage {
 		cancelAnimationFrame(this.#frame);
 		this.#resize.disconnect();
 		this.#clear();
-		for (const shape of this.#sectors.values()) shape.dispose();
-		this.#haze?.dispose();
+		this.#fx?.dispose();
 		for (const doll of [...this.#dolls.values()]) this.#drop(doll);
-		this.#surfMap?.dispose();
 		this.#models.dispose();
 		this.#renderer.dispose();
 	}

@@ -42,6 +42,7 @@ export const isSpecial = (id: number) => ENTRY.get(id)?.squad === 'special';
 export interface UnitFacts {
 	readonly bulletType: BulletType;
 	readonly armorType: ArmorType;
+	readonly weaponType: string;
 }
 export type Facts = ReadonlyMap<number, UnitFacts>;
 

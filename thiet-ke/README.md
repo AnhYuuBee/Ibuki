@@ -12,6 +12,7 @@ Nơi ghi lại những gì đã thống nhất cho trò chơi, để không ph�
 | Khu Special | Đang chơi thử | Luật ở [chieu-ex.md](chieu-ex.md#khu-special) |
 | Cấp Sensei, Credit, AP, nhiệm vụ | Đang chơi thử | Luật chép theo TFT mùa 19, tên gọi theo Blue Archive. Bảng tên và số liệu ở [loi-choi.md](loi-choi.md) |
 | Sân đấu | Đang chơi thử | Ba sân chọn được: lớp học ngập nước trong Hộp Shittim, Cafe của Schale tông hồng và bãi biển của Ibuki (Đồ bơi), dựng bằng Blender. Ý nghĩa từng chỗ và cách dựng lại ở [san-dau.md](san-dau.md) |
+| Hiệu ứng trận đấu | Đang chơi thử | Đạn theo loại súng thật của từng em, nổ, hồi máu, khiên, sóng biển, dựng bằng Blender. Bảng tra và cách dựng lại ở [hieu-ung.md](hieu-ung.md) |
 | Âm thanh, trang bị, chơi online | Để sau | – |
 
 Trạng thái đi theo thứ tự: chưa làm → đang chơi thử → **đã chốt**. Chỉ ghi "đã chốt" khi chủ dự án đồng ý.
@@ -43,6 +44,7 @@ Trạng thái đi theo thứ tự: chưa làm → đang chơi thử → **đã c
 | 29/12/2026 | Sân đấu phải **đẹp như sân của TFT**, không còn là các hình khối vẽ bằng code. |
 | 29/12/2026 | Thêm sân thứ hai kiểu **quán cà phê tông hồng**, cũng có tương tác quanh sân. |
 | 29/12/2026 | Thêm sân thứ ba **mang phong cách của Ibuki (Đồ bơi)** trên bãi biển; Ibuki chạy nhặt vỏ sò quanh sân. |
+| 30/12/2026 | Hiệu ứng trận đấu làm lại bằng Blender cho chân thật: **mỗi học sinh có hiệu ứng đạn riêng theo khẩu súng của mình**; cháy nổ, hồi máu và các hiệu ứng khác cũng làm lại theo. |
 
 ## Đề xuất, chờ quyết
 
